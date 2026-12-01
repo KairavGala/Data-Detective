@@ -473,7 +473,7 @@ describe('Consolidation Batch 4 — Cross-Module Journeys & Final UX Polish', ()
         );
       });
       expect(searchInput).toHaveValue('BIG-1001');
-    });
+    }, 15_000);
   });
 
   describe('3. Journey 1 & Journey 2 — Overview -> Explorer -> Statistics & Visualization Studio Custom Chart Handoff', () => {

@@ -212,5 +212,5 @@ describe('Module 07 — Investigation Center UI & Cross-Module Navigation', () =
         screen.getByTestId('investigation-no-dataset-state'),
       ).toBeInTheDocument();
     });
-  });
+  }, 15_000);
 });

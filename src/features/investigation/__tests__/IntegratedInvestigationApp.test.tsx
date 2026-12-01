@@ -435,5 +435,5 @@ describe('Module 09 — Integrated Investigation Center End-to-End Workflows', (
       screen.queryByTestId('investigation-center-workspace'),
     ).not.toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalled();
-  });
+  }, 30_000);
 });

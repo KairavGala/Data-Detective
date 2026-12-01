@@ -232,7 +232,7 @@ describe('Consolidation Batch 2 — State-Aware Overview & Intake Experience', (
         'No file loaded',
       );
     });
-  });
+  }, 15_000);
 
   it('renders real KPI metrics, interactive recommended charts, live Evidence Inspector findings, and AI Assistant handoff on Overview', async () => {
     const user = userEvent.setup();

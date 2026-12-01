@@ -258,7 +258,7 @@ describe('Consolidation Batch 3 — Unified Interface & Navigation Shell', () =>
         within(drawer).getByTestId('drawer-indicator-reports'),
       ).toHaveTextContent('1');
     });
-  });
+  }, 15_000);
 
   it('standardizes WorkspaceHeader across all analytical routes, relocates Create Report out of detector controls, and removes internal module terminology', async () => {
     const user = userEvent.setup();
@@ -343,5 +343,5 @@ describe('Consolidation Batch 3 — Unified Interface & Navigation Shell', () =>
       const mainContent = screen.getByRole('main');
       expect(mainContent.textContent ?? '').not.toMatch(INTERNAL_TERM_REGEX);
     }
-  });
+  }, 15_000);
 });

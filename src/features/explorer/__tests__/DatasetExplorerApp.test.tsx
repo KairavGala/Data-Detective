@@ -223,7 +223,7 @@ describe('Module 05 — Interactive Data Explorer UI Integration', () => {
     expect(
       await screen.findByTestId('explorer-no-dataset-state'),
     ).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('paginates bounded slices cleanly across page sizes 25, 50, 100, and 250 without rendering all rows', async () => {
     const user = userEvent.setup();

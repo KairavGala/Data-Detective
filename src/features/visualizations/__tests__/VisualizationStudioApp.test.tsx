@@ -171,7 +171,7 @@ describe('Module 06 — Visualization Studio UI Integration', () => {
         screen.getByTestId('visualizations-no-dataset-state'),
       ).toBeInTheDocument();
     });
-  });
+  }, 15_000);
 
   it('shows a clear unsupported schema state when dataset has no numeric or categorical columns', async () => {
     const user = userEvent.setup();

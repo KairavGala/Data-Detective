@@ -85,12 +85,14 @@ describe('Evidence Intake application workflows', () => {
       expect(topbar).toHaveTextContent('2×3');
     });
 
-    // Active dataset banner appears on Overview with session memory notice
+    // Active dataset banner appears on Overview with local-memory disclosure
     const activeBanner = screen.getByRole('region', {
       name: 'Active imported dataset',
     });
     expect(activeBanner).toHaveTextContent('transactions.csv');
-    expect(activeBanner).toHaveTextContent(/refreshing or closing this tab clears/i);
+    expect(activeBanner).toHaveTextContent(
+      /Processed locally in browser memory.*files never leave your device/i,
+    );
 
     // Clear dataset with confirmation
     await user.click(

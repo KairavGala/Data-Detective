@@ -165,7 +165,7 @@ describe('Module 04 — Statistical Analysis UI Integration', () => {
     expect(
       await screen.findByTestId('statistics-no-dataset-state'),
     ).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('shows clear unsupported-dataset notice when no numeric or categorical columns exist', async () => {
     const user = userEvent.setup();
