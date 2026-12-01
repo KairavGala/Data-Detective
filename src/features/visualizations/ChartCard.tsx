@@ -163,16 +163,21 @@ export function ChartCard({
     <article
       data-testid={`chart-card-${config.id}`}
       data-chart-type={config.type}
-      className="dd-surface-primary flex flex-col justify-between p-5"
+      className="dd-surface-primary flex flex-col justify-between overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--dd-border-subtle)] pb-3.5">
-        <div className="min-w-0 space-y-1">
-          <div className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
-            {meta.shortTag}
-            {config.recommendationReason ? ' · RECOMMENDED' : ''}
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-3.5">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-2 font-mono text-[0.65rem] font-medium uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
+            <span className="text-[var(--dd-accent-cyan)]">{meta.shortTag}</span>
+            {config.recommendationReason && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>RECOMMENDED</span>
+              </>
+            )}
           </div>
-          <h3 className="truncate text-[1rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]">
+          <h3 className="truncate text-[0.9375rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]">
             {config.title || 'Untitled Chart'}
           </h3>
         </div>
@@ -186,8 +191,8 @@ export function ChartCard({
             className={cn(
               'inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-2.5 py-1.5 text-[0.75rem] font-medium transition-colors whitespace-nowrap',
               isConfiguring
-                ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-text-primary)]'
-                : 'border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-default)] hover:text-[var(--dd-text-primary)]',
+                ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
+                : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)]',
             )}
           >
             {isConfiguring ? (
@@ -202,7 +207,7 @@ export function ChartCard({
             type="button"
             onClick={() => onRemove(config.id)}
             aria-label={`Remove ${config.title || 'chart'}`}
-            className="inline-flex cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-1.5 text-[var(--dd-text-muted)] transition-colors hover:border-[var(--dd-status-anomaly-border)] hover:text-[var(--dd-status-anomaly)]"
+            className="inline-flex cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] p-1.5 text-[var(--dd-text-muted)] transition-colors hover:border-[var(--dd-status-anomaly-border)] hover:text-[var(--dd-status-anomaly)]"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -213,19 +218,19 @@ export function ChartCard({
       {isConfiguring && (
         <div
           data-testid={`chart-config-panel-${config.id}`}
-          className="mt-4 space-y-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-4"
+          className="space-y-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 px-5 py-4"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* Chart Type */}
             <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 Chart Type
               </span>
               <select
                 aria-label="Chart Type"
                 value={config.type}
                 onChange={(e) => handleTypeChange(e.target.value as ChartType)}
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               >
                 {CHART_TYPE_OPTIONS.map((opt) => {
                   const supported = isChartTypeSupported(opt.value, profile);
@@ -245,7 +250,7 @@ export function ChartCard({
 
             {/* Chart Title */}
             <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 Chart Title
               </span>
               <input
@@ -254,20 +259,20 @@ export function ChartCard({
                 value={config.title}
                 onChange={(e) => onUpdate({ ...config, title: e.target.value })}
                 placeholder="Enter chart title"
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               />
             </label>
 
             {/* X-Axis Column */}
             <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 {eligible.requiresY ? 'X-Axis Column' : 'Column'}
               </span>
               <select
                 aria-label="X-Axis Column"
                 value={config.xColumnId}
                 onChange={(e) => handleXColumnChange(e.target.value)}
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               >
                 {eligible.xColumns.map((col) => (
                   <option key={col.columnId} value={col.columnId}>
@@ -280,14 +285,14 @@ export function ChartCard({
             {/* Y-Axis Column (Line & Scatter) */}
             {eligible.requiresY && (
               <label className="space-y-1">
-                <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                   Y-Axis Column
                 </span>
                 <select
                   aria-label="Y-Axis Column"
                   value={config.yColumnId ?? ''}
                   onChange={(e) => handleYColumnChange(e.target.value)}
-                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
                 >
                   {validYColumns.map((col) => (
                     <option key={col.columnId} value={col.columnId}>
@@ -300,7 +305,7 @@ export function ChartCard({
 
             {/* X-Axis Label */}
             <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 X-Axis Label
               </span>
               <input
@@ -311,14 +316,14 @@ export function ChartCard({
                   onUpdate({ ...config, xAxisLabel: e.target.value })
                 }
                 placeholder="X-axis label"
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               />
             </label>
 
             {/* Y-Axis Label (all except box plot) */}
             {config.type !== 'boxplot' && (
               <label className="space-y-1">
-                <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                   Y-Axis Label
                 </span>
                 <input
@@ -329,7 +334,7 @@ export function ChartCard({
                     onUpdate({ ...config, yAxisLabel: e.target.value })
                   }
                   placeholder="Y-axis label"
-                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
                 />
               </label>
             )}
@@ -338,7 +343,7 @@ export function ChartCard({
             {config.type === 'bar' && (
               <>
                 <label className="space-y-1">
-                  <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                  <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                     Category Sort
                   </span>
                   <select
@@ -350,7 +355,7 @@ export function ChartCard({
                         categorySort: e.target.value as CategorySortOrder,
                       })
                     }
-                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
                   >
                     {CATEGORY_SORT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -361,7 +366,7 @@ export function ChartCard({
                 </label>
 
                 <label className="space-y-1">
-                  <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                  <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                     Max Categories
                   </span>
                   <select
@@ -373,7 +378,7 @@ export function ChartCard({
                         maxCategories: Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
                   >
                     {MAX_CATEGORY_CHOICES.map((n) => (
                       <option key={n} value={n}>
@@ -388,7 +393,7 @@ export function ChartCard({
             {/* Histogram-specific bin count */}
             {config.type === 'histogram' && (
               <label className="space-y-1">
-                <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                   Histogram Bins
                 </span>
                 <select
@@ -403,7 +408,7 @@ export function ChartCard({
                           : Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
                 >
                   <option value="">Auto (Sturges)</option>
                   {BIN_COUNT_CHOICES.map((n) => (
@@ -425,7 +430,7 @@ export function ChartCard({
                 onChange={(e) =>
                   onUpdate({ ...config, showLegend: e.target.checked })
                 }
-                className="h-3.5 w-3.5 accent-[var(--dd-accent-teal)]"
+                className="h-3.5 w-3.5 accent-[var(--dd-accent-cyan)]"
               />
               <span>Show Legend</span>
             </label>
@@ -434,11 +439,11 @@ export function ChartCard({
       )}
 
       {/* Chart Plot Surface */}
-      <div className="mt-4 flex-1">
+      <div className="flex-1 p-5">
         {prepared.status !== 'ready' ? (
           <div
             data-testid={`chart-empty-${config.id}`}
-            className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-[var(--dd-radius-sm)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] p-6 text-center"
+            className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-[var(--dd-radius-sm)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/60 p-6 text-center"
           >
             <AlertCircle
               className="h-5 w-5 text-[var(--dd-text-muted)]"
@@ -492,7 +497,7 @@ export function ChartCard({
       </div>
 
       {/* Forensic coverage & data-quality footer */}
-      <div className="mt-4 space-y-1 border-t border-[var(--dd-border-subtle)] pt-3">
+      <div className="space-y-1 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/35 px-5 py-3">
         <div
           className="font-mono dd-tabular text-[0.6875rem] text-[var(--dd-text-muted)]"
           data-testid={`chart-coverage-${config.id}`}

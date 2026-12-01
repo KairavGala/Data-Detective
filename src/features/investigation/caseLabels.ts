@@ -24,7 +24,7 @@ export const CASE_STATUS_META: Readonly<
 > = {
   open: {
     label: 'Open',
-    textClass: 'text-[var(--dd-accent-teal)]',
+    textClass: 'text-[var(--dd-accent-cyan)]',
   },
   in_progress: {
     label: 'In Progress',
@@ -126,7 +126,7 @@ export const NOTE_TYPE_META: Readonly<
   observation: {
     label: 'Observation',
     epistemicLabel: 'USER OBSERVATION',
-    textClass: 'text-[var(--dd-accent-teal)]',
+    textClass: 'text-[var(--dd-accent-cyan)]',
     placeholder:
       'Record what you directly observed while inspecting rows, distributions, or charts…',
   },

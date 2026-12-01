@@ -131,13 +131,17 @@ export function ExplorerFilterPanel({
     <section
       aria-label="Column filter workbench"
       data-testid="explorer-filter-panel"
-      className="dd-surface-elevated space-y-4 p-5"
+      className="dd-surface-elevated relative overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dd-border-subtle)] pb-3.5">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_65%)]"
+        aria-hidden="true"
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/65 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           <label
             htmlFor="explorer-filter-column-select"
-            className="font-mono text-[0.7rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase"
+            className="font-mono text-[0.68rem] font-medium tracking-[0.08em] text-[var(--dd-text-muted)] uppercase"
           >
             Target Column
           </label>
@@ -148,7 +152,7 @@ export function ExplorerFilterPanel({
               onSelectColumnId(e.target.value);
               setCategorySearch('');
             }}
-            className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-1.5 font-mono text-[0.78rem] text-[var(--dd-text-primary)] focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+            className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-1.5 font-mono text-[0.78rem] text-[var(--dd-text-primary)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
           >
             {columns.map((desc) => {
               const hasFilter = isColumnFilterActive(
@@ -163,8 +167,13 @@ export function ExplorerFilterPanel({
             })}
           </select>
 
-          <span className="font-mono text-[0.72rem] text-[var(--dd-text-secondary)]">
-            Detected Type:{' '}
+          <span className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-[var(--dd-text-secondary)]">
+            <span
+              className="inline-block h-2 w-2 rounded-[1px]"
+              style={{ backgroundColor: typeMeta.accentVar }}
+              aria-hidden="true"
+            />
+            <span>Detected Type:</span>
             <strong className="font-medium text-[var(--dd-text-primary)]">
               {typeMeta.label}
             </strong>
@@ -176,7 +185,7 @@ export function ExplorerFilterPanel({
             <button
               type="button"
               onClick={() => onClearColumnFilter(colId)}
-              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] px-2.5 py-1 font-mono text-[0.72rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
+              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1 font-mono text-[0.72rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
             >
               Clear Column Filter
             </button>
@@ -192,13 +201,13 @@ export function ExplorerFilterPanel({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-12">
         {/* Left: Column text search + Missing-value policy mode */}
         <div className="space-y-4 lg:col-span-5">
           <div className="space-y-1.5">
             <label
               htmlFor="explorer-column-text-filter"
-              className="block font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase"
+              className="block font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase"
             >
               Column Text Search (Case-Insensitive)
             </label>
@@ -214,7 +223,7 @@ export function ExplorerFilterPanel({
                   })
                 }
                 placeholder={`Filter "${activeDescriptor.column.name}" containing…`}
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] py-1.5 pl-3 pr-8 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] py-1.5 pl-3 pr-8 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
               />
               {currentFilter.textQuery && currentFilter.textQuery.length > 0 && (
                 <button
@@ -235,13 +244,13 @@ export function ExplorerFilterPanel({
           </div>
 
           <div className="space-y-1.5">
-            <div className="font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+            <div className="font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
               Missing Values (Active Policy)
             </div>
             <div
               role="group"
               aria-label="Missing value filter mode"
-              className="flex flex-wrap gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-1"
+              className="flex flex-wrap gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] p-1"
             >
               {MISSING_MODE_OPTIONS.map((opt) => {
                 const isSelected = (currentFilter.missingMode ?? 'all') === opt.id;
@@ -259,8 +268,8 @@ export function ExplorerFilterPanel({
                     className={cn(
                       'cursor-pointer rounded-[var(--dd-radius-xs)] px-2.5 py-1 font-mono text-[0.72rem] transition-colors whitespace-nowrap',
                       isSelected
-                        ? 'bg-[var(--dd-surface-elevated)] font-medium text-[var(--dd-text-primary)]'
-                        : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-secondary)]',
+                        ? 'border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] font-medium text-[var(--dd-text-primary)]'
+                        : 'border border-transparent text-[var(--dd-text-muted)] hover:text-[var(--dd-text-secondary)]',
                     )}
                   >
                     {opt.label}
@@ -275,7 +284,7 @@ export function ExplorerFilterPanel({
         <div className="border-t border-[var(--dd-border-subtle)] pt-4 lg:col-span-7 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
           {isNumeric ? (
             <div className="space-y-3">
-              <div className="font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+              <div className="font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
                 Numeric Range Filter (Inclusive)
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -303,7 +312,7 @@ export function ExplorerFilterPanel({
                       })
                     }
                     placeholder="No lower bound"
-                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-1.5 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] dd-tabular focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-1.5 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] dd-tabular focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
                   />
                 </div>
 
@@ -331,7 +340,7 @@ export function ExplorerFilterPanel({
                       })
                     }
                     placeholder="No upper bound"
-                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-1.5 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] dd-tabular focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-1.5 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] dd-tabular focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
                   />
                 </div>
               </div>
@@ -351,7 +360,7 @@ export function ExplorerFilterPanel({
           ) : isCategorical ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase dd-tabular">
+                <span className="font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase dd-tabular">
                   Category Selection ({formatCount(selectedSet.size)} selected ·{' '}
                   {formatCount(categoryData.totalDistinctCount)} distinct)
                 </span>
@@ -364,7 +373,7 @@ export function ExplorerFilterPanel({
                         selectedCategories: [],
                       })
                     }
-                    className="cursor-pointer font-mono text-[0.7rem] text-[var(--dd-accent-teal)] hover:text-[var(--dd-accent-teal-hover)]"
+                    className="cursor-pointer font-mono text-[0.7rem] text-[var(--dd-accent-cyan)] hover:text-[var(--dd-accent-cyan-hover)]"
                   >
                     Clear Selection
                   </button>
@@ -378,7 +387,7 @@ export function ExplorerFilterPanel({
                   onChange={(e) => setCategorySearch(e.target.value)}
                   placeholder="Find category…"
                   aria-label="Filter category options"
-                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-1 font-mono text-[0.75rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1 font-mono text-[0.75rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
                 />
               )}
 
@@ -396,8 +405,8 @@ export function ExplorerFilterPanel({
                         className={cn(
                           'flex cursor-pointer items-center justify-between gap-2 rounded-[var(--dd-radius-xs)] border px-2.5 py-1.5 font-mono text-[0.75rem] transition-colors dd-tabular',
                           checked
-                            ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-text-primary)]'
-                            : 'border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-default)]',
+                            ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
+                            : 'border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)]',
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -405,7 +414,7 @@ export function ExplorerFilterPanel({
                             type="checkbox"
                             checked={checked}
                             onChange={() => handleToggleCategory(opt.value)}
-                            className="h-3.5 w-3.5 shrink-0 accent-[var(--dd-accent-teal)]"
+                            className="h-3.5 w-3.5 shrink-0 accent-[var(--dd-accent-cyan)]"
                           />
                           <span className="truncate" title={opt.value}>
                             {opt.value}
@@ -428,7 +437,7 @@ export function ExplorerFilterPanel({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+              <div className="font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
                 Text &amp; Presence Filtering
               </div>
               <p className="text-[0.8125rem] leading-relaxed text-[var(--dd-text-secondary)]">

@@ -1,66 +1,81 @@
 /**
- * Data Detective — Design System Tokens
- * Cinematic forensic & investigative analytical palette, typography,
- * surfaces, borders, spacing, radii, shadows, and layering tokens.
+ * Data Detective — Forensic Intelligence Visual Token System
+ * Near-black graphite canvas, layered blue-black analytical panels,
+ * restrained cyan illumination, disciplined amber anomaly indicators,
+ * tabular typography, crisp architectural borders, and accessible focus states.
  */
 
 :root {
   color-scheme: dark;
 
-  /* ── Canvas & Layered Charcoal Surfaces ─────────────────────────────── */
-  --dd-bg-canvas: #07090b;
-  --dd-bg-backdrop: #0b0e12;
-  --dd-surface-recessed: #0c1015;
-  --dd-surface-primary: #11161c;
-  --dd-surface-elevated: #171d25;
-  --dd-surface-hover: #1d2530;
-  --dd-surface-overlay: rgba(7, 9, 11, 0.86);
+  /* ── Canvas & Layered Blue-Black Graphite Surfaces ──────────────────── */
+  --dd-bg-canvas: #06090e;
+  --dd-bg-backdrop: #080d14;
+  --dd-surface-recessed: #090f17;
+  --dd-surface-primary: #0e1622;
+  --dd-surface-elevated: #131e2e;
+  --dd-surface-hover: #18263a;
+  --dd-surface-overlay: rgba(4, 7, 12, 0.88);
 
-  /* ── Hairline Borders & Technical Rules ─────────────────────────────── */
-  --dd-border-subtle: rgba(212, 222, 232, 0.08);
-  --dd-border-default: rgba(212, 222, 232, 0.14);
-  --dd-border-strong: rgba(212, 222, 232, 0.24);
-  --dd-border-accent: rgba(68, 148, 144, 0.42);
-  --dd-grid-line: rgba(212, 222, 232, 0.032);
+  /* ── Hairline Borders & Precision Grid Rules ────────────────────────── */
+  --dd-border-subtle: rgba(148, 186, 214, 0.13);
+  --dd-border-default: rgba(148, 186, 214, 0.22);
+  --dd-border-strong: rgba(148, 186, 214, 0.34);
+  --dd-border-accent: rgba(50, 197, 207, 0.46);
+  --dd-grid-line: rgba(124, 184, 216, 0.068);
+  --dd-grid-line-major: rgba(124, 184, 216, 0.11);
 
-  /* ── Typography Ink (WCAG AA on near-black / charcoal) ──────────────── */
-  --dd-text-primary: #e5e9ee;
-  --dd-text-secondary: #9aa5b1;
-  --dd-text-muted: #72808e;
-  --dd-text-inverse: #07090b;
+  /* ── Typography Ink (WCAG AA+ on blue-black panels) ─────────────────── */
+  --dd-text-primary: #ebf2f8;
+  --dd-text-secondary: #a1b6ca;
+  --dd-text-muted: #72889e;
+  --dd-text-inverse: #061016;
 
-  /* ── Primary Analytical Accent (Muted Teal) ─────────────────────────── */
-  --dd-accent-teal: #449490;
-  --dd-accent-teal-hover: #53a8a3;
-  --dd-accent-teal-muted: #2f6c69;
-  --dd-accent-teal-dim: rgba(68, 148, 144, 0.12);
-  --dd-accent-teal-border: rgba(68, 148, 144, 0.36);
+  /* ── Restrained Cyan Analytical Illumination ────────────────────────── */
+  --dd-accent-cyan: #32c5cf;
+  --dd-accent-cyan-hover: #4ed5df;
+  --dd-accent-cyan-muted: #1e7f87;
+  --dd-accent-cyan-dim: rgba(50, 197, 207, 0.11);
+  --dd-accent-cyan-border: rgba(50, 197, 207, 0.36);
+
+  /* Backward-compatible accent aliases across existing modules */
+  --dd-accent-teal: var(--dd-accent-cyan);
+  --dd-accent-teal-hover: var(--dd-accent-cyan-hover);
+  --dd-accent-teal-muted: var(--dd-accent-cyan-muted);
+  --dd-accent-teal-dim: var(--dd-accent-cyan-dim);
+  --dd-accent-teal-border: var(--dd-accent-cyan-border);
+
+  /* ── Disciplined Amber Anomaly Signal (genuine anomalies only) ──────── */
+  --dd-accent-amber: #e6a23c;
+  --dd-accent-amber-hover: #f0b354;
+  --dd-accent-amber-dim: rgba(230, 162, 60, 0.12);
+  --dd-accent-amber-border: rgba(230, 162, 60, 0.38);
 
   /* ── Semantic Investigative Signals (Restrained, Non-Neon) ──────────── */
-  --dd-status-verified: #549174;
-  --dd-status-verified-dim: rgba(84, 145, 116, 0.12);
-  --dd-status-verified-border: rgba(84, 145, 116, 0.34);
+  --dd-status-verified: #3fb88b;
+  --dd-status-verified-dim: rgba(63, 184, 139, 0.12);
+  --dd-status-verified-border: rgba(63, 184, 139, 0.34);
 
-  --dd-status-warning: #c29243;
-  --dd-status-warning-dim: rgba(194, 146, 67, 0.12);
-  --dd-status-warning-border: rgba(194, 146, 67, 0.34);
+  --dd-status-warning: var(--dd-accent-amber);
+  --dd-status-warning-dim: var(--dd-accent-amber-dim);
+  --dd-status-warning-border: var(--dd-accent-amber-border);
 
-  --dd-status-anomaly: #b54d4d;
-  --dd-status-anomaly-dim: rgba(181, 77, 77, 0.13);
-  --dd-status-anomaly-border: rgba(181, 77, 77, 0.36);
+  --dd-status-anomaly: #d96b52;
+  --dd-status-anomaly-dim: rgba(217, 107, 82, 0.13);
+  --dd-status-anomaly-border: rgba(217, 107, 82, 0.38);
 
-  --dd-status-neutral: #7b8794;
-  --dd-status-neutral-dim: rgba(123, 135, 148, 0.12);
-  --dd-status-neutral-border: rgba(123, 135, 148, 0.28);
+  --dd-status-neutral: #7d91a5;
+  --dd-status-neutral-dim: rgba(125, 145, 165, 0.12);
+  --dd-status-neutral-border: rgba(125, 145, 165, 0.28);
 
-  /* ── Typography Families ────────────────────────────────────────────── */
-  --dd-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    sans-serif;
+  /* ── Typography Families (2+1 Rule: Display/Body Sans + Tabular Mono) ─ */
+  --dd-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
   --dd-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, 'Liberation Mono', monospace;
 
   /* ── Typographic Scale ──────────────────────────────────────────────── */
-  --dd-text-display: clamp(1.875rem, 2.8vw, 2.5rem);
+  --dd-text-display: clamp(1.75rem, 2.6vw, 2.35rem);
   --dd-text-h1: 1.5rem;
   --dd-text-h2: 1.125rem;
   --dd-text-h3: 0.9375rem;
@@ -69,13 +84,13 @@
   --dd-text-meta: 0.75rem;
   --dd-text-micro: 0.6875rem;
 
-  --dd-leading-tight: 1.2;
+  --dd-leading-tight: 1.18;
   --dd-leading-snug: 1.35;
   --dd-leading-normal: 1.55;
   --dd-leading-relaxed: 1.65;
 
-  --dd-tracking-tight: -0.02em;
-  --dd-tracking-normal: 0.005em;
+  --dd-tracking-tight: -0.022em;
+  --dd-tracking-normal: 0.004em;
   --dd-tracking-technical: 0.04em;
   --dd-tracking-dossier: 0.08em;
 
@@ -89,7 +104,7 @@
   --dd-space-8: 2rem;
   --dd-space-10: 2.5rem;
   --dd-space-12: 3rem;
-  --dd-container-max: 75rem;
+  --dd-container-max: 90rem;
 
   /* ── Crisp Architectural Radii ──────────────────────────────────────── */
   --dd-radius-xs: 2px;
@@ -97,15 +112,28 @@
   --dd-radius-md: 6px;
   --dd-radius-lg: 8px;
 
-  /* ── Restrained Shadows & Elevation ─────────────────────────────────── */
-  --dd-shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.45),
-    0 8px 24px rgba(0, 0, 0, 0.28);
-  --dd-shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.5),
-    0 18px 40px rgba(0, 0, 0, 0.36);
-  --dd-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.03),
-    inset 0 2px 6px rgba(0, 0, 0, 0.35);
-  --dd-shadow-focus: 0 0 0 2px var(--dd-bg-canvas),
-    0 0 0 4px var(--dd-accent-teal);
+  /* ── Restrained Shadows & Illumination ──────────────────────────────── */
+  --dd-shadow-panel:
+    inset 0 1px 0 rgba(206, 232, 250, 0.04),
+    0 1px 2px rgba(2, 5, 10, 0.55),
+    0 10px 26px -8px rgba(2, 5, 10, 0.42);
+  --dd-shadow-elevated:
+    inset 0 1px 0 rgba(206, 232, 250, 0.055),
+    0 4px 14px rgba(2, 5, 10, 0.6),
+    0 20px 44px -10px rgba(2, 5, 10, 0.5);
+  --dd-shadow-inset:
+    inset 0 1px 0 rgba(206, 232, 250, 0.025),
+    inset 0 2px 6px rgba(2, 5, 10, 0.45);
+  --dd-shadow-cyan-accent:
+    inset 0 1px 0 rgba(50, 197, 207, 0.18),
+    0 0 0 1px rgba(50, 197, 207, 0.28),
+    0 12px 28px -16px rgba(50, 197, 207, 0.28);
+  --dd-shadow-amber-accent:
+    inset 0 1px 0 rgba(230, 162, 60, 0.16),
+    0 0 0 1px rgba(230, 162, 60, 0.3);
+  --dd-shadow-focus:
+    0 0 0 2px var(--dd-bg-canvas),
+    0 0 0 4px var(--dd-accent-cyan);
 
   /* ── Layering (Z-Index) ─────────────────────────────────────────────── */
   --dd-z-base: 0;

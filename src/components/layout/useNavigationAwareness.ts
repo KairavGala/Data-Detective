@@ -7,8 +7,11 @@ import { formatCount } from '@/utils';
 export interface NavigationAwareness {
   readonly hasDataset: boolean;
   readonly datasetFileName: string | null;
+  readonly datasetFileType: string | null;
   readonly datasetDimensions: string | null;
+  readonly qualityScore: number | null;
   readonly findingsCount: number | null;
+  readonly anomalyFindingsCount: number | null;
   readonly activeCasesCount: number;
   readonly sessionReportsCount: number;
 }
@@ -17,7 +20,7 @@ export interface RouteNavIndicator {
   readonly display: string;
   readonly srLabel: string;
   readonly title: string;
-  readonly tone: 'verified' | 'analytical' | 'muted';
+  readonly tone: 'verified' | 'analytical' | 'warning' | 'muted';
 }
 
 /**
@@ -25,20 +28,34 @@ export interface RouteNavIndicator {
  * in-memory application contexts without duplicating state or fabricating counts.
  */
 export function useNavigationAwareness(): NavigationAwareness {
-  const { activeDataset } = useDataset();
+  const { activeDataset, datasetProfile } = useDataset();
   const investigationCtx = useOptionalInvestigation();
   const reportsCtx = useOptionalReports();
 
   const hasDataset = Boolean(activeDataset);
   const datasetFileName = activeDataset?.fileName ?? null;
+  const datasetFileType = activeDataset
+    ? activeDataset.fileType.toUpperCase()
+    : null;
   const datasetDimensions = activeDataset
     ? `${formatCount(activeDataset.rowCount)}×${formatCount(activeDataset.columnCount)}`
     : null;
+  const qualityScore =
+    hasDataset && datasetProfile ? datasetProfile.quality.overallScore : null;
 
-  const findingsCount =
+  const investigationOverview =
     hasDataset && reportsCtx?.activeSources
-      ? reportsCtx.activeSources.investigation.overview.totalFindings
+      ? reportsCtx.activeSources.investigation.overview
       : null;
+
+  const findingsCount = investigationOverview
+    ? investigationOverview.totalFindings
+    : null;
+
+  const anomalyFindingsCount = investigationOverview
+    ? investigationOverview.statisticalOutlierCount +
+      investigationOverview.dataQualityIssueCount
+    : null;
 
   const activeCasesCount =
     hasDataset && investigationCtx
@@ -50,8 +67,11 @@ export function useNavigationAwareness(): NavigationAwareness {
   return {
     hasDataset,
     datasetFileName,
+    datasetFileType,
     datasetDimensions,
+    qualityScore,
     findingsCount,
+    anomalyFindingsCount,
     activeCasesCount,
     sessionReportsCount,
   };
@@ -77,13 +97,17 @@ export function getRouteNavIndicator(
   if (routeId === 'investigation' && awareness.hasDataset) {
     const findings = awareness.findingsCount ?? 0;
     const cases = awareness.activeCasesCount;
+    const hasAnomalies = (awareness.anomalyFindingsCount ?? 0) > 0;
+    const findingTone: RouteNavIndicator['tone'] = hasAnomalies
+      ? 'warning'
+      : 'analytical';
 
     if (findings > 0 && cases > 0) {
       return {
         display: `${formatCount(findings)} · ${formatCount(cases)}`,
         srLabel: `${findings} active ${findings === 1 ? 'finding' : 'findings'}, ${cases} active ${cases === 1 ? 'case' : 'cases'}`,
         title: `${formatCount(findings)} active ${findings === 1 ? 'finding' : 'findings'} · ${formatCount(cases)} active ${cases === 1 ? 'case' : 'cases'}`,
-        tone: 'analytical',
+        tone: findingTone,
       };
     }
 
@@ -92,7 +116,7 @@ export function getRouteNavIndicator(
         display: formatCount(findings),
         srLabel: `${findings} active ${findings === 1 ? 'finding' : 'findings'}`,
         title: `${formatCount(findings)} active ${findings === 1 ? 'finding' : 'findings'}`,
-        tone: 'analytical',
+        tone: findingTone,
       };
     }
 

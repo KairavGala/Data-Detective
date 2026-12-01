@@ -4,8 +4,10 @@ import {
   BarChart3,
   Crosshair,
   FileSpreadsheet,
+  FileText,
   Info,
   Table2,
+  TerminalSquare,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -50,9 +52,10 @@ const QUICK_LAUNCH_ACTIONS = [
 ] as const;
 
 /**
- * Displays the currently registered in-memory dataset with factual metadata,
- * direct quick-launch links into analytical modules, explicit session-memory
- * disclosure, and clear/replace controls.
+ * Forensic command header banner for the active in-memory dataset.
+ * Presents clear evidence hierarchy: dataset title, factual provenance metadata,
+ * direct quick-launch links into analytical modules, AI/report entry points,
+ * explicit local-memory disclosure, and cancelable replace/clear controls.
  */
 export function ActiveDatasetBanner({
   dataset,
@@ -67,48 +70,77 @@ export function ActiveDatasetBanner({
   return (
     <section
       aria-label="Active imported dataset"
-      className="dd-surface-elevated space-y-5 p-6"
+      className="dd-surface-elevated relative overflow-hidden"
     >
-      {/* Header: Identity, active indicator, and dataset lifecycle controls */}
-      <div className="flex flex-col gap-4 border-b border-[var(--dd-border-subtle)] pb-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 space-y-2.5">
-          <div className="flex flex-wrap items-center gap-3">
-            <DossierLabel code="ACTIVE EVIDENCE" label={fileTypeLabel} />
-            <StatusIndicator tone="verified" label="Active Dataset" />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan),rgba(50,197,207,0.22)_45%,transparent_80%)]"
+        aria-hidden="true"
+      />
+
+      {/* Band 1: Evidence Identity, Provenance Telemetry & Lifecycle Controls */}
+      <div className="flex flex-col gap-3.5 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <div
+            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)]"
+            aria-hidden="true"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
           </div>
 
-          <div className="flex items-start gap-3">
-            <div
-              className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-accent-teal)]"
-              aria-hidden="true"
-            >
-              <FileSpreadsheet className="h-4 w-4" />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <DossierLabel code="ACTIVE EVIDENCE" label={fileTypeLabel} />
+              <StatusIndicator tone="verified" label="Active Dataset" />
+              {dataset.warnings.length > 0 && (
+                <StatusIndicator
+                  tone="warning"
+                  label={`${dataset.warnings.length} intake notice${dataset.warnings.length === 1 ? '' : 's'}`}
+                />
+              )}
             </div>
-            <div className="min-w-0 space-y-1">
+
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h2
                 title={dataset.fileName}
-                className="truncate text-[1.25rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]"
+                className="max-w-full truncate text-[1.2rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]"
               >
                 {dataset.fileName}
               </h2>
-              <p className="font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular">
-                {dataset.sheetName ? `Sheet: ${dataset.sheetName} · ` : ''}
-                Imported {formatTimestamp(dataset.importedAt)} · ID:{' '}
-                {dataset.id}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[0.7rem] text-[var(--dd-text-muted)] dd-tabular">
+                <span className="text-[var(--dd-text-secondary)]">
+                  {formatCount(dataset.rowCount)} rows ×{' '}
+                  {formatCount(dataset.columnCount)} columns
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {fileTypeLabel} ({formatBytes(dataset.fileSizeBytes)})
+                </span>
+                {dataset.sheetName && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Sheet: {dataset.sheetName}</span>
+                  </>
+                )}
+                <span aria-hidden="true">·</span>
+                <span>Imported {formatTimestamp(dataset.importedAt)}</span>
+                <span aria-hidden="true" className="hidden xl:inline">
+                  ·
+                </span>
+                <span className="hidden xl:inline">ID: {dataset.id}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onRequestReplace}
             aria-expanded={isReplaceOpen}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border px-3.5 py-2 text-[0.8125rem] font-medium transition-colors whitespace-nowrap shrink-0',
+              'inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-3 py-1.5 text-[0.78125rem] font-medium transition-colors whitespace-nowrap shrink-0',
               isReplaceOpen
-                ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-accent-teal)]'
+                ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)]'
                 : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]',
             )}
           >
@@ -120,7 +152,7 @@ export function ActiveDatasetBanner({
             <button
               type="button"
               onClick={() => setConfirmingClear(true)}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly-dim)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-status-anomaly)]/25 whitespace-nowrap shrink-0"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly-dim)] px-3 py-1.5 text-[0.78125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-status-anomaly)]/25 whitespace-nowrap shrink-0"
             >
               <Trash2
                 className="h-3.5 w-3.5 shrink-0 text-[var(--dd-status-anomaly)]"
@@ -129,21 +161,21 @@ export function ActiveDatasetBanner({
               <span>Clear Dataset</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => {
                   setConfirmingClear(false);
                   onClearDataset();
                 }}
-                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly)] px-3 py-2 text-[0.75rem] font-medium text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
+                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly)] px-3 py-1.5 text-[0.75rem] font-medium text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
               >
                 Confirm Clear
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmingClear(false)}
-                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-2 text-[0.75rem] text-[var(--dd-text-secondary)] whitespace-nowrap shrink-0"
+                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.75rem] text-[var(--dd-text-secondary)] whitespace-nowrap shrink-0"
               >
                 Cancel
               </button>
@@ -152,90 +184,70 @@ export function ActiveDatasetBanner({
         </div>
       </div>
 
-      {/* Factual dataset metadata strip (unboxed typographic grid) */}
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-            Rows
-          </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
-            {formatCount(dataset.rowCount)}
-          </dd>
+      {/* Band 2: Recessed Forensic Command Rail & Local-Memory Boundary */}
+      <div className="flex flex-col gap-2.5 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/80 px-5 py-2.5 xl:flex-row xl:items-center xl:justify-between">
+        <div
+          aria-label="Quick workspace actions"
+          data-testid="active-dataset-quick-actions"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="mr-1 font-mono text-[0.65rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase whitespace-nowrap">
+            Launch
+          </span>
+          {QUICK_LAUNCH_ACTIONS.map((action, index) => {
+            const Icon = action.icon;
+            const isPrimary = index === 0;
+            return (
+              <Link
+                key={action.id}
+                to={action.to}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-2.5 py-1 text-[0.75rem] font-medium transition-colors whitespace-nowrap shrink-0',
+                  isPrimary
+                    ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)] hover:bg-[var(--dd-accent-cyan)] hover:text-[var(--dd-text-inverse)]'
+                    : 'border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)]',
+                )}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{action.label}</span>
+              </Link>
+            );
+          })}
+
+          <span
+            aria-hidden="true"
+            className="mx-1 hidden h-4 w-px bg-[var(--dd-border-subtle)] sm:inline-block"
+          />
+
+          <Link
+            to="/assistant"
+            className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 px-2.5 py-1 text-[0.75rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-accent-cyan)] whitespace-nowrap shrink-0"
+          >
+            <TerminalSquare
+              className="h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-cyan)]"
+              aria-hidden="true"
+            />
+            <span>AI Assistant</span>
+          </Link>
+
+          <Link
+            to="/reports"
+            className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 px-2.5 py-1 text-[0.75rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
+          >
+            <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Reports &amp; Export</span>
+          </Link>
         </div>
 
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-            Columns
-          </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
-            {formatCount(dataset.columnCount)}
-          </dd>
+        <div className="flex items-center gap-1.5 font-mono text-[0.675rem] text-[var(--dd-text-muted)]">
+          <Info
+            className="h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-cyan)]"
+            aria-hidden="true"
+          />
+          <span>
+            Processed locally in browser memory · files never leave your device
+          </span>
         </div>
-
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-            File Type &amp; Size
-          </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
-            {fileTypeLabel}{' '}
-            <span className="text-[0.8125rem] font-normal text-[var(--dd-text-secondary)]">
-              · {formatBytes(dataset.fileSizeBytes)}
-            </span>
-          </dd>
-        </div>
-
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-            Intake Notices
-          </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
-            {dataset.warnings.length === 0
-              ? 'None'
-              : `${dataset.warnings.length} warning${dataset.warnings.length === 1 ? '' : 's'}`}
-          </dd>
-        </div>
-      </dl>
-
-      {/* Direct quick-launch workspace actions */}
-      <div
-        aria-label="Quick workspace actions"
-        data-testid="active-dataset-quick-actions"
-        className="flex flex-wrap items-center gap-2 border-t border-[var(--dd-border-subtle)] pt-4"
-      >
-        <span className="mr-1 font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase whitespace-nowrap">
-          Open in
-        </span>
-        {QUICK_LAUNCH_ACTIONS.map((action, index) => {
-          const Icon = action.icon;
-          const isPrimary = index === 0;
-          return (
-            <Link
-              key={action.id}
-              to={action.to}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border px-3.5 py-2 text-[0.8125rem] font-medium transition-colors whitespace-nowrap shrink-0',
-                isPrimary
-                  ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-accent-teal)] hover:bg-[var(--dd-accent-teal)] hover:text-[var(--dd-text-inverse)]'
-                  : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-primary)] hover:border-[var(--dd-accent-teal-border)] hover:bg-[var(--dd-surface-hover)]',
-              )}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{action.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Explicit session-memory notice */}
-      <div className="flex items-start gap-2.5 border-t border-[var(--dd-border-subtle)] pt-3.5 font-mono text-[0.72rem] text-[var(--dd-text-muted)]">
-        <Info
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-teal)]"
-          aria-hidden="true"
-        />
-        <span>
-          Processed locally in browser memory. Original files are never uploaded
-          to a server; refreshing or closing this tab clears the active dataset.
-        </span>
       </div>
     </section>
   );

@@ -24,17 +24,21 @@ export function DatasetStatisticsOverview({
     <section
       aria-labelledby="stats-dataset-summary-heading"
       data-testid="statistics-overview-section"
-      className="dd-surface-primary space-y-6 p-6"
+      className="dd-surface-primary relative overflow-hidden"
     >
-      <div className="flex flex-col gap-3 border-b border-[var(--dd-border-subtle)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1.5">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+        aria-hidden="true"
+      />
+      <div className="flex flex-col gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-6 py-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
           <DossierLabel
             code="STATISTICAL SUMMARY"
             label={summary.fileName}
           />
           <h3
             id="stats-dataset-summary-heading"
-            className="text-[1.125rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
+            className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
           >
             Dataset Statistical Overview
           </h3>
@@ -46,56 +50,56 @@ export function DatasetStatisticsOverview({
         />
       </div>
 
-      {/* Primary KPI readout strip (unboxed typographic grid) */}
-      <dl className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+      {/* Primary KPI readout strip (structured hairline-divided forensic grid) */}
+      <dl className="grid grid-cols-2 divide-y divide-[var(--dd-border-subtle)] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+        <div className="space-y-1 px-5 py-4">
+          <dt className="font-mono text-[0.66rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
             Dataset Rows
           </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
+          <dd className="font-mono text-[1.15rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
             {formatCount(overview.totalRows)}
           </dd>
         </div>
 
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+        <div className="space-y-1 px-5 py-4">
+          <dt className="font-mono text-[0.66rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
             Numeric Columns
           </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-accent-teal)] dd-tabular">
+          <dd className="font-mono text-[1.15rem] font-semibold text-[var(--dd-accent-cyan)] dd-tabular">
             {formatCount(overview.numericColumnCount)}
           </dd>
         </div>
 
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+        <div className="space-y-1 px-5 py-4">
+          <dt className="font-mono text-[0.66rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
             Categorical Columns
           </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-status-verified)] dd-tabular">
+          <dd className="font-mono text-[1.15rem] font-semibold text-[var(--dd-status-verified)] dd-tabular">
             {formatCount(overview.categoricalColumnCount)}
           </dd>
         </div>
 
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+        <div className="space-y-1 px-5 py-4">
+          <dt className="font-mono text-[0.66rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
             Unsupported Columns
           </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
+          <dd className="font-mono text-[1.15rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
             {formatCount(overview.unsupportedColumnCount)}
           </dd>
         </div>
 
-        <div className="space-y-1">
-          <dt className="font-mono text-[0.68rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+        <div className="col-span-2 space-y-1 px-5 py-4 sm:col-span-1">
+          <dt className="font-mono text-[0.66rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
             Valid Observations
           </dt>
-          <dd className="font-mono text-[1.125rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
+          <dd className="font-mono text-[1.15rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
             {formatCount(overview.totalValidObservations)}
           </dd>
         </div>
       </dl>
 
       {/* Excluded observations & methodological provenance */}
-      <div className="flex flex-col gap-3 border-t border-[var(--dd-border-subtle)] pt-4 font-mono text-[0.75rem] text-[var(--dd-text-muted)] dd-tabular lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/50 px-6 py-3.5 font-mono text-[0.73rem] text-[var(--dd-text-muted)] dd-tabular lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span>
             Excluded across analyzed columns:{' '}
@@ -116,7 +120,7 @@ export function DatasetStatisticsOverview({
 
         <Link
           to="/"
-          className="text-[var(--dd-accent-teal)] transition-colors hover:text-[var(--dd-accent-teal-hover)] whitespace-nowrap shrink-0"
+          className="shrink-0 text-[var(--dd-accent-cyan)] transition-colors hover:text-[var(--dd-accent-cyan-hover)] whitespace-nowrap"
         >
           Inspect Schema &amp; Missing Policy →
         </Link>

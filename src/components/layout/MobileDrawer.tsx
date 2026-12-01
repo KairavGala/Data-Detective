@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { FileSpreadsheet, Keyboard, X } from 'lucide-react';
+import { AlertTriangle, FileSpreadsheet, Keyboard, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import {
   getRouteNavIndicator,
@@ -8,7 +8,7 @@ import {
 import { ShortcutKeycap } from '@/components/shortcuts/ShortcutKeycap';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { WORKSPACE_ROUTES } from '@/config/navigation';
-import { cn } from '@/utils';
+import { cn, formatCount } from '@/utils';
 
 interface MobileDrawerProps {
   open: boolean;
@@ -19,7 +19,8 @@ interface MobileDrawerProps {
 /**
  * Responsive navigation drawer for tablet and mobile viewports (< lg).
  * Mirrors Sidebar dataset awareness, live factual findings/cases/reports
- * indicators, active route highlighting, Escape/backdrop dismissal, and focus handoff.
+ * indicators, restrained cyan active highlighting, Escape/backdrop dismissal,
+ * and accessible touch targets.
  */
 export function MobileDrawer({
   open,
@@ -64,6 +65,7 @@ export function MobileDrawer({
   const systemRoutes = WORKSPACE_ROUTES.filter(
     (route) => route.group === 'system',
   );
+  const hasAnomalies = (awareness.anomalyFindingsCount ?? 0) > 0;
 
   return (
     <div
@@ -77,7 +79,7 @@ export function MobileDrawer({
       <div
         onClick={onClose}
         className={cn(
-          'fixed inset-0 bg-[var(--dd-surface-overlay)] transition-opacity duration-200',
+          'fixed inset-0 bg-[var(--dd-surface-overlay)] backdrop-blur-[2px] transition-opacity duration-200',
           open ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -90,7 +92,7 @@ export function MobileDrawer({
         aria-label="Mobile workspace navigation"
         data-testid="mobile-drawer"
         className={cn(
-          'fixed inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] shadow-[var(--dd-shadow-elevated)] transition-transform duration-200 ease-[var(--dd-ease-settle)]',
+          'fixed inset-y-0 left-0 flex w-[284px] max-w-[85vw] flex-col border-r border-[var(--dd-border-default)] bg-[var(--dd-bg-backdrop)] shadow-[var(--dd-shadow-elevated)] transition-transform duration-200 ease-[var(--dd-ease-settle)]',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -107,49 +109,14 @@ export function MobileDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Dataset Awareness Readout */}
-        <div
-          data-testid="drawer-dataset-status"
-          className="border-b border-[var(--dd-border-subtle)] px-4 py-3"
-        >
-          {awareness.hasDataset && awareness.datasetFileName ? (
-            <div className="flex items-center gap-2 min-w-0">
-              <FileSpreadsheet
-                className="h-3.5 w-3.5 shrink-0 text-[var(--dd-status-verified)]"
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <div
-                  title={awareness.datasetFileName}
-                  className="truncate text-[0.78rem] font-medium text-[var(--dd-text-primary)]"
-                >
-                  {awareness.datasetFileName}
-                </div>
-                <div className="font-mono text-[0.68rem] text-[var(--dd-text-muted)] dd-tabular">
-                  {awareness.datasetDimensions} · Loaded
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-0.5">
-              <div className="font-mono text-[0.65rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-                Active Dataset
-              </div>
-              <div className="text-[0.78rem] text-[var(--dd-text-secondary)]">
-                No dataset loaded
-              </div>
-            </div>
-          )}
-        </div>
-
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <div className="mb-2 px-2.5 font-mono text-[0.65rem] tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
+          <div className="mb-2.5 px-2.5 font-mono text-[0.65rem] font-medium tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
             Workspace
           </div>
 
@@ -173,12 +140,12 @@ export function MobileDrawer({
                     }
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium transition-colors',
+                        'flex min-h-[44px] items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium transition-colors',
                         isActive
-                          ? 'bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-teal-border)]'
+                          ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-cyan-border)]'
                           : isAwaitingDataset
-                            ? 'text-[var(--dd-text-muted)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-secondary)]'
-                            : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]',
+                            ? 'text-[var(--dd-text-muted)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-secondary)]'
+                            : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
                       )
                     }
                   >
@@ -189,9 +156,9 @@ export function MobileDrawer({
                             className={cn(
                               'h-4 w-4 shrink-0',
                               isActive
-                                ? 'text-[var(--dd-accent-teal)]'
+                                ? 'text-[var(--dd-accent-cyan)]'
                                 : isAwaitingDataset
-                                  ? 'text-[var(--dd-text-muted)] opacity-60'
+                                  ? 'text-[var(--dd-text-muted)] opacity-55'
                                   : 'text-[var(--dd-text-muted)]',
                             )}
                             aria-hidden="true"
@@ -208,9 +175,11 @@ export function MobileDrawer({
                               'font-mono text-[0.7rem] dd-tabular shrink-0 whitespace-nowrap',
                               indicator.tone === 'verified'
                                 ? 'text-[var(--dd-status-verified)]'
-                                : indicator.tone === 'analytical'
-                                  ? 'text-[var(--dd-accent-teal)]'
-                                  : 'text-[var(--dd-text-muted)]',
+                                : indicator.tone === 'warning'
+                                  ? 'text-[var(--dd-accent-amber)]'
+                                  : indicator.tone === 'analytical'
+                                    ? 'text-[var(--dd-accent-cyan)]'
+                                    : 'text-[var(--dd-text-muted)]',
                             )}
                           >
                             <span aria-hidden="true">{indicator.display}</span>
@@ -229,6 +198,69 @@ export function MobileDrawer({
           </ul>
         </nav>
 
+        {/* Active Dataset Context Panel */}
+        <div
+          data-testid="drawer-dataset-status"
+          className="border-t border-[var(--dd-border-subtle)] px-3 py-3"
+        >
+          <div className="mb-2 px-1 font-mono text-[0.625rem] font-medium tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
+            Active Dataset
+          </div>
+
+          {awareness.hasDataset && awareness.datasetFileName ? (
+            <div className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] p-2.5 space-y-2">
+              <div className="flex items-start gap-2 min-w-0">
+                <FileSpreadsheet
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-cyan)]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <div
+                    title={awareness.datasetFileName}
+                    className="truncate text-[0.78rem] font-medium text-[var(--dd-text-primary)]"
+                  >
+                    {awareness.datasetFileName}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[0.68rem] text-[var(--dd-text-muted)] dd-tabular">
+                    {awareness.datasetDimensions} · Loaded
+                  </div>
+                </div>
+              </div>
+
+              {(awareness.qualityScore !== null || hasAnomalies) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--dd-border-subtle)] pt-1.5 font-mono text-[0.68rem] dd-tabular">
+                  {awareness.qualityScore !== null && (
+                    <span className="text-[var(--dd-text-secondary)]">
+                      Quality{' '}
+                      <span className="text-[var(--dd-accent-cyan)]">
+                        {awareness.qualityScore}/100
+                      </span>
+                    </span>
+                  )}
+                  {hasAnomalies && awareness.anomalyFindingsCount !== null && (
+                    <span className="inline-flex items-center gap-1 text-[var(--dd-accent-amber)]">
+                      <AlertTriangle
+                        className="h-3 w-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {formatCount(awareness.anomalyFindingsCount)}{' '}
+                        {awareness.anomalyFindingsCount === 1
+                          ? 'anomaly'
+                          : 'anomalies'}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.78rem] text-[var(--dd-text-secondary)]">
+              No dataset loaded
+            </div>
+          )}
+        </div>
+
         <div className="border-t border-[var(--dd-border-subtle)] px-3 py-3">
           <ul className="space-y-1">
             {systemRoutes.map((route) => {
@@ -240,10 +272,10 @@ export function MobileDrawer({
                     onClick={onClose}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium transition-colors',
+                        'flex min-h-[44px] items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium transition-colors',
                         isActive
-                          ? 'bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-teal-border)]'
-                          : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]',
+                          ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-cyan-border)]'
+                          : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
                       )
                     }
                   >
@@ -253,7 +285,7 @@ export function MobileDrawer({
                           className={cn(
                             'h-4 w-4 shrink-0',
                             isActive
-                              ? 'text-[var(--dd-accent-teal)]'
+                              ? 'text-[var(--dd-accent-cyan)]'
                               : 'text-[var(--dd-text-muted)]',
                           )}
                           aria-hidden="true"
@@ -276,7 +308,7 @@ export function MobileDrawer({
                     onClose();
                     onOpenShortcuts();
                   }}
-                  className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <Keyboard

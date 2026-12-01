@@ -158,12 +158,16 @@ export function NewChartBuilderPanel({
   return (
     <section
       data-testid="new-chart-builder"
-      className="dd-surface-primary space-y-4 p-5"
+      className="dd-surface-primary relative overflow-hidden"
       aria-label="Create custom chart"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--dd-border-subtle)] pb-3">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+        aria-hidden="true"
+      />
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-3.5">
         <div>
-          <div className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-accent-teal)]">
+          <div className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-[var(--dd-accent-cyan)]">
             CUSTOM CHART BUILDER
           </div>
           <h3 className="text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
@@ -175,24 +179,24 @@ export function NewChartBuilderPanel({
           type="button"
           onClick={onCancel}
           aria-label="Close chart builder"
-          className="inline-flex cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-1.5 text-[var(--dd-text-muted)] transition-colors hover:text-[var(--dd-text-primary)]"
+          className="inline-flex cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] p-1.5 text-[var(--dd-text-muted)] transition-colors hover:border-[var(--dd-border-default)] hover:text-[var(--dd-text-primary)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {/* Chart Type */}
-          <label className="space-y-1">
-            <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+          <label className="space-y-1.5">
+            <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
               Chart Type
             </span>
             <select
               aria-label="New Chart Type"
               value={chartType}
               onChange={(e) => handleTypeSelect(e.target.value as ChartType)}
-              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
             >
               {CHART_TYPE_OPTIONS.map((opt) => {
                 const supported = isChartTypeSupported(opt.value, profile);
@@ -211,15 +215,15 @@ export function NewChartBuilderPanel({
           </label>
 
           {/* X-Axis Column */}
-          <label className="space-y-1">
-            <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+          <label className="space-y-1.5">
+            <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
               {eligible.requiresY ? 'X-Axis Column' : 'Column'}
             </span>
             <select
               aria-label="New Chart X-Axis Column"
               value={xColumnId}
               onChange={(e) => handleXSelect(e.target.value)}
-              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
             >
               {eligible.xColumns.map((col) => (
                 <option key={col.columnId} value={col.columnId}>
@@ -231,15 +235,15 @@ export function NewChartBuilderPanel({
 
           {/* Y-Axis Column */}
           {eligible.requiresY && (
-            <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+            <label className="space-y-1.5">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 Y-Axis Column
               </span>
               <select
                 aria-label="New Chart Y-Axis Column"
                 value={yColumnId}
                 onChange={(e) => handleYSelect(e.target.value)}
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               >
                 {validYColumns.map((col) => (
                   <option key={col.columnId} value={col.columnId}>
@@ -251,8 +255,8 @@ export function NewChartBuilderPanel({
           )}
 
           {/* Chart Title */}
-          <label className="space-y-1">
-            <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+          <label className="space-y-1.5">
+            <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
               Chart Title
             </span>
             <input
@@ -261,13 +265,13 @@ export function NewChartBuilderPanel({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Chart title"
-              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
             />
           </label>
 
           {/* X-Axis Label */}
-          <label className="space-y-1">
-            <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+          <label className="space-y-1.5">
+            <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
               X-Axis Label
             </span>
             <input
@@ -276,14 +280,14 @@ export function NewChartBuilderPanel({
               value={xAxisLabel}
               onChange={(e) => setXAxisLabel(e.target.value)}
               placeholder="X-axis label"
-              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
             />
           </label>
 
           {/* Y-Axis Label */}
           {chartType !== 'boxplot' && (
-            <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+            <label className="space-y-1.5">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 Y-Axis Label
               </span>
               <input
@@ -292,15 +296,15 @@ export function NewChartBuilderPanel({
                 value={yAxisLabel}
                 onChange={(e) => setYAxisLabel(e.target.value)}
                 placeholder="Y-axis label"
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               />
             </label>
           )}
 
           {/* Category Sort for Bar */}
           {chartType === 'bar' && (
-            <label className="space-y-1">
-              <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+            <label className="space-y-1.5">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
                 Category Sort
               </span>
               <select
@@ -309,7 +313,7 @@ export function NewChartBuilderPanel({
                 onChange={(e) =>
                   setCategorySort(e.target.value as CategorySortOrder)
                 }
-                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-teal-border)]"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               >
                 {CATEGORY_SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -321,13 +325,13 @@ export function NewChartBuilderPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--dd-border-subtle)] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--dd-border-subtle)] pt-3.5">
           <label className="inline-flex cursor-pointer items-center gap-2 text-[0.8125rem] text-[var(--dd-text-secondary)]">
             <input
               type="checkbox"
               checked={showLegend}
               onChange={(e) => setShowLegend(e.target.checked)}
-              className="h-3.5 w-3.5 accent-[var(--dd-accent-teal)]"
+              className="h-3.5 w-3.5 accent-[var(--dd-accent-cyan)]"
             />
             <span>Show Legend</span>
           </label>
@@ -336,14 +340,14 @@ export function NewChartBuilderPanel({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex cursor-pointer items-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-3.5 py-1.5 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-text-primary)]"
+              className="inline-flex cursor-pointer items-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3.5 py-1.5 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-text-primary)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-1.5 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-1.5 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add to Studio</span>

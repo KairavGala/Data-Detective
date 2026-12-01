@@ -32,11 +32,15 @@ export function ShortcutHud() {
         <div
           data-testid="shortcut-chord-hud"
           className={cn(
-            'fixed bottom-5 right-5 z-[var(--dd-z-toast)] max-w-md rounded-[var(--dd-radius-md)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-surface-elevated)] px-4 py-3 shadow-[var(--dd-shadow-elevated)]',
+            'fixed bottom-5 right-5 z-[var(--dd-z-toast)] max-w-md overflow-hidden rounded-[var(--dd-radius-md)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-elevated)] px-4 py-3 shadow-[var(--dd-shadow-elevated)] backdrop-blur-sm',
             !prefersReducedMotion && 'dd-anim-file-enter',
           )}
         >
-          <div className="mb-2 flex items-center justify-between gap-4 border-b border-[var(--dd-border-subtle)] pb-2">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_80%)]"
+            aria-hidden="true"
+          />
+          <div className="mb-2.5 flex items-center justify-between gap-4 border-b border-[var(--dd-border-subtle)] pb-2">
             <div className="flex items-center gap-2">
               <ShortcutKeycap keys={[pendingPrefix.toUpperCase()]} size="sm" />
               <span className="font-mono text-[0.72rem] tracking-[0.04em] text-[var(--dd-text-primary)]">
@@ -46,7 +50,7 @@ export function ShortcutHud() {
             <button
               type="button"
               onClick={cancelPendingPrefix}
-              className="cursor-pointer font-mono text-[0.6875rem] text-[var(--dd-text-muted)] transition-colors hover:text-[var(--dd-text-primary)]"
+              className="cursor-pointer font-mono text-[0.68rem] text-[var(--dd-text-muted)] transition-colors hover:text-[var(--dd-text-primary)]"
             >
               Esc to cancel
             </button>
@@ -58,7 +62,7 @@ export function ShortcutHud() {
                 key={target.id}
                 className="inline-flex items-center gap-1.5 whitespace-nowrap"
               >
-                <kbd className="inline-flex min-w-[18px] items-center justify-center rounded-[var(--dd-radius-xs)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-1 py-0.5 font-mono text-[0.65rem] text-[var(--dd-accent-teal)]">
+                <kbd className="inline-flex min-w-[18px] items-center justify-center rounded-[var(--dd-radius-xs)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-bg-canvas)] px-1 py-0.5 font-mono text-[0.65rem] font-medium text-[var(--dd-accent-cyan)]">
                   {target.sequence?.[1].toUpperCase()}
                 </kbd>
                 <span>{target.label}</span>
@@ -73,7 +77,7 @@ export function ShortcutHud() {
         <div
           data-testid="shortcut-feedback-toast"
           className={cn(
-            'pointer-events-none fixed bottom-5 right-5 z-[var(--dd-z-toast)] flex items-center gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.75rem] text-[var(--dd-text-primary)] shadow-[var(--dd-shadow-panel)]',
+            'pointer-events-none fixed bottom-5 right-5 z-[var(--dd-z-toast)] flex items-center gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-strong)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.75rem] text-[var(--dd-text-primary)] shadow-[var(--dd-shadow-elevated)]',
             !prefersReducedMotion && 'dd-anim-file-enter',
           )}
         >

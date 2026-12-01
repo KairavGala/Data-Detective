@@ -15,7 +15,7 @@ export function DossierLabel({ code, label, className }: DossierLabelProps) {
     <div className={cn('dd-dossier-label', className)}>
       {code && (
         <>
-          <span className="text-[var(--dd-accent-teal)] dd-tabular">
+          <span className="font-semibold text-[var(--dd-accent-cyan)] dd-tabular">
             {code}
           </span>
           <span className="text-[var(--dd-border-strong)]" aria-hidden="true">

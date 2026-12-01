@@ -386,32 +386,35 @@ function ReportsPageContent() {
           className="dd-anim-file-enter space-y-6"
           data-testid="reports-no-dataset-state"
         >
-          <section className="dd-surface-primary space-y-5 p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <DossierLabel code="SEC-06" label="Reports & Export" />
-              <StatusIndicator tone="neutral" label="No Active Dataset" />
-            </div>
+          <section className="dd-surface-primary overflow-hidden">
+            <div className="h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]" />
+            <div className="space-y-5 p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <DossierLabel code="SEC-06" label="Reports & Export" />
+                <StatusIndicator tone="neutral" label="No Active Dataset" />
+              </div>
 
-            <div className="space-y-2">
-              <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
-                Investigation Reports &amp; Dossiers
-              </h2>
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                Import a CSV or Excel (.xlsx) dataset on the Overview workspace
-                to compile verified profiling, deterministic statistics,
-                findings, visualizations, and investigation cases into
-                multi-page A4 PDF dossiers locally in your browser.
-              </p>
-            </div>
+              <div className="space-y-2">
+                <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
+                  Investigation Reports &amp; Dossiers
+                </h2>
+                <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                  Import a CSV or Excel (.xlsx) dataset on the Overview workspace
+                  to compile verified profiling, deterministic statistics,
+                  findings, visualizations, and investigation cases into
+                  multi-page A4 PDF dossiers locally in your browser.
+                </p>
+              </div>
 
-            <div className="border-t border-[var(--dd-border-subtle)] pt-5">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Import Dataset on Overview</span>
-              </Link>
+              <div className="border-t border-[var(--dd-border-subtle)] pt-5">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Import Dataset on Overview</span>
+                </Link>
+              </div>
             </div>
           </section>
         </div>
@@ -427,33 +430,36 @@ function ReportsPageContent() {
           <section
             role="alert"
             data-testid="reports-error-state"
-            className="dd-surface-primary flex flex-col gap-4 border-[var(--dd-status-anomaly-border)] p-6 sm:flex-row sm:items-center sm:justify-between"
+            className="dd-surface-primary overflow-hidden border-[var(--dd-status-anomaly-border)]"
           >
-            <div className="flex items-start gap-3">
-              <AlertCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <h2 className="text-[1rem] font-semibold text-[var(--dd-text-primary)]">
-                  Report preparation failed
-                </h2>
-                <p className="text-[0.8125rem] text-[var(--dd-text-secondary)]">
-                  {analysisError}
-                </p>
+            <div className="h-px bg-[linear-gradient(90deg,var(--dd-status-anomaly-border),transparent_65%)]" />
+            <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <AlertCircle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1">
+                  <h2 className="text-[1rem] font-semibold text-[var(--dd-text-primary)]">
+                    Report preparation failed
+                  </h2>
+                  <p className="text-[0.8125rem] text-[var(--dd-text-secondary)]">
+                    {analysisError}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={
-                isProfileFailure ? reprofileDataset : recomputeStatistics
-              }
-              className="inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)]"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Retry Analysis</span>
-            </button>
+              <button
+                type="button"
+                onClick={
+                  isProfileFailure ? reprofileDataset : recomputeStatistics
+                }
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry Analysis</span>
+              </button>
+            </div>
           </section>
         </div>
       </PageContainer>
@@ -472,7 +478,7 @@ function ReportsPageContent() {
           >
             <div className="flex items-center gap-3.5">
               <Loader2
-                className="h-5 w-5 animate-spin text-[var(--dd-accent-teal)]"
+                className="h-5 w-5 animate-spin text-[var(--dd-accent-cyan)]"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
@@ -651,8 +657,8 @@ function ReportsPageContent() {
                 className={cn(
                   'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border px-3 py-1.5 font-mono text-[0.75rem] transition-colors',
                   mode === 'library'
-                    ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-text-primary)]'
-                    : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]',
+                    ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)]'
+                    : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)]',
                 )}
               >
                 {mode === 'library' ? (
@@ -673,10 +679,10 @@ function ReportsPageContent() {
                   }}
                   aria-pressed={mode === 'builder'}
                   className={cn(
-                    'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border px-3.5 py-1.5 font-mono text-[0.75rem] font-medium transition-colors',
+                    'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border px-3.5 py-1.5 font-mono text-[0.75rem] font-semibold transition-colors',
                     mode === 'builder'
-                      ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-text-primary)]'
-                      : 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-primary)] hover:bg-[var(--dd-accent-teal-dim)]',
+                      ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] text-[var(--dd-text-inverse)]'
+                      : 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] text-[var(--dd-text-inverse)] hover:bg-[var(--dd-accent-cyan-hover)]',
                   )}
                 >
                   <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -695,7 +701,7 @@ function ReportsPageContent() {
           >
             <div className="flex items-center gap-2.5">
               <Loader2
-                className="h-4 w-4 animate-spin text-[var(--dd-accent-teal)]"
+                className="h-4 w-4 animate-spin text-[var(--dd-accent-cyan)]"
                 aria-hidden="true"
               />
               <span>
@@ -735,7 +741,7 @@ function ReportsPageContent() {
               onClick={
                 isProfileFailure ? reprofileDataset : recomputeStatistics
               }
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-1.5 text-[0.78125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-1.5 text-[0.78125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Retry Analysis</span>
@@ -798,7 +804,7 @@ function ReportsPageContent() {
               />
             </div>
 
-            <div className="min-w-0 rounded-[var(--dd-radius-md)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-4 sm:p-6">
+            <div className="min-w-0 rounded-[var(--dd-radius-md)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 p-4 sm:p-6">
               <ReportA4Preview compiled={compiledActiveReport} />
             </div>
           </div>

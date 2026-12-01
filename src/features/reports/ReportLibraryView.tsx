@@ -48,18 +48,18 @@ function ReportRowCard({
   return (
     <div
       data-testid={`report-card-${report.id}`}
-      className="flex flex-col gap-3 rounded-[var(--dd-radius-md)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] p-4 lg:flex-row lg:items-center lg:justify-between"
+      className="flex flex-col gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/70 p-4 transition-colors hover:border-[var(--dd-border-strong)] lg:flex-row lg:items-center lg:justify-between"
     >
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
-          <span className="font-semibold text-[var(--dd-accent-teal)]">
+          <span className="font-semibold text-[var(--dd-accent-cyan)]">
             {report.id}
           </span>
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <span>{typeMeta.label}</span>
           {isPreviousDataset && (
             <>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               <span className="text-[var(--dd-status-warning)]">
                 Previous Dataset Snapshot
               </span>
@@ -81,7 +81,7 @@ function ReportRowCard({
               {report.caseTitle ? ` — ${report.caseTitle}` : ''}
             </span>
           )}
-          <span className="tabular-nums text-[var(--dd-text-muted)]">
+          <span className="dd-tabular text-[var(--dd-text-muted)]">
             {enabledSectionCount} sections · {report.selectedFindingIds.length}{' '}
             findings · {report.selectedCharts.length} charts
           </span>
@@ -95,7 +95,7 @@ function ReportRowCard({
         <button
           type="button"
           onClick={onOpen}
-          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3 py-1.5 font-mono text-[0.71875rem] font-medium text-[var(--dd-text-primary)] hover:bg-[var(--dd-accent-teal)]/25"
+          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-3 py-1.5 font-mono text-[0.71875rem] font-medium text-[var(--dd-accent-cyan)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20"
         >
           <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
           Open &amp; Edit
@@ -104,7 +104,7 @@ function ReportRowCard({
           type="button"
           disabled={isExporting}
           onClick={onExport}
-          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)] hover:bg-[var(--dd-surface-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           {isExporting ? 'Exporting…' : 'Export PDF'}
@@ -113,7 +113,7 @@ function ReportRowCard({
           type="button"
           aria-label={`Duplicate ${report.title}`}
           onClick={onDuplicate}
-          className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]"
+          className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
         >
           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           Duplicate
@@ -122,7 +122,7 @@ function ReportRowCard({
           type="button"
           aria-label={`Delete ${report.title}`}
           onClick={onDelete}
-          className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly-dim)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-status-anomaly)]/25"
+          className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly-dim)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-status-anomaly)]/20"
         >
           <Trash2
             className="h-3.5 w-3.5 text-[var(--dd-status-anomaly)]"
@@ -154,9 +154,9 @@ export function ReportLibraryView({
   return (
     <div className="space-y-6" data-testid="report-library-view">
       {/* Session Scope Privacy Notice */}
-      <div className="flex items-start gap-2.5 rounded-[var(--dd-radius-md)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-4 py-3 text-[0.78125rem] text-[var(--dd-text-secondary)]">
+      <div className="flex items-start gap-2.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-4 py-3 text-[0.78125rem] text-[var(--dd-text-secondary)]">
         <ShieldCheck
-          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dd-accent-teal)]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dd-status-verified)]"
           aria-hidden="true"
         />
         <span>
@@ -168,14 +168,15 @@ export function ReportLibraryView({
 
       {/* Current Dataset Reports */}
       {hasActiveDataset && (
-        <section className="space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <section className="dd-surface-primary overflow-hidden">
+          <div className="h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]" />
+          <header className="flex flex-col gap-2 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
+              <h3 className="text-[0.9375rem] font-semibold text-[var(--dd-text-primary)] dd-tabular">
                 Active Dataset Reports ({currentDatasetReports.length})
               </h3>
               {activeDatasetFileName && (
-                <p className="font-mono text-[0.71875rem] text-[var(--dd-text-muted)]">
+                <p className="mt-0.5 font-mono text-[0.71875rem] text-[var(--dd-text-muted)]">
                   Bound to {activeDatasetFileName}
                 </p>
               )}
@@ -183,49 +184,51 @@ export function ReportLibraryView({
             <button
               type="button"
               onClick={onCreateNew}
-              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3.5 py-1.5 font-mono text-[0.75rem] font-medium text-[var(--dd-text-primary)] hover:bg-[var(--dd-accent-teal)]/25"
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-3.5 py-1.5 font-mono text-[0.75rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
             >
               <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
               New Report
             </button>
-          </div>
+          </header>
 
-          {currentDatasetReports.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-[var(--dd-radius-md)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-6 py-10 text-center">
-              <FileText className="mb-2.5 h-7 w-7 text-[var(--dd-text-muted)]" />
-              <div className="text-[0.9375rem] font-medium text-[var(--dd-text-primary)]">
-                No reports created for this dataset yet
+          <div className="p-5">
+            {currentDatasetReports.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-[var(--dd-radius-sm)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/60 px-6 py-10 text-center">
+                <FileText className="mb-2.5 h-7 w-7 text-[var(--dd-text-muted)]" />
+                <div className="text-[0.9375rem] font-medium text-[var(--dd-text-primary)]">
+                  No reports created for this dataset yet
+                </div>
+                <p className="mt-1 max-w-md text-[0.8125rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                  Compile a Dataset Analysis Report, Data Quality Report,
+                  Statistical Analysis Report, or Investigation Dossier directly
+                  from your active analysis.
+                </p>
+                <button
+                  type="button"
+                  onClick={onCreateNew}
+                  className="mt-4 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 font-mono text-[0.75rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
+                >
+                  <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Create First Report
+                </button>
               </div>
-              <p className="mt-1 max-w-md text-[0.8125rem] text-[var(--dd-text-secondary)]">
-                Compile a Dataset Analysis Report, Data Quality Report,
-                Statistical Analysis Report, or Investigation Dossier directly
-                from your active analysis.
-              </p>
-              <button
-                type="button"
-                onClick={onCreateNew}
-                className="mt-4 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 font-mono text-[0.75rem] font-medium text-[var(--dd-text-primary)] hover:bg-[var(--dd-accent-teal)]/25"
-              >
-                <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Create First Report
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {currentDatasetReports.map((report) => (
-                <ReportRowCard
-                  key={report.id}
-                  report={report}
-                  isPreviousDataset={false}
-                  isExporting={exportingReportId === report.id}
-                  onOpen={() => onOpenReport(report.id)}
-                  onExport={() => onExportReport(report)}
-                  onDuplicate={() => onDuplicateReport(report.id)}
-                  onDelete={() => onDeleteReport(report.id)}
-                />
-              ))}
-            </div>
-          )}
+            ) : (
+              <div className="space-y-2.5">
+                {currentDatasetReports.map((report) => (
+                  <ReportRowCard
+                    key={report.id}
+                    report={report}
+                    isPreviousDataset={false}
+                    isExporting={exportingReportId === report.id}
+                    onOpen={() => onOpenReport(report.id)}
+                    onExport={() => onExportReport(report)}
+                    onDuplicate={() => onDuplicateReport(report.id)}
+                    onDelete={() => onDeleteReport(report.id)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -233,15 +236,15 @@ export function ReportLibraryView({
       {previousDatasetReports.length > 0 && (
         <section
           data-testid="previous-dataset-reports-section"
-          className="space-y-3 border-t border-[var(--dd-border-subtle)] pt-5"
+          className="dd-surface-primary overflow-hidden"
         >
-          <div className="flex items-start gap-2.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] px-3.5 py-2.5 text-[0.78125rem] text-[var(--dd-text-secondary)]">
+          <header className="flex items-start gap-2.5 border-b border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] px-5 py-3.5 text-[0.78125rem] text-[var(--dd-text-secondary)]">
             <AlertTriangle
               className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dd-status-warning)]"
               aria-hidden="true"
             />
             <div>
-              <h3 className="font-semibold text-[var(--dd-text-primary)]">
+              <h3 className="font-semibold text-[var(--dd-text-primary)] dd-tabular">
                 Previous Dataset Reports ({previousDatasetReports.length})
               </h3>
               <p className="mt-0.5 text-[var(--dd-text-secondary)]">
@@ -251,9 +254,9 @@ export function ReportLibraryView({
                 aggregate snapshots.
               </p>
             </div>
-          </div>
+          </header>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 p-5">
             {previousDatasetReports.map((report) => (
               <ReportRowCard
                 key={report.id}

@@ -81,7 +81,7 @@ export function ExplorerDataTable({
         <button
           type="button"
           onClick={onShowAllColumns}
-          className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3.5 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20"
+          className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-3.5 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20"
         >
           Show All Columns
         </button>
@@ -91,18 +91,18 @@ export function ExplorerDataTable({
 
   return (
     <div
-      className="dd-surface-recessed relative max-h-[560px] overflow-auto"
+      className="relative max-h-[560px] overflow-auto rounded-[var(--dd-radius-md)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] shadow-[var(--dd-shadow-panel)]"
       tabIndex={0}
       aria-label="Interactive dataset explorer table"
       data-testid="explorer-table-scroll-container"
     >
       <table className="w-full border-collapse text-left text-[0.8125rem]">
-        <thead className="sticky top-0 z-20 bg-[var(--dd-surface-elevated)] shadow-[0_1px_0_var(--dd-border-default)]">
+        <thead className="sticky top-0 z-20 bg-[var(--dd-surface-elevated)] shadow-[0_1px_0_var(--dd-border-strong)]">
           <tr>
             {/* Sticky top-left row number header */}
             <th
               scope="col"
-              className="sticky left-0 z-30 w-16 border-r border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-2.5 text-right font-mono text-[0.6875rem] font-medium tracking-[0.04em] text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap"
+              className="sticky left-0 z-30 w-16 border-r border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-2.5 text-right font-mono text-[0.67rem] font-semibold tracking-[0.06em] text-[var(--dd-text-muted)] uppercase dd-tabular whitespace-nowrap"
               title="Original 1-based dataset row number"
             >
               Row
@@ -133,7 +133,7 @@ export function ExplorerDataTable({
                   className={cn(
                     'min-w-[140px] max-w-[280px] border-r border-[var(--dd-border-subtle)] bg-[var(--dd-surface-elevated)] px-3 py-2 align-middle last:border-r-0',
                     isFocusedColumn &&
-                      'bg-[var(--dd-accent-teal-dim)] shadow-[inset_0_-2px_0_var(--dd-accent-teal)]',
+                      'bg-[var(--dd-accent-cyan-dim)] shadow-[inset_0_-2px_0_var(--dd-accent-cyan)]',
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -147,19 +147,19 @@ export function ExplorerDataTable({
                       )}
                     >
                       <span
-                        className="truncate font-medium text-[var(--dd-text-primary)] group-hover:text-[var(--dd-accent-teal-hover)] whitespace-nowrap"
+                        className="truncate font-medium text-[var(--dd-text-primary)] group-hover:text-[var(--dd-accent-cyan-hover)] whitespace-nowrap"
                         title={col.name}
                       >
                         {col.name}
                       </span>
-                      <span className="shrink-0 font-mono text-[0.625rem] font-normal text-[var(--dd-text-muted)]">
+                      <span className="shrink-0 font-mono text-[0.62rem] font-normal text-[var(--dd-text-muted)]">
                         {typeMeta.shortCode}
                       </span>
                       <span
                         className={cn(
                           'shrink-0',
                           isSorted
-                            ? 'text-[var(--dd-accent-teal)]'
+                            ? 'text-[var(--dd-accent-cyan)]'
                             : 'text-[var(--dd-text-muted)] opacity-60 group-hover:opacity-100',
                         )}
                         aria-hidden="true"
@@ -182,7 +182,7 @@ export function ExplorerDataTable({
                       className={cn(
                         'flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] transition-colors',
                         isFiltered
-                          ? 'bg-[var(--dd-accent-teal-dim)] text-[var(--dd-accent-teal)]'
+                          ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)]'
                           : 'text-[var(--dd-text-muted)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]',
                       )}
                     >
@@ -224,7 +224,7 @@ export function ExplorerDataTable({
                     <button
                       type="button"
                       onClick={onClearAllFilters}
-                      className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3.5 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20"
+                      className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-3.5 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20"
                     >
                       Clear All Filters
                     </button>
@@ -243,17 +243,17 @@ export function ExplorerDataTable({
                   data-row-index={origRowIdx}
                   data-highlighted-row={isHighlightedRow ? 'true' : undefined}
                   className={cn(
-                    'transition-colors hover:bg-[var(--dd-surface-hover)]/55',
+                    'transition-colors hover:bg-[var(--dd-surface-hover)]/65',
                     isHighlightedRow &&
-                      'bg-[var(--dd-accent-teal-dim)]/75 ring-1 ring-inset ring-[var(--dd-accent-teal-border)]',
+                      'bg-[var(--dd-accent-cyan-dim)]/80 ring-1 ring-inset ring-[var(--dd-accent-cyan-border)]',
                   )}
                 >
                   {/* Sticky 1-based original row number */}
                   <td
                     className={cn(
-                      'sticky left-0 z-10 border-r border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-2 text-right font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap',
+                      'sticky left-0 z-10 border-r border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-2 text-right font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap',
                       isHighlightedRow &&
-                        'bg-[var(--dd-accent-teal-dim)] font-semibold text-[var(--dd-accent-teal)]',
+                        'bg-[var(--dd-accent-cyan-dim)] font-semibold text-[var(--dd-accent-cyan)]',
                     )}
                   >
                     {formatCount(origRowIdx + 1)}

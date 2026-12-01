@@ -21,6 +21,9 @@
   --color-dd-ink-secondary: var(--dd-text-secondary);
   --color-dd-ink-muted: var(--dd-text-muted);
 
+  --color-dd-cyan: var(--dd-accent-cyan);
+  --color-dd-cyan-hover: var(--dd-accent-cyan-hover);
+  --color-dd-amber: var(--dd-accent-amber);
   --color-dd-teal: var(--dd-accent-teal);
   --color-dd-teal-hover: var(--dd-accent-teal-hover);
   --color-dd-verified: var(--dd-status-verified);

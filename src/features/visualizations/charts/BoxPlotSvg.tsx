@@ -62,7 +62,7 @@ export function BoxPlotSvg({
         >
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-2.5 w-3.5 rounded-[1px] border border-[var(--dd-accent-teal)] bg-[var(--dd-accent-teal-dim)]"
+              className="inline-block h-2.5 w-3.5 rounded-[1px] border border-[var(--dd-accent-cyan)] bg-[var(--dd-accent-cyan-dim)]"
               aria-hidden="true"
             />
             <span>IQR (Q1–Q3)</span>
@@ -90,7 +90,7 @@ export function BoxPlotSvg({
         <div
           role="status"
           data-testid="chart-tooltip"
-          className="pointer-events-none absolute top-2 right-2 z-10 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-2 text-[0.75rem] font-mono dd-tabular shadow-lg"
+          className="pointer-events-none absolute top-2 right-2 z-10 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-elevated)]/95 px-3 py-2 text-[0.75rem] font-mono dd-tabular shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm"
         >
           <div className="text-[var(--dd-text-primary)]">{hoverZone}</div>
         </div>
@@ -195,8 +195,8 @@ export function BoxPlotSvg({
           width={Math.max(3, Math.abs(xQ3 - xQ1))}
           height={boxHalfH * 2}
           rx="2"
-          fill="rgba(68, 148, 144, 0.25)"
-          stroke="var(--dd-accent-teal)"
+          fill="rgba(50, 197, 207, 0.22)"
+          stroke="var(--dd-accent-cyan)"
           strokeWidth="1.75"
           tabIndex={0}
           aria-label={`IQR: Q1 ${formatStatNumber(q1Val, 4)} to Q3 ${formatStatNumber(q3Val, 4)}`}
@@ -270,20 +270,28 @@ export function BoxPlotSvg({
       </svg>
 
       {/* Exact M04 five-number quartile readout strip */}
-      <dl className="grid grid-cols-3 gap-x-4 gap-y-2 border-t border-[var(--dd-border-subtle)] pt-3 text-[0.75rem] sm:grid-cols-6">
+      <dl className="grid grid-cols-3 divide-x divide-[var(--dd-border-subtle)] rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/65 text-[0.75rem] sm:grid-cols-6">
         {[
-          { label: 'Min', value: data.min },
-          { label: 'Q1', value: data.q1 },
-          { label: 'Median', value: data.median },
-          { label: 'Q3', value: data.q3 },
-          { label: 'Max', value: data.max },
-          { label: 'IQR', value: data.iqr },
+          { label: 'Min', value: data.min, tone: 'default' },
+          { label: 'Q1', value: data.q1, tone: 'default' },
+          { label: 'Median', value: data.median, tone: 'verified' },
+          { label: 'Q3', value: data.q3, tone: 'default' },
+          { label: 'Max', value: data.max, tone: 'default' },
+          { label: 'IQR', value: data.iqr, tone: 'cyan' },
         ].map((metric) => (
-          <div key={metric.label} className="space-y-0.5">
+          <div key={metric.label} className="space-y-0.5 px-3 py-2">
             <dt className="font-mono text-[0.625rem] uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
               {metric.label}
             </dt>
-            <dd className="font-mono dd-tabular text-[var(--dd-text-primary)]">
+            <dd
+              className={
+                metric.tone === 'cyan'
+                  ? 'font-mono dd-tabular font-medium text-[var(--dd-accent-cyan)]'
+                  : metric.tone === 'verified'
+                    ? 'font-mono dd-tabular font-medium text-[var(--dd-status-verified)]'
+                    : 'font-mono dd-tabular text-[var(--dd-text-primary)]'
+              }
+            >
               {formatStatNumber(metric.value, 3)}
             </dd>
           </div>

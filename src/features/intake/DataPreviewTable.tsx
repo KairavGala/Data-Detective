@@ -38,16 +38,16 @@ export function DataPreviewTable({
       </div>
 
       <div
-        className="dd-surface-recessed relative max-h-[400px] overflow-auto"
+        className="relative max-h-[400px] overflow-auto rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]"
         tabIndex={0}
         aria-label="Parsed dataset preview table"
       >
         <table className="w-full border-collapse text-left text-[0.8125rem]">
-          <thead className="sticky top-0 z-10 bg-[var(--dd-surface-elevated)] shadow-[0_1px_0_var(--dd-border-default)]">
+          <thead className="sticky top-0 z-10 bg-[var(--dd-surface-elevated)] shadow-[0_1px_0_var(--dd-border-strong)]">
             <tr>
               <th
                 scope="col"
-                className="w-14 border-r border-[var(--dd-border-subtle)] px-3 py-2.5 text-right font-mono text-[0.7rem] font-medium text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap"
+                className="w-14 border-r border-[var(--dd-border-subtle)] px-3 py-2.5 text-right font-mono text-[0.68rem] font-semibold tracking-[0.04em] text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap"
               >
                 #
               </th>
@@ -68,7 +68,14 @@ export function DataPreviewTable({
                     <span className="truncate whitespace-nowrap">
                       {col.name}
                     </span>
-                    <span className="font-mono text-[0.65rem] font-normal text-[var(--dd-text-muted)] dd-tabular shrink-0">
+                    <span
+                      className={cn(
+                        'shrink-0 font-mono text-[0.65rem] font-normal dd-tabular',
+                        col.wasEmptyHeader || col.wasDuplicateHeader
+                          ? 'text-[var(--dd-status-warning)]'
+                          : 'text-[var(--dd-text-muted)]',
+                      )}
+                    >
                       {col.wasEmptyHeader
                         ? 'auto'
                         : col.wasDuplicateHeader
@@ -96,9 +103,9 @@ export function DataPreviewTable({
               previewRows.map((row, rowIdx) => (
                 <tr
                   key={rowIdx}
-                  className="transition-colors hover:bg-[var(--dd-surface-hover)]/50"
+                  className="transition-colors hover:bg-[var(--dd-surface-hover)]/65"
                 >
-                  <td className="border-r border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)]/40 px-3 py-2 text-right font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap">
+                  <td className="border-r border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/80 px-3 py-2 text-right font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular whitespace-nowrap">
                     {rowIdx + 1}
                   </td>
                   {columns.map((col) => {
@@ -111,9 +118,9 @@ export function DataPreviewTable({
                         key={col.id}
                         title={isEmpty ? undefined : formatted}
                         className={cn(
-                          'max-w-[260px] truncate border-r border-[var(--dd-border-subtle)] px-3 py-2 font-mono text-[0.78rem] last:border-r-0',
+                          'max-w-[260px] truncate border-r border-[var(--dd-border-subtle)] px-3 py-2 font-mono text-[0.77rem] last:border-r-0',
                           isEmpty
-                            ? 'text-[var(--dd-text-muted)]/55'
+                            ? 'text-[var(--dd-text-muted)]/45'
                             : 'text-[var(--dd-text-secondary)]',
                         )}
                       >

@@ -5,6 +5,7 @@ import {
   BarChart3,
   Crosshair,
   FileText,
+  ShieldCheck,
   Table2,
   TerminalSquare,
 } from 'lucide-react';
@@ -14,6 +15,8 @@ import { DossierLabel } from '@/components/ui/DossierLabel';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
 import { APP_CONFIG } from '@/config/app.config';
 import { useDataset } from '@/context/DatasetContext';
+import { useOptionalInvestigation } from '@/context/InvestigationContext';
+import { useOptionalReports } from '@/context/ReportContext';
 import {
   ActiveDatasetBanner,
   EvidenceIntakePanel,
@@ -21,6 +24,9 @@ import {
 import { DatasetProfilingSection } from '@/features/profiling';
 import { useReducedMotion } from '@/hooks';
 import { formatCount } from '@/utils';
+import { OverviewChartPanel } from './OverviewChartPanel';
+import { OverviewEvidenceInspector } from './OverviewEvidenceInspector';
+import { OverviewKpiStrip } from './OverviewKpiStrip';
 
 const MAX_MB = Math.round(APP_CONFIG.intake.maxFileSizeBytes / (1024 * 1024));
 
@@ -56,11 +62,11 @@ const ONBOARDING_WORKFLOW_STEPS = [
 ] as const;
 
 /**
- * State-aware Overview workspace:
- * - Unloaded: concise onboarding experience and primary local evidence intake bay.
- * - Loaded: analytical command centre with active dataset banner, inline
- *   cancelable file-replacement bay, factual workspace launch cards, and
- *   Module 03 schema & quality profiling.
+ * State-aware Overview Investigation Command Center:
+ * - Unloaded: structured forensic intake workstation awaiting a local dataset.
+ * - Loaded: full command center combining active dataset controls, real 5-metric
+ *   KPI strip, interactive primary visualization canvas, live Evidence Inspector,
+ *   analytical module cards, and schema/quality profiling dossier.
  */
 export function OverviewPage() {
   const {
@@ -70,7 +76,11 @@ export function OverviewPage() {
     profilingStatus,
     statisticalSummary,
     statisticsStatus,
+    statisticsError,
+    recomputeStatistics,
   } = useDataset();
+  const investigationCtx = useOptionalInvestigation();
+  const reportsCtx = useOptionalReports();
   const prefersReducedMotion = useReducedMotion();
   const [showIntakeWhileLoaded, setShowIntakeWhileLoaded] = useState(false);
 
@@ -81,118 +91,161 @@ export function OverviewPage() {
 
   if (!activeDataset) {
     return (
-      <PageContainer width="standard">
-        <div className="dd-anim-file-enter space-y-8">
-          {/* Unloaded Onboarding Hero */}
-          <section
-            data-testid="overview-onboarding-hero"
-            className="dd-surface-elevated relative overflow-hidden p-6 sm:p-8"
-          >
-            {!prefersReducedMotion && (
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0 h-[1px] overflow-hidden"
-                aria-hidden="true"
+      <PageContainer width="wide">
+        <div className="dd-anim-file-enter space-y-6">
+          {/* Unloaded Forensic Intake Workstation */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+            {/* Left 7 columns: Command Briefing + Primary Intake Bay */}
+            <div className="space-y-6 lg:col-span-7">
+              <section
+                data-testid="overview-onboarding-hero"
+                className="dd-surface-elevated relative overflow-hidden p-6 sm:p-7"
               >
-                <div className="dd-anim-scan-x h-full w-1/2 bg-[linear-gradient(90deg,transparent,var(--dd-accent-teal),transparent)]" />
-              </div>
-            )}
-
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <DossierLabel
-                  code="CASE WORKSPACE"
-                  label="Awaiting Evidence File"
-                />
-                <StatusIndicator tone="analytical" label="Ready for Intake" />
-              </div>
-
-              <h2 className="max-w-3xl text-balance text-[clamp(1.65rem,2.8vw,2.25rem)] font-semibold leading-[1.16] tracking-[-0.025em] text-[var(--dd-text-primary)]">
-                Transform raw spreadsheets into evidence-backed discoveries.
-              </h2>
-
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                Upload a CSV or Excel (.xlsx) dataset to profile its schema,
-                compute descriptive statistics, build visualizations, and run
-                structured investigations locally in your browser.
-              </p>
-
-              {/* Clean unboxed technical constraints metadata */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--dd-border-subtle)] pt-4 font-mono text-[0.75rem] text-[var(--dd-text-muted)] dd-tabular">
-                <span>
-                  Supported formats:{' '}
-                  <span className="text-[var(--dd-text-secondary)]">
-                    {APP_CONFIG.intake.supportedExtensions.join(' · ')}
-                  </span>
-                </span>
-                <span aria-hidden="true">/</span>
-                <span>
-                  Limits:{' '}
-                  <span className="text-[var(--dd-text-secondary)]">
-                    {MAX_MB} MB · {formatCount(APP_CONFIG.intake.maxRows)} rows
-                    · {formatCount(APP_CONFIG.intake.maxColumns)} cols
-                  </span>
-                </span>
-                <span aria-hidden="true">/</span>
-                <span>
-                  Privacy:{' '}
-                  <span className="text-[var(--dd-text-secondary)]">
-                    Local browser processing only
-                  </span>
-                </span>
-              </div>
-            </div>
-          </section>
-
-          {/* Primary Upload Action */}
-          <EvidenceIntakePanel
-            onImportComplete={() => setShowIntakeWhileLoaded(false)}
-          />
-
-          {/* Concise Unloaded Workflow Summary */}
-          <section
-            aria-labelledby="onboarding-workflow-heading"
-            className="space-y-4"
-          >
-            <h3
-              id="onboarding-workflow-heading"
-              className="font-mono text-[0.72rem] font-medium tracking-[0.06em] text-[var(--dd-text-muted)] uppercase"
-            >
-              Analytical workflow once loaded
-            </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {ONBOARDING_WORKFLOW_STEPS.map((step) => {
-                const Icon = step.icon;
-                return (
+                {!prefersReducedMotion && (
                   <div
-                    key={step.code}
-                    className="dd-surface-primary space-y-2.5 p-4"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[1px] overflow-hidden"
+                    aria-hidden="true"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[0.7rem] text-[var(--dd-accent-teal)] dd-tabular">
-                        {step.code}
-                      </span>
-                      <Icon
-                        className="h-4 w-4 text-[var(--dd-text-muted)]"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h4 className="text-[0.875rem] font-semibold text-[var(--dd-text-primary)]">
-                      {step.title}
-                    </h4>
-                    <p className="text-[0.8125rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                      {step.description}
-                    </p>
+                    <div className="dd-anim-scan-x h-full w-1/2 bg-[linear-gradient(90deg,transparent,var(--dd-accent-cyan),transparent)]" />
                   </div>
-                );
-              })}
+                )}
+
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <DossierLabel
+                      code="CASE WORKSPACE"
+                      label="Awaiting Evidence File"
+                    />
+                    <StatusIndicator tone="analytical" label="Ready for Intake" />
+                  </div>
+
+                  <h2 className="max-w-2xl text-balance text-[clamp(1.6rem,2.5vw,2.15rem)] font-semibold leading-[1.16] tracking-[-0.025em] text-[var(--dd-text-primary)]">
+                    Transform raw spreadsheets into evidence-backed discoveries.
+                  </h2>
+
+                  <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                    Upload a CSV or Excel (.xlsx) dataset to profile its schema,
+                    compute descriptive statistics, explore interactive charts,
+                    and investigate deterministic anomalies locally in your
+                    browser.
+                  </p>
+
+                  {/* Clean unboxed technical intake specifications */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--dd-border-subtle)] pt-4 font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular">
+                    <span>
+                      Formats:{' '}
+                      <span className="text-[var(--dd-text-secondary)]">
+                        {APP_CONFIG.intake.supportedExtensions.join(' · ')}
+                      </span>
+                    </span>
+                    <span aria-hidden="true">/</span>
+                    <span>
+                      Limits:{' '}
+                      <span className="text-[var(--dd-text-secondary)]">
+                        {MAX_MB} MB · {formatCount(APP_CONFIG.intake.maxRows)}{' '}
+                        rows · {formatCount(APP_CONFIG.intake.maxColumns)} cols
+                      </span>
+                    </span>
+                    <span aria-hidden="true">/</span>
+                    <span>
+                      Privacy:{' '}
+                      <span className="text-[var(--dd-text-secondary)]">
+                        Local browser processing only
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <EvidenceIntakePanel
+                onImportComplete={() => setShowIntakeWhileLoaded(false)}
+              />
             </div>
-          </section>
+
+            {/* Right 5 columns: Investigation Protocol & Local Boundary Summary */}
+            <aside
+              aria-labelledby="onboarding-workflow-heading"
+              className="dd-surface-primary flex flex-col justify-between p-6 lg:col-span-5"
+            >
+              <div className="space-y-5">
+                <div className="space-y-1.5 border-b border-[var(--dd-border-subtle)] pb-4">
+                  <DossierLabel
+                    code="INVESTIGATION PIPELINE"
+                    label="Deterministic Workflow"
+                  />
+                  <h3
+                    id="onboarding-workflow-heading"
+                    className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
+                  >
+                    Analytical workflow once loaded
+                  </h3>
+                </div>
+
+                <ol className="divide-y divide-[var(--dd-border-subtle)]">
+                  {ONBOARDING_WORKFLOW_STEPS.map((step) => {
+                    const Icon = step.icon;
+                    return (
+                      <li
+                        key={step.code}
+                        className="flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0"
+                      >
+                        <div
+                          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-accent-cyan)]"
+                          aria-hidden="true"
+                        >
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[0.7rem] text-[var(--dd-accent-cyan)] dd-tabular">
+                              {step.code}
+                            </span>
+                            <h4 className="text-[0.875rem] font-semibold text-[var(--dd-text-primary)]">
+                              {step.title}
+                            </h4>
+                          </div>
+                          <p className="text-[0.8125rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                            {step.description}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+
+              <div className="mt-6 flex items-start gap-2.5 border-t border-[var(--dd-border-subtle)] pt-4">
+                <ShieldCheck
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dd-status-verified)]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1">
+                  <div className="font-mono text-[0.7rem] font-medium tracking-[0.05em] text-[var(--dd-text-primary)] uppercase">
+                    Zero Raw-Row Transmission
+                  </div>
+                  <p className="text-[0.78rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                    Parsing, profiling, statistics, and chart generation execute
+                    strictly inside browser memory. Optional AI briefs inspect
+                    aggregate summaries only.
+                  </p>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </PageContainer>
     );
   }
 
-  // Compute strictly factual metadata for workspace cards (no placeholder or fabricated metrics)
+  // Real live signals from existing contexts (never fabricated)
+  const investigationSummary = reportsCtx?.activeSources?.investigation ?? null;
+  const recommendedCharts = reportsCtx?.recommendedCharts ?? [];
+  const activeCasesCount = investigationCtx
+    ? investigationCtx.currentDatasetCases.filter((c) => !c.archived).length
+    : 0;
+  const hasVerifiedAiBrief = Boolean(investigationCtx?.verifiedAiBrief);
+
+  // Strictly factual metadata for workspace launch cards
   const explorerMeta = `${formatCount(activeDataset.rowCount)} rows · ${formatCount(activeDataset.columnCount)} columns`;
 
   const statisticsMeta = statisticalSummary
@@ -266,12 +319,12 @@ export function OverviewPage() {
   ] as const;
 
   return (
-    <PageContainer width="standard">
+    <PageContainer width="wide">
       <div
         data-testid="overview-loaded-workspace"
-        className="dd-anim-file-enter space-y-8"
+        className="dd-anim-file-enter space-y-5"
       >
-        {/* Active Dataset Command Banner */}
+        {/* 1. Active Dataset Command Header */}
         <ActiveDatasetBanner
           dataset={activeDataset}
           onClearDataset={handleClear}
@@ -287,27 +340,65 @@ export function OverviewPage() {
           />
         )}
 
-        {/* Analytical Workspace Command Cards */}
+        {/* 2. Real 5-Metric Forensic Telemetry Rail */}
+        <OverviewKpiStrip
+          dataset={activeDataset}
+          profile={datasetProfile}
+          profilingStatus={profilingStatus}
+          investigation={investigationSummary}
+          statisticsStatus={statisticsStatus}
+          activeCasesCount={activeCasesCount}
+          hasVerifiedAiBrief={hasVerifiedAiBrief}
+          onRetryAnalysis={recomputeStatistics}
+        />
+
+        {/* 3. Primary Two-Column Investigation Command Deck: Interactive Chart + Evidence Inspector */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-stretch">
+          <div className="xl:col-span-8">
+            <OverviewChartPanel
+              dataset={activeDataset}
+              profile={datasetProfile}
+              stats={statisticalSummary}
+              recommendedCharts={recommendedCharts}
+              profilingStatus={profilingStatus}
+              statisticsStatus={statisticsStatus}
+              statisticsError={statisticsError}
+              onRetryStatistics={recomputeStatistics}
+            />
+          </div>
+          <div className="xl:col-span-4">
+            <OverviewEvidenceInspector
+              investigation={investigationSummary}
+              profilingStatus={profilingStatus}
+              statisticsStatus={statisticsStatus}
+              statisticsError={statisticsError}
+              hasVerifiedAiBrief={hasVerifiedAiBrief}
+              onRetryAnalysis={recomputeStatistics}
+            />
+          </div>
+        </div>
+
+        {/* 4. Analytical Workspace Module Rail */}
         <section
           aria-labelledby="workspace-modules-heading"
           data-testid="overview-workspace-cards"
-          className="space-y-4"
+          className="dd-surface-primary overflow-hidden"
         >
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] pb-3.5">
-            <div className="space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/75 px-5 py-3">
+            <div className="flex flex-wrap items-center gap-3">
               <DossierLabel code="COMMAND CENTRE" label="Analytical Modules" />
               <h3
                 id="workspace-modules-heading"
-                className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
+                className="text-[0.9375rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
               >
                 Analytical Workspace
               </h3>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-[0.78rem]">
+            <div className="flex flex-wrap items-center gap-4 text-[0.75rem]">
               <Link
                 to="/assistant"
-                className="inline-flex items-center gap-1.5 text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-accent-teal)] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-accent-cyan)] whitespace-nowrap"
               >
                 <TerminalSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>AI Assistant</span>
@@ -315,7 +406,7 @@ export function OverviewPage() {
               </Link>
               <Link
                 to="/reports"
-                className="inline-flex items-center gap-1.5 text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-accent-teal)] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-accent-cyan)] whitespace-nowrap"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reports &amp; Export</span>
@@ -324,38 +415,38 @@ export function OverviewPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 divide-y divide-[var(--dd-border-subtle)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             {workspaceCards.map((card) => {
               const Icon = card.icon;
               return (
                 <Link
                   key={card.id}
                   to={card.path}
-                  className="dd-surface-primary group flex flex-col justify-between p-5 transition-colors duration-150 hover:border-[var(--dd-accent-teal-border)] hover:bg-[var(--dd-surface-elevated)]"
+                  className="group flex flex-col justify-between gap-2.5 p-4 transition-colors duration-150 hover:bg-[var(--dd-surface-elevated)]"
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex min-w-0 items-center gap-2">
                         <Icon
-                          className="h-4 w-4 shrink-0 text-[var(--dd-accent-teal)]"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-cyan)]"
                           aria-hidden="true"
                         />
-                        <h4 className="truncate text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
+                        <h4 className="truncate text-[0.875rem] font-semibold text-[var(--dd-text-primary)]">
                           {card.title}
                         </h4>
                       </div>
                       <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-[var(--dd-text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--dd-accent-teal)]"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--dd-text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--dd-accent-cyan)]"
                         aria-hidden="true"
                       />
                     </div>
 
-                    <p className="text-[0.8125rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                    <p className="text-[0.78rem] leading-relaxed text-[var(--dd-text-secondary)]">
                       {card.description}
                     </p>
                   </div>
 
-                  <p className="mt-4 border-t border-[var(--dd-border-subtle)] pt-3 font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular">
+                  <p className="font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
                     {card.metadata}
                   </p>
                 </Link>
@@ -364,7 +455,7 @@ export function OverviewPage() {
           </div>
         </section>
 
-        {/* Module 03: Dataset Schema Detection & Intelligent Profiling */}
+        {/* 5. Dataset Schema & Quality Profiling Dossier */}
         <DatasetProfilingSection />
       </div>
     </PageContainer>

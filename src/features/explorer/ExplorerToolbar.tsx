@@ -127,10 +127,10 @@ export function ExplorerToolbar({
 
   return (
     <div
-      className="dd-surface-primary space-y-3 p-4"
+      className="dd-surface-primary overflow-hidden"
       data-testid="explorer-toolbar"
     >
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         {/* Global search input */}
         <div className="relative flex-1 lg:max-w-md">
           <Search
@@ -143,7 +143,7 @@ export function ExplorerToolbar({
             onChange={(e) => onGlobalSearchChange(e.target.value)}
             placeholder="Search across all columns…"
             aria-label="Global search across records"
-            className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] py-2 pl-9 pr-9 font-mono text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+            className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] py-2 pl-9 pr-9 font-mono text-[0.8rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
           />
           {globalSearch.length > 0 && (
             <button
@@ -164,9 +164,9 @@ export function ExplorerToolbar({
             onClick={onToggleFilterPanel}
             aria-expanded={isFilterPanelOpen}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border px-3 py-2 font-mono text-[0.75rem] transition-colors whitespace-nowrap shrink-0 dd-tabular',
+              'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border px-3 py-2 font-mono text-[0.74rem] transition-colors whitespace-nowrap dd-tabular',
               isFilterPanelOpen || activeFilterCount > 0
-                ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-text-primary)]'
+                ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
                 : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]',
             )}
           >
@@ -182,9 +182,9 @@ export function ExplorerToolbar({
             onClick={onToggleColumnsPanel}
             aria-expanded={isColumnsPanelOpen}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border px-3 py-2 font-mono text-[0.75rem] transition-colors whitespace-nowrap shrink-0 dd-tabular',
+              'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border px-3 py-2 font-mono text-[0.74rem] transition-colors whitespace-nowrap dd-tabular',
               isColumnsPanelOpen || visibleColumnCount < totalColumnCount
-                ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] text-[var(--dd-text-primary)]'
+                ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
                 : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]',
             )}
           >
@@ -198,7 +198,7 @@ export function ExplorerToolbar({
             <button
               type="button"
               onClick={onClearAllFilters}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] px-3 py-2 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-status-warning)] whitespace-nowrap shrink-0"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] px-3 py-2 font-mono text-[0.74rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-status-warning)] whitespace-nowrap"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Filters</span>
@@ -209,7 +209,7 @@ export function ExplorerToolbar({
             type="button"
             onClick={onResetTable}
             disabled={!hasNonDefaultConfig}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-2 font-mono text-[0.75rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3 py-2 font-mono text-[0.74rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset Table</span>
@@ -219,7 +219,7 @@ export function ExplorerToolbar({
 
       {/* Status readout & active filter indicators */}
       <div
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--dd-border-subtle)] pt-3 font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular"
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/65 px-4 py-2.5 font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular"
         data-testid="explorer-match-summary"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -241,7 +241,7 @@ export function ExplorerToolbar({
           {sort && sortColName && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--dd-accent-teal)]">
+              <span className="inline-flex items-center gap-1.5 text-[var(--dd-accent-cyan)]">
                 <span>
                   Sorted by {sortColName} ({sort.direction})
                 </span>
@@ -266,7 +266,7 @@ export function ExplorerToolbar({
             {activeTags.map((tag) => (
               <span
                 key={tag.id}
-                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-xs)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2 py-0.5 text-[0.7rem] text-[var(--dd-text-secondary)]"
+                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-xs)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-2 py-0.5 text-[0.7rem] text-[var(--dd-text-primary)]"
               >
                 <span className="max-w-[220px] truncate" title={tag.label}>
                   {tag.label}
@@ -275,7 +275,7 @@ export function ExplorerToolbar({
                   type="button"
                   onClick={tag.onRemove}
                   aria-label={`Remove filter ${tag.label}`}
-                  className="cursor-pointer text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]"
+                  className="cursor-pointer text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
                 >
                   <X className="h-3 w-3" aria-hidden="true" />
                 </button>

@@ -65,15 +65,15 @@ export function RecommendedInvestigationsSection({
   return (
     <section
       data-testid="ai-recommended-investigations"
-      className="dd-surface-primary space-y-4 p-5 sm:p-6"
+      className="dd-surface-primary overflow-hidden"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dd-border-subtle)] pb-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-4 sm:px-6">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-accent-teal)]">
+          <div className="flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-accent-cyan)]">
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
             <span>ACTIONABLE WORKSPACE NAVIGATION</span>
           </div>
-          <h3 className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]">
+          <h3 className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)] dd-tabular">
             Recommended Investigations ({recommendations.length})
           </h3>
         </div>
@@ -82,88 +82,90 @@ export function RecommendedInvestigationsSection({
         </span>
       </header>
 
-      {recommendations.length === 0 ? (
-        <p className="text-[0.84375rem] text-[var(--dd-text-secondary)]">
-          No specific follow-up actions were recommended for this dataset.
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-          {recommendations.map((rec) => {
-            const pri = PRIORITY_STYLE[rec.priority];
-            const safeUrl = isSafeInternalDestination(rec.destinationUrl)
-              ? rec.destinationUrl
-              : '/investigation';
+      <div className="p-5 sm:p-6">
+        {recommendations.length === 0 ? (
+          <p className="text-[0.84375rem] text-[var(--dd-text-secondary)]">
+            No specific follow-up actions were recommended for this dataset.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+            {recommendations.map((rec) => {
+              const pri = PRIORITY_STYLE[rec.priority];
+              const safeUrl = isSafeInternalDestination(rec.destinationUrl)
+                ? rec.destinationUrl
+                : '/investigation';
 
-            return (
-              <article
-                key={rec.id}
-                data-testid={`ai-recommendation-${rec.id}`}
-                className="flex flex-col justify-between gap-3.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-4"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.07em]">
-                    <span className={cn('font-semibold', pri.cls)}>
-                      {pri.label}
-                    </span>
-                    <span className="text-[var(--dd-text-muted)]">
-                      {rec.id}
-                    </span>
-                  </div>
-
-                  <h4 className="text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
-                    {rec.title}
-                  </h4>
-
-                  <p className="text-[0.84375rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                    {rec.reason}
-                  </p>
-
-                  <div className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] px-3 py-2 text-[0.8125rem] text-[var(--dd-text-secondary)]">
-                    <span className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
-                      What To Look For:{' '}
-                    </span>
-                    {rec.whatToLookFor}
-                  </div>
-
-                  {(rec.supportingFindingIds.length > 0 ||
-                    rec.relevantColumnIds.length > 0) && (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {rec.supportingFindingIds.map((findingId) => (
-                        <Link
-                          key={findingId}
-                          to={buildFindingUrl(findingId)}
-                          className="inline-flex items-center gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--dd-text-secondary)] hover:border-[var(--dd-accent-teal-border)] hover:text-[var(--dd-text-primary)]"
-                        >
-                          <span>{findingId}</span>
-                        </Link>
-                      ))}
-                      {rec.relevantColumnIds.map((colId) => (
-                        <span
-                          key={colId}
-                          className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--dd-text-muted)]"
-                        >
-                          col: {columnNameById.get(colId) ?? colId}
-                        </span>
-                      ))}
+              return (
+                <article
+                  key={rec.id}
+                  data-testid={`ai-recommendation-${rec.id}`}
+                  className="flex flex-col justify-between gap-3.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/70 p-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[0.6875rem] uppercase tracking-[0.07em]">
+                      <span className={cn('font-semibold', pri.cls)}>
+                        {pri.label}
+                      </span>
+                      <span className="text-[var(--dd-text-muted)]">
+                        {rec.id}
+                      </span>
                     </div>
-                  )}
-                </div>
 
-                <div className="border-t border-[var(--dd-border-subtle)] pt-3">
-                  <Link
-                    to={safeUrl}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3 py-1.5 font-mono text-[0.75rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20"
-                  >
-                    <DestinationIcon type={rec.destinationType} />
-                    <span>{DESTINATION_LABEL[rec.destinationType]}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+                    <h4 className="text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
+                      {rec.title}
+                    </h4>
+
+                    <p className="text-[0.84375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                      {rec.reason}
+                    </p>
+
+                    <div className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] px-3.5 py-2.5 text-[0.8125rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                      <span className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                        What To Look For:{' '}
+                      </span>
+                      {rec.whatToLookFor}
+                    </div>
+
+                    {(rec.supportingFindingIds.length > 0 ||
+                      rec.relevantColumnIds.length > 0) && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {rec.supportingFindingIds.map((findingId) => (
+                          <Link
+                            key={findingId}
+                            to={buildFindingUrl(findingId)}
+                            className="inline-flex items-center gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2 py-0.5 font-mono text-[0.6875rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)]"
+                          >
+                            <span>{findingId}</span>
+                          </Link>
+                        ))}
+                        {rec.relevantColumnIds.map((colId) => (
+                          <span
+                            key={colId}
+                            className="font-mono text-[0.6875rem] text-[var(--dd-text-muted)]"
+                          >
+                            col: {columnNameById.get(colId) ?? colId}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="border-t border-[var(--dd-border-subtle)] pt-3">
+                    <Link
+                      to={safeUrl}
+                      className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-3 py-1.5 font-mono text-[0.75rem] font-medium text-[var(--dd-accent-cyan)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20 whitespace-nowrap"
+                    >
+                      <DestinationIcon type={rec.destinationType} />
+                      <span>{DESTINATION_LABEL[rec.destinationType]}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

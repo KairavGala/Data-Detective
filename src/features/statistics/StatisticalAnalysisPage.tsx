@@ -83,7 +83,11 @@ export function StatisticalAnalysisPage() {
           className="dd-anim-file-enter space-y-6"
           data-testid="statistics-no-dataset-state"
         >
-          <section className="dd-surface-primary space-y-5 p-6 sm:p-8">
+          <section className="dd-surface-primary relative overflow-hidden space-y-5 p-6 sm:p-8">
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+              aria-hidden="true"
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <DossierLabel code="SEC-02" label="Statistical Analysis" />
               <StatusIndicator tone="neutral" label="No Active Dataset" />
@@ -93,7 +97,7 @@ export function StatisticalAnalysisPage() {
               <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
                 Statistical Analysis Engine
               </h2>
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+              <p className="max-w-2xl text-[0.9rem] leading-relaxed text-[var(--dd-text-secondary)]">
                 Import a CSV or Excel (.xlsx) dataset on the Overview workspace to
                 compute deterministic numeric descriptive statistics (mean, median,
                 mode, variance, standard deviation, quartiles, IQR) and categorical
@@ -104,7 +108,7 @@ export function StatisticalAnalysisPage() {
             <div className="border-t border-[var(--dd-border-subtle)] pt-5">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20 whitespace-nowrap"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Import Dataset on Overview</span>
@@ -151,7 +155,7 @@ export function StatisticalAnalysisPage() {
             <button
               type="button"
               onClick={isProfileFailure ? reprofileDataset : recomputeStatistics}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)] whitespace-nowrap shrink-0"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] whitespace-nowrap"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Retry Analysis</span>
@@ -175,11 +179,15 @@ export function StatisticalAnalysisPage() {
           <section
             aria-label="Statistical analysis in progress"
             data-testid="statistics-loading-state"
-            className="dd-surface-primary flex items-center justify-between gap-4 p-6"
+            className="dd-surface-primary relative flex items-center justify-between gap-4 overflow-hidden p-6"
           >
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_65%)]"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-3.5">
               <Loader2
-                className="h-5 w-5 animate-spin text-[var(--dd-accent-teal)]"
+                className="h-5 w-5 animate-spin text-[var(--dd-accent-cyan)]"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
@@ -232,9 +240,9 @@ export function StatisticalAnalysisPage() {
   ];
 
   return (
-    <PageContainer width="standard">
+    <PageContainer width="wide">
       <div
-        className="dd-anim-file-enter space-y-6"
+        className="dd-anim-file-enter space-y-5"
         data-testid="statistical-analysis-page"
         data-analyzed-dataset-id={statisticalSummary.datasetId}
       >
@@ -260,7 +268,7 @@ export function StatisticalAnalysisPage() {
           actions={
             <>
               {statisticsStatus === 'analyzing' && (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-[var(--dd-accent-teal)]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-[var(--dd-accent-cyan)]">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                   Updating…
                 </span>
@@ -268,7 +276,7 @@ export function StatisticalAnalysisPage() {
               <button
                 type="button"
                 onClick={recomputeStatistics}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-teal-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Recompute</span>
@@ -276,7 +284,7 @@ export function StatisticalAnalysisPage() {
               <Link
                 to="/reports?source=dataset&type=statistical_analysis"
                 data-testid="statistics-create-report-link"
-                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap shrink-0"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20 whitespace-nowrap"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Create Report</span>
@@ -308,11 +316,11 @@ export function StatisticalAnalysisPage() {
         )}
 
         {/* Filter toolbar (segmented view tabs + live column search) */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="dd-surface-primary flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="tablist"
             aria-label="Filter statistical sections"
-            className="flex flex-wrap items-center gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] p-1"
+            className="flex flex-wrap items-center gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)] p-1"
           >
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -324,10 +332,10 @@ export function StatisticalAnalysisPage() {
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'cursor-pointer rounded-[var(--dd-radius-xs)] px-3 py-1.5 font-mono text-[0.75rem] transition-colors whitespace-nowrap shrink-0 dd-tabular',
+                    'shrink-0 cursor-pointer rounded-[var(--dd-radius-xs)] px-3 py-1.5 font-mono text-[0.74rem] transition-colors whitespace-nowrap dd-tabular',
                     isActive
-                      ? 'bg-[var(--dd-surface-elevated)] font-medium text-[var(--dd-text-primary)]'
-                      : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-secondary)]',
+                      ? 'border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] font-medium text-[var(--dd-text-primary)]'
+                      : 'border border-transparent text-[var(--dd-text-muted)] hover:text-[var(--dd-text-secondary)]',
                   )}
                 >
                   {tab.label} ({formatCount(tab.count)})
@@ -347,7 +355,7 @@ export function StatisticalAnalysisPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter columns…"
               aria-label="Filter statistical columns"
-              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] py-1.5 pl-8 pr-8 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] py-1.5 pl-8 pr-8 font-mono text-[0.78rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
             />
             {searchQuery && (
               <button

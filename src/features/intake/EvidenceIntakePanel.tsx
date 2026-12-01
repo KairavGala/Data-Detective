@@ -378,12 +378,30 @@ export function EvidenceIntakePanel({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            'dd-surface-recessed relative flex flex-col justify-between border border-dashed p-6 transition-colors duration-150',
+            'relative flex flex-col justify-between overflow-hidden rounded-[var(--dd-radius-md)] border border-dashed p-6 transition-colors duration-150',
             isDragging
-              ? 'border-[var(--dd-accent-teal)] bg-[var(--dd-accent-teal-dim)]'
-              : 'border-[var(--dd-border-default)] hover:border-[var(--dd-border-strong)]',
+              ? 'border-[var(--dd-accent-cyan)] bg-[var(--dd-accent-cyan-dim)] shadow-[var(--dd-shadow-cyan-accent)]'
+              : 'border-[var(--dd-border-strong)] bg-[var(--dd-surface-recessed)]/90 hover:border-[var(--dd-accent-cyan-border)]',
           )}
         >
+          {/* Subtle technical corner brackets */}
+          <span
+            className="pointer-events-none absolute left-2 top-2 h-2.5 w-2.5 border-l border-t border-[var(--dd-accent-cyan-border)]"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute right-2 top-2 h-2.5 w-2.5 border-r border-t border-[var(--dd-accent-cyan-border)]"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute bottom-2 left-2 h-2.5 w-2.5 border-b border-l border-[var(--dd-accent-cyan-border)]"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute bottom-2 right-2 h-2.5 w-2.5 border-b border-r border-[var(--dd-accent-cyan-border)]"
+            aria-hidden="true"
+          />
+
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <DossierLabel
@@ -396,7 +414,7 @@ export function EvidenceIntakePanel({
               />
               <div className="flex items-center gap-2.5">
                 {isDragging && (
-                  <StatusIndicator tone="verified" label="Release to Scan" />
+                  <StatusIndicator tone="analytical" label="Release to Scan" />
                 )}
                 {onCancel && (
                   <button
@@ -413,13 +431,13 @@ export function EvidenceIntakePanel({
 
             <div className="flex items-start gap-3.5 pt-1">
               <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-surface-primary)] text-[var(--dd-accent-teal)]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)]"
                 aria-hidden="true"
               >
                 <Upload className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-[0.9375rem] font-medium text-[var(--dd-text-primary)]">
+                <h3 className="text-[0.95rem] font-semibold tracking-[-0.01em] text-[var(--dd-text-primary)]">
                   {onCancel
                     ? 'Drop a replacement CSV or Excel (.xlsx) file here'
                     : 'Drop a CSV or Excel (.xlsx) file here'}
@@ -437,7 +455,7 @@ export function EvidenceIntakePanel({
             <button
               type="button"
               onClick={openFilePicker}
-              className="w-full cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal)] px-4 py-2.5 text-[0.8125rem] font-medium text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-teal-hover)]"
+              className="w-full cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2.5 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
             >
               Select Evidence File (.csv, .xlsx)
             </button>
@@ -461,19 +479,19 @@ export function EvidenceIntakePanel({
         <div
           role="status"
           aria-live="polite"
-          className="dd-surface-primary relative overflow-hidden p-6 space-y-5"
+          className="dd-surface-primary relative overflow-hidden space-y-5 p-6"
         >
           {!prefersReducedMotion && (
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-[2px] overflow-hidden"
               aria-hidden="true"
             >
-              <div className="dd-anim-scan-x h-full w-1/2 bg-[linear-gradient(90deg,transparent,var(--dd-accent-teal),transparent)]" />
+              <div className="dd-anim-scan-x h-full w-1/2 bg-[linear-gradient(90deg,transparent,var(--dd-accent-cyan),transparent)]" />
             </div>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-1 min-w-0">
+            <div className="min-w-0 space-y-1">
               <DossierLabel
                 code="FORENSIC SCAN"
                 label={
@@ -514,13 +532,13 @@ export function EvidenceIntakePanel({
                   Processed {formatBytes(progress.loadedBytes)} of{' '}
                   {formatBytes(progress.totalBytes)}
                 </span>
-                <span className="text-[var(--dd-accent-teal)]">
+                <span className="font-medium text-[var(--dd-accent-cyan)]">
                   {progressPercent}%
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-[var(--dd-radius-xs)] bg-[var(--dd-surface-recessed)]">
+              <div className="h-1.5 w-full overflow-hidden rounded-[var(--dd-radius-xs)] bg-[var(--dd-bg-canvas)]">
                 <div
-                  className="h-full bg-[var(--dd-accent-teal)] transition-transform duration-150 origin-left"
+                  className="h-full origin-left bg-[var(--dd-accent-cyan)] transition-transform duration-150"
                   style={{ transform: `scaleX(${progressPercent / 100})` }}
                 />
               </div>
@@ -532,7 +550,7 @@ export function EvidenceIntakePanel({
               </p>
               <div
                 className={cn(
-                  'h-1.5 w-full overflow-hidden rounded-[var(--dd-radius-xs)] bg-[var(--dd-surface-recessed)]',
+                  'h-1.5 w-full overflow-hidden rounded-[var(--dd-radius-xs)] bg-[var(--dd-bg-canvas)]',
                   !prefersReducedMotion && 'dd-anim-data-load',
                 )}
               />
@@ -543,14 +561,18 @@ export function EvidenceIntakePanel({
 
       {/* ── STAGE 3: WORKSHEET SELECTION (MULTI-SHEET XLSX) ─────────────── */}
       {stage === 'worksheet_selection' && pendingWorkbook && (
-        <div className="dd-surface-elevated dd-anim-file-enter space-y-5 p-6">
+        <div className="dd-surface-elevated dd-anim-file-enter relative overflow-hidden space-y-5 p-6">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_65%)]"
+            aria-hidden="true"
+          />
           <div className="flex flex-col gap-3 border-b border-[var(--dd-border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1 min-w-0">
+            <div className="min-w-0 space-y-1">
               <DossierLabel
                 code="WORKBOOK INSPECTION"
                 label="Select Target Worksheet"
               />
-              <h3 className="truncate text-[1.0625rem] font-semibold text-[var(--dd-text-primary)]">
+              <h3 className="truncate text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]">
                 {pendingWorkbook.fileName}
               </h3>
               <p className="font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular">
@@ -561,7 +583,7 @@ export function EvidenceIntakePanel({
             <button
               type="button"
               onClick={onCancel ? handleDismissIntake : resetIntake}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 text-[0.75rem] text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)] self-start sm:self-auto"
+              className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 text-[0.75rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] sm:self-auto"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Cancel</span>
@@ -590,16 +612,16 @@ export function EvidenceIntakePanel({
                   className={cn(
                     'flex cursor-pointer items-start justify-between gap-3 rounded-[var(--dd-radius-sm)] border p-3.5 text-left transition-colors',
                     isSelected
-                      ? 'border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)]'
-                      : 'border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] hover:border-[var(--dd-border-default)]',
+                      ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)]'
+                      : 'border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] hover:border-[var(--dd-border-strong)]',
                   )}
                 >
-                  <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="flex min-w-0 items-start gap-2.5">
                     <Layers
                       className={cn(
                         'mt-0.5 h-4 w-4 shrink-0',
                         isSelected
-                          ? 'text-[var(--dd-accent-teal)]'
+                          ? 'text-[var(--dd-accent-cyan)]'
                           : 'text-[var(--dd-text-muted)]',
                       )}
                       aria-hidden="true"
@@ -617,9 +639,9 @@ export function EvidenceIntakePanel({
                   </div>
                   <span
                     className={cn(
-                      'font-mono text-[0.7rem] shrink-0',
+                      'shrink-0 font-mono text-[0.7rem]',
                       isSelected
-                        ? 'text-[var(--dd-accent-teal)]'
+                        ? 'text-[var(--dd-accent-cyan)]'
                         : 'text-[var(--dd-text-muted)]',
                     )}
                   >
@@ -634,7 +656,7 @@ export function EvidenceIntakePanel({
             <button
               type="button"
               onClick={openFilePicker}
-              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
+              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
             >
               Choose Different File
             </button>
@@ -642,7 +664,7 @@ export function EvidenceIntakePanel({
               type="button"
               disabled={!selectedSheetName}
               onClick={() => void handleLoadWorksheet(selectedSheetName)}
-              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-teal-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Preview Worksheet
             </button>
@@ -652,10 +674,15 @@ export function EvidenceIntakePanel({
 
       {/* ── STAGE 4: DATA PREVIEW READY ─────────────────────────────────── */}
       {stage === 'preview_ready' && draft && (
-        <div className="dd-surface-elevated dd-anim-file-enter space-y-5 p-6">
+        <div className="dd-surface-elevated dd-anim-file-enter relative overflow-hidden space-y-5 p-6">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_65%)]"
+            aria-hidden="true"
+          />
+
           {/* Preview Header */}
           <div className="flex flex-col gap-4 border-b border-[var(--dd-border-subtle)] pb-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="space-y-2 min-w-0">
+            <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-3">
                 <DossierLabel
                   code="PRE-IMPORT PREVIEW"
@@ -673,10 +700,10 @@ export function EvidenceIntakePanel({
 
               <div className="flex items-center gap-2.5">
                 <FileSpreadsheet
-                  className="h-4 w-4 shrink-0 text-[var(--dd-accent-teal)]"
+                  className="h-4 w-4 shrink-0 text-[var(--dd-accent-cyan)]"
                   aria-hidden="true"
                 />
-                <h3 className="truncate text-[1.0625rem] font-semibold text-[var(--dd-text-primary)]">
+                <h3 className="truncate text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]">
                   {draft.fileName}
                 </h3>
               </div>
@@ -736,7 +763,7 @@ export function EvidenceIntakePanel({
             </div>
 
             {/* Header & Worksheet Controls */}
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
               {draft.availableSheets && draft.availableSheets.length > 1 && (
                 <label className="flex items-center gap-2 font-mono text-[0.75rem] text-[var(--dd-text-secondary)]">
                   <span>Sheet:</span>
@@ -744,7 +771,7 @@ export function EvidenceIntakePanel({
                     value={draft.sheetName ?? ''}
                     onChange={(e) => void handleLoadWorksheet(e.target.value)}
                     aria-label="Switch Excel worksheet"
-                    className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2.5 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)]"
+                    className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
                   >
                     {draft.availableSheets.map((s) => (
                       <option key={s.name} value={s.name}>
@@ -755,12 +782,12 @@ export function EvidenceIntakePanel({
                 </label>
               )}
 
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 text-[0.78rem] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)]">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 text-[0.78rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]">
                 <input
                   type="checkbox"
                   checked={hasHeaders}
                   onChange={(e) => void handleToggleHeaders(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[var(--dd-accent-teal)]"
+                  className="h-3.5 w-3.5 accent-[var(--dd-accent-cyan)]"
                 />
                 <span className="whitespace-nowrap">
                   First row contains column headers
@@ -774,9 +801,9 @@ export function EvidenceIntakePanel({
             <div
               role="region"
               aria-label="Validation warnings"
-              className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] p-4 space-y-2"
+              className="space-y-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] p-4"
             >
-              <div className="flex items-center gap-2 font-mono text-[0.72rem] font-medium tracking-[0.05em] text-[var(--dd-status-warning)] uppercase">
+              <div className="flex items-center gap-2 font-mono text-[0.7rem] font-semibold tracking-[0.06em] text-[var(--dd-status-warning)] uppercase">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Validation Notices (Recoverable)</span>
               </div>
@@ -826,7 +853,7 @@ export function EvidenceIntakePanel({
               <button
                 type="button"
                 onClick={handleImportClick}
-                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-teal-hover)]"
+                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
               >
                 Import Dataset
               </button>
@@ -840,7 +867,7 @@ export function EvidenceIntakePanel({
         <div
           role="status"
           aria-live="polite"
-          className="dd-surface-primary dd-anim-file-enter flex flex-col gap-4 border border-[var(--dd-status-verified-border)] p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="dd-surface-primary dd-anim-file-enter flex flex-col gap-4 border-[var(--dd-status-verified-border)] p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-start gap-3">
             <CheckCircle2
@@ -865,7 +892,7 @@ export function EvidenceIntakePanel({
           <button
             type="button"
             onClick={resetIntake}
-            className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
+            className="shrink-0 cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
           >
             Import Another File
           </button>
@@ -876,7 +903,7 @@ export function EvidenceIntakePanel({
       {stage === 'error' && error && (
         <div
           role="alert"
-          className="dd-surface-primary dd-anim-file-enter space-y-4 border border-[var(--dd-status-anomaly-border)] p-6"
+          className="dd-surface-primary dd-anim-file-enter space-y-4 border-[var(--dd-status-anomaly-border)] p-6"
         >
           <div className="flex items-start gap-3">
             <div
@@ -885,9 +912,9 @@ export function EvidenceIntakePanel({
             >
               <XCircle className="h-4 w-4" />
             </div>
-            <div className="space-y-1.5 min-w-0">
+            <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--dd-status-anomaly)] uppercase">
+                <span className="font-mono text-[0.68rem] font-medium tracking-[0.08em] text-[var(--dd-status-anomaly)] uppercase">
                   Import Rejected · {error.code}
                 </span>
               </div>
@@ -913,7 +940,7 @@ export function EvidenceIntakePanel({
                   setError(null);
                   setStage('worksheet_selection');
                 }}
-                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
+                className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
               >
                 Choose Another Worksheet
               </button>
@@ -922,7 +949,7 @@ export function EvidenceIntakePanel({
               <button
                 type="button"
                 onClick={handleDismissIntake}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Cancel</span>
@@ -931,7 +958,7 @@ export function EvidenceIntakePanel({
             <button
               type="button"
               onClick={resetIntake}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset Intake</span>
@@ -939,7 +966,7 @@ export function EvidenceIntakePanel({
             <button
               type="button"
               onClick={openFilePicker}
-              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-inverse)] hover:bg-[var(--dd-accent-teal-hover)]"
+              className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
             >
               Select Another File
             </button>

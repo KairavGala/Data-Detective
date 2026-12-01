@@ -39,7 +39,7 @@ export function ReplaceDatasetDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[var(--dd-z-modal)] flex items-center justify-center bg-[var(--dd-surface-overlay)] p-4"
+      className="fixed inset-0 z-[var(--dd-z-modal)] flex items-center justify-center bg-[var(--dd-surface-overlay)] p-4 backdrop-blur-[2px]"
       onClick={onCancel}
     >
       <div
@@ -47,8 +47,13 @@ export function ReplaceDatasetDialog({
         aria-modal="true"
         aria-labelledby="replace-dataset-title"
         onClick={(event) => event.stopPropagation()}
-        className="dd-surface-elevated w-full max-w-md space-y-5 p-6"
+        className="dd-surface-elevated dd-anim-file-enter relative w-full max-w-md overflow-hidden border-[var(--dd-status-warning-border)] p-6 space-y-5"
       >
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-status-warning),transparent_70%)]"
+          aria-hidden="true"
+        />
+
         <div className="flex items-start gap-3">
           <div
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] text-[var(--dd-status-warning)]"
@@ -59,7 +64,7 @@ export function ReplaceDatasetDialog({
           <div className="space-y-1">
             <h3
               id="replace-dataset-title"
-              className="text-[1rem] font-semibold text-[var(--dd-text-primary)]"
+              className="text-[1rem] font-semibold tracking-[-0.01em] text-[var(--dd-text-primary)]"
             >
               Replace active dataset?
             </h3>
@@ -70,7 +75,7 @@ export function ReplaceDatasetDialog({
           </div>
         </div>
 
-        <div className="dd-surface-recessed space-y-2.5 p-4 font-mono text-[0.75rem]">
+        <div className="dd-surface-recessed space-y-2.5 p-4 font-mono text-[0.75rem] dd-tabular">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[var(--dd-text-muted)]">Current:</span>
             <span className="truncate text-[var(--dd-text-secondary)]">
@@ -78,14 +83,16 @@ export function ReplaceDatasetDialog({
             </span>
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-[var(--dd-border-subtle)] pt-2.5">
-            <span className="text-[var(--dd-accent-teal)]">Incoming:</span>
+            <span className="font-medium text-[var(--dd-accent-cyan)]">
+              Incoming:
+            </span>
             <span className="truncate text-[var(--dd-text-primary)]">
               {incomingFileName} ({formatCount(incomingRowCount)} rows)
             </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-1">
+        <div className="flex items-center justify-end gap-2.5 pt-1">
           <button
             type="button"
             onClick={onCancel}
@@ -96,7 +103,7 @@ export function ReplaceDatasetDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-teal-hover)]"
+            className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
           >
             Replace Dataset
           </button>

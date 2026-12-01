@@ -105,7 +105,7 @@ export const SEVERITY_META: Readonly<
   info: {
     label: 'Info',
     rank: 4,
-    textClass: 'text-[var(--dd-accent-teal)]',
+    textClass: 'text-[var(--dd-accent-cyan)]',
   },
 };
 
@@ -127,7 +127,7 @@ export const CLASSIFICATION_META: Readonly<
   statistical_outlier: {
     shortLabel: 'STATISTICAL OUTLIER',
     fullLabel: 'Statistical Outlier (Not Automatically an Error)',
-    textClass: 'text-[var(--dd-accent-teal)]',
+    textClass: 'text-[var(--dd-accent-cyan)]',
   },
   notable_observation: {
     shortLabel: 'NOTABLE OBSERVATION',

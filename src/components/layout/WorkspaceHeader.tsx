@@ -22,10 +22,10 @@ interface WorkspaceHeaderProps {
 }
 
 /**
- * Shared page-level workspace header enforcing consistent anatomy across all
- * analytical routes: contextual dossier label, H2 page title (Topbar owns H1),
- * dataset/context line, optional page-specific status, compact related-workspace
- * links, and right-aligned primary actions.
+ * Shared page-level workspace header enforcing consistent forensic hierarchy
+ * across analytical routes: dossier label, H2 page title (Topbar owns H1),
+ * factual context line, optional status, compact related-workspace links,
+ * and right-aligned primary actions.
  */
 export function WorkspaceHeader({
   code,
@@ -46,13 +46,13 @@ export function WorkspaceHeader({
         className,
       )}
     >
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <DossierLabel code={code} label={sectionLabel} />
           {status}
         </div>
 
-        <h2 className="truncate text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
+        <h2 className="truncate text-[1.45rem] font-semibold tracking-[-0.025em] text-[var(--dd-text-primary)]">
           {title}
         </h2>
 
@@ -76,16 +76,22 @@ export function WorkspaceHeader({
           >
             <span className="text-[var(--dd-text-muted)]">Continue in:</span>
             {navigationLinks.map((item, idx) => (
-              <span key={`${item.to}-${item.label}`} className="inline-flex items-center gap-2">
+              <span
+                key={`${item.to}-${item.label}`}
+                className="inline-flex items-center gap-2"
+              >
                 {idx > 0 && (
-                  <span aria-hidden="true" className="text-[var(--dd-border-strong)]">
+                  <span
+                    aria-hidden="true"
+                    className="text-[var(--dd-border-strong)]"
+                  >
                     ·
                   </span>
                 )}
                 <Link
                   to={item.to}
                   data-testid={item.testId}
-                  className="whitespace-nowrap text-[var(--dd-accent-teal)] transition-colors hover:text-[var(--dd-accent-teal-hover)] hover:underline"
+                  className="whitespace-nowrap text-[var(--dd-accent-cyan)] transition-colors hover:text-[var(--dd-accent-cyan-hover)] hover:underline"
                 >
                   {item.label}
                 </Link>

@@ -217,35 +217,41 @@ export function VisualizationStudioPage() {
           className="dd-anim-file-enter space-y-6"
           data-testid="visualizations-no-dataset-state"
         >
-          <section className="dd-surface-primary space-y-5 p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <DossierLabel
-                code="SEC-03"
-                label="Visualization Studio"
-              />
-              <StatusIndicator tone="neutral" label="No Active Dataset" />
-            </div>
+          <section className="dd-surface-primary relative overflow-hidden p-6 sm:p-8">
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+              aria-hidden="true"
+            />
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <DossierLabel
+                  code="SEC-03"
+                  label="Visualization Studio"
+                />
+                <StatusIndicator tone="neutral" label="No Active Dataset" />
+              </div>
 
-            <div className="space-y-2">
-              <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
-                Visualization Studio
-              </h2>
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                Import a CSV or Excel (.xlsx) dataset on the Overview workspace
-                to automatically generate schema-validated bar charts, numeric
-                histograms, ordered trend lines, scatter plots, and quartile box
-                plots locally in your browser.
-              </p>
-            </div>
+              <div className="space-y-2">
+                <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
+                  Visualization Studio
+                </h2>
+                <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                  Import a CSV or Excel (.xlsx) dataset on the Overview workspace
+                  to automatically generate schema-validated bar charts, numeric
+                  histograms, ordered trend lines, scatter plots, and quartile box
+                  plots locally in your browser.
+                </p>
+              </div>
 
-            <div className="border-t border-[var(--dd-border-subtle)] pt-5">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Import Dataset on Overview</span>
-              </Link>
+              <div className="border-t border-[var(--dd-border-subtle)] pt-5">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)] whitespace-nowrap"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Import Dataset on Overview</span>
+                </Link>
+              </div>
             </div>
           </section>
         </div>
@@ -268,8 +274,12 @@ export function VisualizationStudioPage() {
           <section
             role="alert"
             data-testid="visualizations-error-state"
-            className="dd-surface-primary flex flex-col gap-4 border-[var(--dd-status-anomaly-border)] p-6 sm:flex-row sm:items-center sm:justify-between"
+            className="dd-surface-primary relative overflow-hidden flex flex-col gap-4 border-[var(--dd-status-anomaly-border)] p-6 sm:flex-row sm:items-center sm:justify-between"
           >
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-status-anomaly-border),transparent_70%)]"
+              aria-hidden="true"
+            />
             <div className="flex items-start gap-3">
               <AlertCircle
                 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
@@ -290,7 +300,7 @@ export function VisualizationStudioPage() {
               onClick={
                 isProfileFailure ? reprofileDataset : recomputeStatistics
               }
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)] whitespace-nowrap shrink-0"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] whitespace-nowrap shrink-0"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Retry Preparation</span>
@@ -313,10 +323,14 @@ export function VisualizationStudioPage() {
         <div className="dd-anim-file-enter">
           <section
             data-testid="visualizations-loading-state"
-            className="dd-surface-primary flex items-center gap-4 p-6"
+            className="dd-surface-primary relative overflow-hidden flex items-center gap-4 p-6"
           >
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+              aria-hidden="true"
+            />
             <Loader2
-              className="h-5 w-5 animate-spin text-[var(--dd-accent-teal)]"
+              className="h-5 w-5 animate-spin text-[var(--dd-accent-cyan)]"
               aria-hidden="true"
             />
             <div className="space-y-0.5">
@@ -342,7 +356,11 @@ export function VisualizationStudioPage() {
           className="dd-anim-file-enter space-y-6"
           data-testid="visualizations-unsupported-state"
         >
-          <section className="dd-surface-primary space-y-4 p-6 sm:p-8">
+          <section className="dd-surface-primary relative overflow-hidden space-y-4 p-6 sm:p-8">
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-status-warning-border),transparent_65%)]"
+              aria-hidden="true"
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <DossierLabel
                 code="SEC-03"
@@ -362,7 +380,7 @@ export function VisualizationStudioPage() {
               </p>
             </div>
 
-            <div className="font-mono dd-tabular text-[0.75rem] text-[var(--dd-text-muted)]">
+            <div className="border-t border-[var(--dd-border-subtle)] pt-3.5 font-mono dd-tabular text-[0.75rem] text-[var(--dd-text-muted)]">
               Active dataset in memory: {activeDataset.fileName} ·{' '}
               {formatCount(datasetProfile.rowCount)} rows ·{' '}
               {formatCount(datasetProfile.columnCount)} columns
@@ -403,7 +421,7 @@ export function VisualizationStudioPage() {
               <button
                 type="button"
                 onClick={() => setIsBuilderOpen((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-3.5 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)] whitespace-nowrap"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Chart</span>
@@ -423,9 +441,9 @@ export function VisualizationStudioPage() {
                   reportsCtx?.stageChartsForReport(charts);
                 }}
                 data-testid="visualizations-create-report-link"
-                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] whitespace-nowrap"
               >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <FileText className="h-3.5 w-3.5 text-[var(--dd-accent-cyan)]" aria-hidden="true" />
                 <span>Include in Report</span>
               </Link>
 
@@ -433,7 +451,7 @@ export function VisualizationStudioPage() {
                 <button
                   type="button"
                   onClick={handleResetRecommended}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-teal-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset Recommended</span>
@@ -457,25 +475,28 @@ export function VisualizationStudioPage() {
           <section
             aria-label="Additional recommended charts"
             data-testid="recommendations-shelf"
-            className="dd-surface-primary space-y-3 p-4 sm:p-5"
+            className="dd-surface-primary overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-3">
+              <div className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
                 ADDITIONAL DETERMINISTIC RECOMMENDATIONS (
                 {formatCount(unaddedRecommendations.length)})
               </div>
+              <span className="font-mono text-[0.65rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+                Schema-Validated
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
               {unaddedRecommendations.map((rec) => {
                 const meta = getChartTypeMeta(rec.type);
                 return (
                   <div
                     key={rec.id}
-                    className="flex items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 px-3.5 py-2.5 transition-colors hover:border-[var(--dd-accent-cyan-border)]"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-[0.625rem] uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
+                      <div className="font-mono text-[0.625rem] uppercase tracking-[0.08em] text-[var(--dd-accent-cyan)]">
                         {meta.label}
                       </div>
                       <div className="truncate text-[0.8125rem] font-medium text-[var(--dd-text-primary)]">
@@ -487,7 +508,7 @@ export function VisualizationStudioPage() {
                       type="button"
                       onClick={() => handleAddRecommendation(rec)}
                       aria-label={`Add recommended chart ${rec.title}`}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1 text-[0.75rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)] hover:text-[var(--dd-accent-teal)]"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-2.5 py-1 text-[0.75rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-accent-cyan)]"
                     >
                       <Plus className="h-3 w-3" aria-hidden="true" />
                       <span>Add</span>
@@ -503,12 +524,18 @@ export function VisualizationStudioPage() {
         {charts.length === 0 ? (
           <section
             data-testid="visualizations-empty-canvas"
-            className="dd-surface-primary flex flex-col items-center justify-center gap-3 p-10 text-center"
+            className="dd-surface-primary relative overflow-hidden flex flex-col items-center justify-center gap-3.5 p-10 text-center"
           >
-            <BarChart3
-              className="h-6 w-6 text-[var(--dd-text-muted)]"
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--dd-accent-cyan-border),transparent)]"
               aria-hidden="true"
             />
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)]">
+              <BarChart3
+                className="h-5 w-5 text-[var(--dd-accent-cyan)]"
+                aria-hidden="true"
+              />
+            </div>
             <div className="space-y-1">
               <h3 className="text-[1rem] font-semibold text-[var(--dd-text-primary)]">
                 Workspace canvas is empty
@@ -522,7 +549,7 @@ export function VisualizationStudioPage() {
               <button
                 type="button"
                 onClick={() => setIsBuilderOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-3.5 py-1.5 text-[0.8125rem] font-medium text-[var(--dd-text-primary)]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-3.5 py-1.5 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Create Chart</span>
@@ -531,7 +558,7 @@ export function VisualizationStudioPage() {
                 <button
                   type="button"
                   onClick={handleResetRecommended}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-3.5 py-1.5 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-1.5 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Restore Recommended</span>

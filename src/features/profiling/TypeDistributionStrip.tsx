@@ -14,7 +14,7 @@ export const COLUMN_TYPE_META: Readonly<
   numeric: {
     label: 'Numeric',
     shortCode: 'NUM',
-    accentVar: 'var(--dd-accent-teal)',
+    accentVar: 'var(--dd-accent-cyan)',
   },
   categorical: {
     label: 'Categorical',
@@ -29,7 +29,7 @@ export const COLUMN_TYPE_META: Readonly<
   boolean: {
     label: 'Boolean',
     shortCode: 'BOL',
-    accentVar: '#7e8fd1',
+    accentVar: '#7d98e0',
   },
   identifier: {
     label: 'Identifier',
@@ -70,7 +70,7 @@ export function TypeDistributionStrip({
   return (
     <div className="space-y-3" data-testid="type-distribution-strip">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[0.7rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+        <span className="font-mono text-[0.68rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
           Detected Schema Distribution
         </span>
         <span className="font-mono text-[0.7rem] text-[var(--dd-text-muted)] dd-tabular">
@@ -80,7 +80,7 @@ export function TypeDistributionStrip({
 
       {/* Hairline proportional bar */}
       <div
-        className="flex h-2 w-full overflow-hidden rounded-[var(--dd-radius-xs)] bg-[var(--dd-surface-recessed)]"
+        className="flex h-2 w-full overflow-hidden rounded-[var(--dd-radius-xs)] bg-[var(--dd-bg-canvas)]"
         role="img"
         aria-label={
           populatedTypes.length > 0

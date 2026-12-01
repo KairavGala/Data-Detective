@@ -1,5 +1,6 @@
 import { type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import {
+  AlertTriangle,
   FileSpreadsheet,
   Keyboard,
   PanelLeftClose,
@@ -13,7 +14,7 @@ import {
 import { ShortcutKeycap } from '@/components/shortcuts/ShortcutKeycap';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { WORKSPACE_ROUTES } from '@/config/navigation';
-import { cn } from '@/utils';
+import { cn, formatCount } from '@/utils';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -23,9 +24,9 @@ interface SidebarProps {
 }
 
 /**
- * Desktop investigative workstation sidebar.
- * Supports collapsible rail mode (72px), full dossier navigation (256px),
- * live factual dataset/findings/cases/reports awareness indicators,
+ * Desktop forensic intelligence sidebar.
+ * Features collapsible rail mode (72px), full workstation navigation (260px),
+ * restrained cyan active illumination, live factual active-dataset context panel,
  * programmatic focus via keyboard shortcut, and roving Up/Down arrow navigation.
  */
 export function Sidebar({
@@ -79,6 +80,8 @@ export function Sidebar({
     items[nextIndex]?.focus();
   };
 
+  const hasAnomalies = (awareness.anomalyFindingsCount ?? 0) > 0;
+
   return (
     <aside
       ref={sidebarRef}
@@ -87,8 +90,8 @@ export function Sidebar({
       aria-label="Primary workspace navigation"
       data-testid="desktop-sidebar"
       className={cn(
-        'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-[var(--dd-border-subtle)] bg-[var(--dd-surface-primary)] transition-[width] duration-200 ease-[var(--dd-ease-settle)] focus:outline-none',
-        collapsed ? 'w-[72px]' : 'w-[256px]',
+        'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-[var(--dd-border-subtle)] bg-[var(--dd-bg-backdrop)] transition-[width] duration-200 ease-[var(--dd-ease-settle)] focus:outline-none',
+        collapsed ? 'w-[72px]' : 'w-[260px]',
       )}
     >
       {/* Brand identity header */}
@@ -100,7 +103,7 @@ export function Sidebar({
       >
         <NavLink
           to="/"
-          className="min-w-0 rounded-[var(--dd-radius-sm)] focus-visible:outline-2 focus-visible:outline-[var(--dd-accent-teal)]"
+          className="min-w-0 rounded-[var(--dd-radius-sm)] focus-visible:outline-2 focus-visible:outline-[var(--dd-accent-cyan)]"
           aria-label="Data Detective Overview"
         >
           <BrandMark compact={collapsed} />
@@ -136,47 +139,10 @@ export function Sidebar({
         </div>
       )}
 
-      {/* Compact Dataset Awareness Readout (expanded mode only) */}
-      {!collapsed && (
-        <div
-          data-testid="sidebar-dataset-status"
-          className="border-b border-[var(--dd-border-subtle)] px-4 py-3"
-        >
-          {awareness.hasDataset && awareness.datasetFileName ? (
-            <div className="flex items-center gap-2 min-w-0">
-              <FileSpreadsheet
-                className="h-3.5 w-3.5 shrink-0 text-[var(--dd-status-verified)]"
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <div
-                  title={awareness.datasetFileName}
-                  className="truncate text-[0.75rem] font-medium text-[var(--dd-text-primary)]"
-                >
-                  {awareness.datasetFileName}
-                </div>
-                <div className="font-mono text-[0.65rem] text-[var(--dd-text-muted)] dd-tabular">
-                  {awareness.datasetDimensions} · Loaded
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-0.5">
-              <div className="font-mono text-[0.65rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-                Active Dataset
-              </div>
-              <div className="text-[0.75rem] text-[var(--dd-text-secondary)]">
-                No dataset loaded
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Primary analytical navigation */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-4">
+      <nav className="flex-1 overflow-y-auto px-3 py-4">
         {!collapsed && (
-          <div className="mb-2 px-2.5 font-mono text-[0.65rem] tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
+          <div className="mb-2.5 px-2.5 font-mono text-[0.65rem] font-medium tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
             Workspace
           </div>
         )}
@@ -213,10 +179,10 @@ export function Sidebar({
                         ? 'justify-center px-2 py-2.5'
                         : 'justify-between gap-2 px-2.5 py-2',
                       isActive
-                        ? 'bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-teal-border)]'
+                        ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-cyan-border)]'
                         : isAwaitingDataset
-                          ? 'text-[var(--dd-text-muted)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-secondary)]'
-                          : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]',
+                          ? 'text-[var(--dd-text-muted)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-secondary)]'
+                          : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
                     )
                   }
                 >
@@ -227,9 +193,9 @@ export function Sidebar({
                           className={cn(
                             'h-4 w-4 shrink-0 transition-colors',
                             isActive
-                              ? 'text-[var(--dd-accent-teal)]'
+                              ? 'text-[var(--dd-accent-cyan)]'
                               : isAwaitingDataset
-                                ? 'text-[var(--dd-text-muted)] opacity-60 group-hover:opacity-90'
+                                ? 'text-[var(--dd-text-muted)] opacity-55 group-hover:opacity-90'
                                 : 'text-[var(--dd-text-muted)] group-hover:text-[var(--dd-text-secondary)]',
                           )}
                           aria-hidden="true"
@@ -248,9 +214,11 @@ export function Sidebar({
                             'font-mono text-[0.68rem] dd-tabular shrink-0 whitespace-nowrap',
                             indicator.tone === 'verified'
                               ? 'text-[var(--dd-status-verified)]'
-                              : indicator.tone === 'analytical'
-                                ? 'text-[var(--dd-accent-teal)]'
-                                : 'text-[var(--dd-text-muted)]',
+                              : indicator.tone === 'warning'
+                                ? 'text-[var(--dd-accent-amber)]'
+                                : indicator.tone === 'analytical'
+                                  ? 'text-[var(--dd-accent-cyan)]'
+                                  : 'text-[var(--dd-text-muted)]',
                           )}
                         >
                           <span aria-hidden="true">{indicator.display}</span>
@@ -269,8 +237,73 @@ export function Sidebar({
         </ul>
       </nav>
 
+      {/* Active Dataset Context Panel (expanded mode only) */}
+      {!collapsed && (
+        <div
+          data-testid="sidebar-dataset-status"
+          className="border-t border-[var(--dd-border-subtle)] px-3 py-3"
+        >
+          <div className="mb-2 px-1 font-mono text-[0.625rem] font-medium tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
+            Active Dataset
+          </div>
+
+          {awareness.hasDataset && awareness.datasetFileName ? (
+            <div className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] p-2.5 space-y-2">
+              <div className="flex items-start gap-2 min-w-0">
+                <FileSpreadsheet
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-cyan)]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <div
+                    title={awareness.datasetFileName}
+                    className="truncate text-[0.75rem] font-medium text-[var(--dd-text-primary)]"
+                  >
+                    {awareness.datasetFileName}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[0.65rem] text-[var(--dd-text-muted)] dd-tabular">
+                    {awareness.datasetDimensions} · Loaded
+                  </div>
+                </div>
+              </div>
+
+              {(awareness.qualityScore !== null || hasAnomalies) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--dd-border-subtle)] pt-1.5 font-mono text-[0.65rem] dd-tabular">
+                  {awareness.qualityScore !== null && (
+                    <span className="text-[var(--dd-text-secondary)]">
+                      Quality{' '}
+                      <span className="text-[var(--dd-accent-cyan)]">
+                        {awareness.qualityScore}/100
+                      </span>
+                    </span>
+                  )}
+                  {hasAnomalies && awareness.anomalyFindingsCount !== null && (
+                    <span className="inline-flex items-center gap-1 text-[var(--dd-accent-amber)]">
+                      <AlertTriangle
+                        className="h-3 w-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {formatCount(awareness.anomalyFindingsCount)}{' '}
+                        {awareness.anomalyFindingsCount === 1
+                          ? 'anomaly'
+                          : 'anomalies'}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-2.5 py-2 text-[0.75rem] text-[var(--dd-text-secondary)]">
+              No dataset loaded
+            </div>
+          )}
+        </div>
+      )}
+
       {/* System section (Settings & Keyboard Shortcuts) */}
-      <div className="border-t border-[var(--dd-border-subtle)] px-2.5 py-3">
+      <div className="border-t border-[var(--dd-border-subtle)] px-3 py-3">
         <ul className="space-y-1">
           {systemRoutes.map((route) => {
             const Icon = route.icon;
@@ -288,8 +321,8 @@ export function Sidebar({
                         ? 'justify-center px-2 py-2.5'
                         : 'justify-between gap-2.5 px-2.5 py-2',
                       isActive
-                        ? 'bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-teal-border)]'
-                        : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]',
+                        ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-cyan-border)]'
+                        : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
                     )
                   }
                 >
@@ -299,7 +332,7 @@ export function Sidebar({
                         className={cn(
                           'h-4 w-4 shrink-0 transition-colors',
                           isActive
-                            ? 'text-[var(--dd-accent-teal)]'
+                            ? 'text-[var(--dd-accent-cyan)]'
                             : 'text-[var(--dd-text-muted)] group-hover:text-[var(--dd-text-secondary)]',
                         )}
                         aria-hidden="true"
@@ -324,7 +357,7 @@ export function Sidebar({
               aria-label="Keyboard Shortcuts"
               title="Keyboard Shortcuts (?)"
               className={cn(
-                'group flex w-full cursor-pointer items-center rounded-[var(--dd-radius-sm)] text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors duration-150 hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]',
+                'group flex w-full cursor-pointer items-center rounded-[var(--dd-radius-sm)] text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors duration-150 hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
                 collapsed
                   ? 'justify-center px-2 py-2.5'
                   : 'justify-between gap-2.5 px-2.5 py-2',

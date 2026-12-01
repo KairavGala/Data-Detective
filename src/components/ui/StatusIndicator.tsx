@@ -18,7 +18,7 @@ const TONE_STYLES: Record<
   analytical: {
     text: 'text-[var(--dd-text-secondary)]',
     glyph: '◆',
-    glyphColor: 'text-[var(--dd-accent-teal)]',
+    glyphColor: 'text-[var(--dd-accent-cyan)]',
   },
   verified: {
     text: 'text-[var(--dd-text-secondary)]',
@@ -56,13 +56,13 @@ export function StatusIndicator({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 font-mono text-[0.75rem] tracking-[0.04em] whitespace-nowrap shrink-0',
+        'inline-flex items-center gap-2 font-mono text-[0.72rem] tracking-[0.04em] whitespace-nowrap shrink-0 dd-tabular',
         style.text,
         className,
       )}
     >
       <span
-        className={cn('text-[0.625rem] leading-none', style.glyphColor)}
+        className={cn('text-[0.6rem] leading-none', style.glyphColor)}
         aria-hidden="true"
       >
         {style.glyph}

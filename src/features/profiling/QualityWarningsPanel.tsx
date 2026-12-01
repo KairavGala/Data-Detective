@@ -39,10 +39,10 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
     <section
       aria-labelledby="quality-warnings-heading"
       data-testid="quality-warnings-panel"
-      className="dd-surface-primary space-y-4 p-6"
+      className="dd-surface-primary overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] pb-4">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-6 py-4">
+        <div className="space-y-1">
           <DossierLabel code="DIAGNOSTICS" label="Quality & Schema Warnings" />
           <h3
             id="quality-warnings-heading"
@@ -52,7 +52,14 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
           </h3>
         </div>
 
-        <span className="font-mono text-[0.75rem] text-[var(--dd-text-muted)] dd-tabular">
+        <span
+          className={cn(
+            'font-mono text-[0.74rem] dd-tabular',
+            actionableCount > 0
+              ? 'text-[var(--dd-status-warning)]'
+              : 'text-[var(--dd-text-muted)]',
+          )}
+        >
           {sortedWarnings.length === 0
             ? '0 warnings'
             : `${sortedWarnings.length} total · ${actionableCount} priority`}
@@ -60,7 +67,7 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
       </div>
 
       {sortedWarnings.length === 0 ? (
-        <div className="flex items-center gap-3 py-2 text-[0.875rem] text-[var(--dd-text-secondary)]">
+        <div className="flex items-center gap-3 px-6 py-5 text-[0.85rem] text-[var(--dd-text-secondary)]">
           <CheckCircle2
             className="h-4 w-4 shrink-0 text-[var(--dd-status-verified)]"
             aria-hidden="true"
@@ -71,7 +78,7 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
           </span>
         </div>
       ) : (
-        <ul className="divide-y divide-[var(--dd-border-subtle)]">
+        <ul className="divide-y divide-[var(--dd-border-subtle)] px-6 py-1">
           {sortedWarnings.map((warning, idx) => {
             const isHigh =
               warning.severity === 'critical' || warning.severity === 'high';
@@ -80,7 +87,7 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
             return (
               <li
                 key={`${warning.code}-${warning.columnId ?? 'dataset'}-${idx}`}
-                className="flex items-start gap-3 py-3.5 first:pt-1 last:pb-1"
+                className="flex items-start gap-3 py-3.5"
               >
                 {isHigh || isMedium ? (
                   <AlertTriangle
@@ -94,7 +101,7 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
                   />
                 ) : (
                   <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dd-accent-teal)]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--dd-accent-cyan)]"
                     aria-hidden="true"
                   />
                 )}
@@ -112,7 +119,7 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
                     </span>
                     <span
                       className={cn(
-                        'font-mono text-[0.6875rem] uppercase',
+                        'font-mono text-[0.68rem] font-medium uppercase',
                         isHigh
                           ? 'text-[var(--dd-status-anomaly)]'
                           : isMedium
@@ -130,7 +137,7 @@ export function QualityWarningsPanel({ warnings }: QualityWarningsPanelProps) {
                         >
                           ·
                         </span>
-                        <span className="font-mono text-[0.72rem] text-[var(--dd-accent-teal)]">
+                        <span className="font-mono text-[0.72rem] text-[var(--dd-accent-cyan)]">
                           {warning.columnName}
                         </span>
                       </>

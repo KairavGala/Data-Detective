@@ -81,8 +81,8 @@ export function ColumnProfilesTable({ columns }: ColumnProfilesTableProps) {
       data-testid="column-profiles-section"
       className="dd-surface-primary overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] px-6 py-5">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-6 py-4">
+        <div className="space-y-1">
           <DossierLabel code="SCHEMA LEDGER" label="Column-Level Profiles" />
           <h3
             id="column-profiles-heading"
@@ -92,7 +92,7 @@ export function ColumnProfilesTable({ columns }: ColumnProfilesTableProps) {
           </h3>
         </div>
 
-        <span className="font-mono text-[0.75rem] text-[var(--dd-text-muted)] dd-tabular">
+        <span className="font-mono text-[0.72rem] text-[var(--dd-text-muted)] dd-tabular">
           Select any column to inspect samples, rationale &amp; validity details
         </span>
       </div>
@@ -105,14 +105,14 @@ export function ColumnProfilesTable({ columns }: ColumnProfilesTableProps) {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-                <th className="w-10 py-3 pl-4 pr-2 font-medium" aria-label="Expand" />
-                <th className="px-3 py-3 font-medium">Column</th>
-                <th className="px-3 py-3 font-medium">Detected Type</th>
-                <th className="px-3 py-3 text-right font-medium">Missing</th>
-                <th className="px-3 py-3 text-right font-medium">Unique</th>
-                <th className="px-3 py-3 font-medium">Validity</th>
-                <th className="py-3 pl-3 pr-6 text-right font-medium">Warnings</th>
+              <tr className="border-b border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)]/70 font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
+                <th className="w-10 py-3 pl-4 pr-2 font-semibold" aria-label="Expand" />
+                <th className="px-3 py-3 font-semibold">Column</th>
+                <th className="px-3 py-3 font-semibold">Detected Type</th>
+                <th className="px-3 py-3 text-right font-semibold">Missing</th>
+                <th className="px-3 py-3 text-right font-semibold">Unique</th>
+                <th className="px-3 py-3 font-semibold">Validity</th>
+                <th className="py-3 pl-3 pr-6 text-right font-semibold">Warnings</th>
               </tr>
             </thead>
 
@@ -131,8 +131,8 @@ export function ColumnProfilesTable({ columns }: ColumnProfilesTableProps) {
                   <Fragment key={col.columnId}>
                     <tr
                       className={cn(
-                        'transition-colors hover:bg-[var(--dd-surface-hover)]',
-                        isExpanded && 'bg-[var(--dd-surface-elevated)]/60',
+                        'transition-colors hover:bg-[var(--dd-surface-hover)]/75',
+                        isExpanded && 'bg-[var(--dd-surface-elevated)]/80',
                       )}
                     >
                       <td className="py-3 pl-4 pr-2 align-middle">
@@ -141,7 +141,12 @@ export function ColumnProfilesTable({ columns }: ColumnProfilesTableProps) {
                           onClick={() => toggleColumn(col.columnId)}
                           aria-expanded={isExpanded}
                           aria-label={`Inspect column ${col.name}`}
-                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] text-[var(--dd-text-muted)] transition-colors hover:bg-[var(--dd-surface-recessed)] hover:text-[var(--dd-text-primary)]"
+                          className={cn(
+                            'flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] transition-colors hover:bg-[var(--dd-bg-canvas)]',
+                            isExpanded
+                              ? 'text-[var(--dd-accent-cyan)]'
+                              : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                          )}
                         >
                           {isExpanded ? (
                             <ChevronDown className="h-4 w-4" aria-hidden="true" />

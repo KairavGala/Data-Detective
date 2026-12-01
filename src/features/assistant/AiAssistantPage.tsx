@@ -504,36 +504,39 @@ export function AiAssistantPage() {
           className="dd-anim-file-enter space-y-6"
           data-testid="assistant-no-dataset-state"
         >
-          <section className="dd-surface-primary space-y-5 p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <DossierLabel
-                code="SEC-05"
-                label="AI Investigation"
-              />
-              <StatusIndicator tone="neutral" label="No Active Dataset" />
-            </div>
+          <section className="dd-surface-primary overflow-hidden">
+            <div className="h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]" />
+            <div className="space-y-5 p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <DossierLabel
+                  code="SEC-05"
+                  label="AI Investigation"
+                />
+                <StatusIndicator tone="neutral" label="No Active Dataset" />
+              </div>
 
-            <div className="space-y-2">
-              <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
-                AI Investigation Workspace
-              </h2>
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                Import a CSV or Excel (.xlsx) dataset on the Overview workspace
-                to generate an evidence-grounded AI Investigation Brief, surface
-                cross-finding connections, receive validated follow-up actions,
-                and interrogate aggregate findings via Gemini — without ever
-                transmitting raw spreadsheet rows.
-              </p>
-            </div>
+              <div className="space-y-2">
+                <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
+                  AI Investigation Workspace
+                </h2>
+                <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                  Import a CSV or Excel (.xlsx) dataset on the Overview workspace
+                  to generate an evidence-grounded AI Investigation Brief, surface
+                  cross-finding connections, receive validated follow-up actions,
+                  and interrogate aggregate findings via Gemini — without ever
+                  transmitting raw spreadsheet rows.
+                </p>
+              </div>
 
-            <div className="border-t border-[var(--dd-border-subtle)] pt-5">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Import Dataset on Overview</span>
-              </Link>
+              <div className="border-t border-[var(--dd-border-subtle)] pt-5">
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)] whitespace-nowrap"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Import Dataset on Overview</span>
+                </Link>
+              </div>
             </div>
           </section>
         </div>
@@ -554,32 +557,35 @@ export function AiAssistantPage() {
           <section
             role="alert"
             data-testid="assistant-upstream-error-state"
-            className="dd-surface-primary flex flex-col gap-4 border-[var(--dd-status-anomaly-border)] p-6 sm:flex-row sm:items-center sm:justify-between"
+            className="dd-surface-primary overflow-hidden border-[var(--dd-status-anomaly-border)]"
           >
-            <div className="flex items-start gap-3">
-              <AlertCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <h2 className="text-[1rem] font-semibold text-[var(--dd-text-primary)]">
-                  Deterministic prerequisites unavailable
-                </h2>
-                <p className="text-[0.8125rem] text-[var(--dd-text-secondary)]">
-                  {message}
-                </p>
+            <div className="h-px bg-[linear-gradient(90deg,var(--dd-status-anomaly-border),transparent_65%)]" />
+            <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <AlertCircle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1">
+                  <h2 className="text-[1rem] font-semibold text-[var(--dd-text-primary)]">
+                    Deterministic prerequisites unavailable
+                  </h2>
+                  <p className="text-[0.8125rem] text-[var(--dd-text-secondary)]">
+                    {message}
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={
+                  isProfileFailure ? reprofileDataset : recomputeStatistics
+                }
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] whitespace-nowrap"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry Deterministic Analysis</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={
-                isProfileFailure ? reprofileDataset : recomputeStatistics
-              }
-              className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] hover:border-[var(--dd-accent-teal-border)]"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Retry Deterministic Analysis</span>
-            </button>
           </section>
         </div>
       </PageContainer>
@@ -603,7 +609,7 @@ export function AiAssistantPage() {
             className="dd-surface-primary flex items-center gap-4 p-6"
           >
             <Loader2
-              className="h-5 w-5 animate-spin text-[var(--dd-accent-teal)]"
+              className="h-5 w-5 animate-spin text-[var(--dd-accent-cyan)]"
               aria-hidden="true"
             />
             <div className="space-y-0.5">
@@ -679,9 +685,9 @@ export function AiAssistantPage() {
               <Link
                 to="/reports?source=dataset&includeAi=1"
                 data-testid="assistant-create-report-link"
-                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-2 font-mono text-[0.78125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-teal-border)] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 font-mono text-[0.78125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] whitespace-nowrap"
               >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                <FileText className="h-3.5 w-3.5 text-[var(--dd-text-muted)]" aria-hidden="true" />
                 <span>Build Report</span>
               </Link>
               <button
@@ -689,7 +695,7 @@ export function AiAssistantPage() {
                 data-testid="generate-brief-button"
                 disabled={briefLoading || !isServiceAvailable}
                 onClick={handleGenerateBrief}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 font-mono text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan)] px-4 py-2 font-mono text-[0.8125rem] font-semibold text-[var(--dd-text-inverse)] transition-colors hover:bg-[var(--dd-accent-cyan-hover)] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
               >
                 {briefLoading ? (
                   <>
@@ -712,10 +718,10 @@ export function AiAssistantPage() {
         />
 
         {/* Privacy & Context Boundary Bar + Service Status */}
-        <section className="dd-surface-primary space-y-3 px-4 py-3 sm:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
+        <section className="dd-surface-primary overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--dd-surface-recessed)]/60 px-4 py-3 font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular sm:px-5">
             <div className="flex items-center gap-2">
-              <Lock className="h-3.5 w-3.5 text-[var(--dd-status-verified)]" aria-hidden="true" />
+              <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--dd-status-verified)]" aria-hidden="true" />
               <span>
                 Privacy Boundary: Aggregate summaries only · 0 raw spreadsheet
                 rows transmitted ·{' '}
@@ -735,7 +741,7 @@ export function AiAssistantPage() {
             <div
               role="alert"
               data-testid="ai-service-unavailable-banner"
-              className="flex flex-col gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-surface-recessed)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 border-t border-[var(--dd-status-warning-border)] bg-[var(--dd-bg-canvas)]/70 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
             >
               <div className="space-y-0.5 text-[0.8125rem] text-[var(--dd-text-secondary)]">
                 <div className="font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-[var(--dd-status-warning)]">
@@ -751,7 +757,7 @@ export function AiAssistantPage() {
               <button
                 type="button"
                 onClick={loadHealth}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] hover:border-[var(--dd-accent-teal-border)]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] whitespace-nowrap"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 <span>Recheck Status</span>
@@ -765,31 +771,34 @@ export function AiAssistantPage() {
           <section
             role="alert"
             data-testid="ai-brief-error-banner"
-            className="dd-surface-primary flex flex-col gap-4 border-[var(--dd-status-anomaly-border)] p-5 sm:flex-row sm:items-center sm:justify-between"
+            className="dd-surface-primary overflow-hidden border-[var(--dd-status-anomaly-border)]"
           >
-            <div className="flex items-start gap-3">
-              <AlertCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
-                aria-hidden="true"
-              />
-              <div className="space-y-1">
-                <div className="font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-[var(--dd-status-anomaly)]">
-                  Brief Generation Failed · {briefError.code}
+            <div className="h-px bg-[linear-gradient(90deg,var(--dd-status-anomaly-border),transparent_65%)]" />
+            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <AlertCircle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--dd-status-anomaly)]"
+                  aria-hidden="true"
+                />
+                <div className="space-y-1">
+                  <div className="font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-[var(--dd-status-anomaly)]">
+                    Brief Generation Failed · {briefError.code}
+                  </div>
+                  <p className="text-[0.84375rem] text-[var(--dd-text-secondary)]">
+                    {briefError.message}
+                  </p>
                 </div>
-                <p className="text-[0.84375rem] text-[var(--dd-text-secondary)]">
-                  {briefError.message}
-                </p>
               </div>
+              <button
+                type="button"
+                disabled={briefLoading || !isServiceAvailable}
+                onClick={handleGenerateBrief}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry Brief</span>
+              </button>
             </div>
-            <button
-              type="button"
-              disabled={briefLoading || !isServiceAvailable}
-              onClick={handleGenerateBrief}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 font-mono text-[0.75rem] text-[var(--dd-text-primary)] hover:border-[var(--dd-accent-teal-border)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Retry Brief</span>
-            </button>
           </section>
         )}
 
@@ -797,24 +806,27 @@ export function AiAssistantPage() {
         {!briefData && !briefLoading && !briefError && (
           <section
             data-testid="ai-brief-ready-prompt"
-            className="dd-surface-primary space-y-3 p-6"
+            className="dd-surface-primary overflow-hidden"
           >
-            <div className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
-              INTENTIONAL ON-DEMAND SYNTHESIS
+            <div className="h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]" />
+            <div className="space-y-2.5 p-6">
+              <div className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-[var(--dd-accent-cyan)]">
+                INTENTIONAL ON-DEMAND SYNTHESIS
+              </div>
+              <h3 className="text-[1.0625rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]">
+                Generate an evidence-grounded AI Investigation Brief
+              </h3>
+              <p className="max-w-3xl text-[0.875rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                Click{' '}
+                <span className="font-medium text-[var(--dd-text-primary)]">
+                  Generate Investigation Brief
+                </span>{' '}
+                above to synthesize schema profiling signals, statistical
+                summaries, and automated findings into an executive brief,
+                cross-finding hypotheses, and validated workspace navigation
+                recommendations. Or ask a direct question in the Q&A panel below.
+              </p>
             </div>
-            <h3 className="text-[1.0625rem] font-semibold text-[var(--dd-text-primary)]">
-              Generate an evidence-grounded AI Investigation Brief
-            </h3>
-            <p className="max-w-3xl text-[0.875rem] leading-relaxed text-[var(--dd-text-secondary)]">
-              Click{' '}
-              <span className="font-medium text-[var(--dd-text-primary)]">
-                Generate Investigation Brief
-              </span>{' '}
-              above to synthesize schema profiling signals, statistical
-              summaries, and automated findings into an executive brief,
-              cross-finding hypotheses, and validated workspace navigation
-              recommendations. Or ask a direct question in the Q&A panel below.
-            </p>
           </section>
         )}
 
@@ -824,7 +836,7 @@ export function AiAssistantPage() {
             className="dd-surface-primary flex items-center gap-4 p-6"
           >
             <Loader2
-              className="h-5 w-5 animate-spin text-[var(--dd-accent-teal)]"
+              className="h-5 w-5 animate-spin text-[var(--dd-accent-cyan)]"
               aria-hidden="true"
             />
             <div className="space-y-0.5">

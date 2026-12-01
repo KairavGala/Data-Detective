@@ -87,8 +87,8 @@ export function CategoricalStatisticsSection({
       data-testid="categorical-statistics-section"
       className="dd-surface-primary overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] px-6 py-5">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-6 py-4">
+        <div className="space-y-1">
           <DossierLabel
             code="CATEGORICAL ENGINE"
             label={`${formatCount(columns.length)} of ${formatCount(totalCategoricalColumns)} Categorical Column${totalCategoricalColumns === 1 ? '' : 's'}`}
@@ -101,7 +101,7 @@ export function CategoricalStatisticsSection({
           </h3>
         </div>
 
-        <span className="font-mono text-[0.75rem] text-[var(--dd-text-muted)]">
+        <span className="font-mono text-[0.72rem] text-[var(--dd-text-muted)]">
           Select any column to inspect full frequency &amp; percentage tables and tie details
         </span>
       </div>
@@ -121,13 +121,13 @@ export function CategoricalStatisticsSection({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-                <th className="w-10 py-3 pl-4 pr-2 font-medium" aria-label="Expand" />
-                <th className="px-3 py-3 font-medium">Column</th>
-                <th className="px-3 py-3 text-right font-medium">Distinct</th>
-                <th className="px-3 py-3 text-right font-medium">Valid / Excl.</th>
-                <th className="px-3 py-3 font-medium">Most Frequent</th>
-                <th className="py-3 pl-3 pr-6 font-medium">Least Frequent</th>
+              <tr className="border-b border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)]/70 font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
+                <th className="w-10 py-3 pl-4 pr-2 font-semibold" aria-label="Expand" />
+                <th className="px-3 py-3 font-semibold">Column</th>
+                <th className="px-3 py-3 text-right font-semibold">Distinct</th>
+                <th className="px-3 py-3 text-right font-semibold">Valid / Excl.</th>
+                <th className="px-3 py-3 font-semibold">Most Frequent</th>
+                <th className="py-3 pl-3 pr-6 font-semibold">Least Frequent</th>
               </tr>
             </thead>
 
@@ -145,8 +145,8 @@ export function CategoricalStatisticsSection({
                   <Fragment key={col.columnId}>
                     <tr
                       className={cn(
-                        'transition-colors hover:bg-[var(--dd-surface-hover)]',
-                        isExpanded && 'bg-[var(--dd-surface-elevated)]/60',
+                        'transition-colors hover:bg-[var(--dd-surface-hover)]/75',
+                        isExpanded && 'bg-[var(--dd-surface-elevated)]/80',
                       )}
                     >
                       <td className="py-3 pl-4 pr-2 align-middle">
@@ -155,7 +155,12 @@ export function CategoricalStatisticsSection({
                           onClick={() => toggleColumn(col.columnId)}
                           aria-expanded={isExpanded}
                           aria-label={`Inspect categorical distribution for ${col.name}`}
-                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] text-[var(--dd-text-muted)] transition-colors hover:bg-[var(--dd-surface-recessed)] hover:text-[var(--dd-text-primary)]"
+                          className={cn(
+                            'flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] transition-colors hover:bg-[var(--dd-bg-canvas)]',
+                            isExpanded
+                              ? 'text-[var(--dd-accent-cyan)]'
+                              : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                          )}
                         >
                           {isExpanded ? (
                             <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -213,7 +218,7 @@ export function CategoricalStatisticsSection({
                     </tr>
 
                     {isExpanded && (
-                      <tr className="bg-[var(--dd-surface-recessed)]">
+                      <tr className="bg-[var(--dd-bg-canvas)]/75">
                         <td colSpan={6} className="px-6 py-5">
                           {!col.hasValidData ? (
                             <div className="space-y-1 text-[0.8125rem] text-[var(--dd-text-secondary)]">
@@ -285,7 +290,7 @@ export function CategoricalStatisticsSection({
                                         <td className="px-3 py-2 text-right text-[var(--dd-text-primary)] whitespace-nowrap">
                                           {formatCount(entry.count)}
                                         </td>
-                                        <td className="px-3 py-2 text-right text-[var(--dd-accent-teal)] whitespace-nowrap">
+                                        <td className="px-3 py-2 text-right font-medium text-[var(--dd-accent-cyan)] whitespace-nowrap">
                                           {formatPercentage(entry.percentage, 2)}
                                         </td>
                                         <td className="py-2 pl-3 text-right text-[var(--dd-text-muted)] whitespace-nowrap">
@@ -313,7 +318,7 @@ export function CategoricalStatisticsSection({
                                     <button
                                       type="button"
                                       onClick={() => toggleShowAll(col.columnId)}
-                                      className="cursor-pointer text-[var(--dd-accent-teal)] transition-colors hover:text-[var(--dd-accent-teal-hover)] whitespace-nowrap"
+                                      className="cursor-pointer text-[var(--dd-accent-cyan)] transition-colors hover:text-[var(--dd-accent-cyan-hover)] whitespace-nowrap"
                                     >
                                       {showingAll
                                         ? `Show Top ${INITIAL_VISIBLE_CATEGORIES}`

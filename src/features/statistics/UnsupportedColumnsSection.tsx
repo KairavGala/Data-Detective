@@ -25,8 +25,8 @@ export function UnsupportedColumnsSection({
       data-testid="unsupported-columns-section"
       className="dd-surface-primary overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] px-6 py-5">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-6 py-4">
+        <div className="space-y-1">
           <DossierLabel
             code="EXCLUDED BY SCHEMA"
             label={`${formatCount(columns.length)} of ${formatCount(totalUnsupportedColumns)} Non-Analyzed Column${totalUnsupportedColumns === 1 ? '' : 's'}`}
@@ -39,7 +39,7 @@ export function UnsupportedColumnsSection({
           </h3>
         </div>
 
-        <span className="font-mono text-[0.75rem] text-[var(--dd-text-muted)]">
+        <span className="font-mono text-[0.72rem] text-[var(--dd-text-muted)]">
           Honoring profiled column classifications without coercing incompatible types
         </span>
       </div>
@@ -52,18 +52,21 @@ export function UnsupportedColumnsSection({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-                <th className="py-3 pl-6 pr-3 font-medium">Column</th>
-                <th className="px-3 py-3 font-medium">Detected Type</th>
-                <th className="px-3 py-3 text-right font-medium">Populated / Missing</th>
-                <th className="py-3 pl-3 pr-6 font-medium">Exclusion Reason</th>
+              <tr className="border-b border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)]/70 font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
+                <th className="py-3 pl-6 pr-3 font-semibold">Column</th>
+                <th className="px-3 py-3 font-semibold">Detected Type</th>
+                <th className="px-3 py-3 text-right font-semibold">Populated / Missing</th>
+                <th className="py-3 pl-3 pr-6 font-semibold">Exclusion Reason</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--dd-border-subtle)] text-[0.8125rem]">
               {columns.map((col) => {
                 const meta = COLUMN_TYPE_META[col.detectedType];
                 return (
-                  <tr key={col.columnId}>
+                  <tr
+                    key={col.columnId}
+                    className="transition-colors hover:bg-[var(--dd-surface-hover)]/65"
+                  >
                     <td className="py-3 pl-6 pr-3 align-middle font-medium text-[var(--dd-text-primary)]">
                       {col.name}
                     </td>

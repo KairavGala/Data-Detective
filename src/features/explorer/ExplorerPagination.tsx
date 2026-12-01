@@ -81,7 +81,7 @@ export function ExplorerPagination({
             onChange={(e) =>
               onPageSizeChange(Number(e.target.value) as ExplorerPageSize)
             }
-            className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] px-2 py-1 font-mono text-[0.75rem] text-[var(--dd-text-primary)] dd-tabular focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+            className="rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1 font-mono text-[0.75rem] text-[var(--dd-text-primary)] dd-tabular focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
           >
             {EXPLORER_PAGE_SIZES.map((size) => (
               <option key={size} value={size}>
@@ -97,7 +97,7 @@ export function ExplorerPagination({
             onClick={() => onPageChange(1)}
             disabled={isFirstPage}
             aria-label="First page"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronsLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -107,7 +107,7 @@ export function ExplorerPagination({
             onClick={() => onPageChange(slice.page - 1)}
             disabled={isFirstPage}
             aria-label="Previous page"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -128,7 +128,7 @@ export function ExplorerPagination({
             onClick={() => onPageChange(slice.page + 1)}
             disabled={isLastPage}
             aria-label="Next page"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -138,7 +138,7 @@ export function ExplorerPagination({
             onClick={() => onPageChange(slice.totalPages)}
             disabled={isLastPage}
             aria-label="Last page"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronsRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

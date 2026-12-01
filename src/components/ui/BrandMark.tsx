@@ -12,7 +12,7 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
   return (
     <div className={cn('flex items-center gap-3 min-w-0', className)}>
       <div
-        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-surface-recessed)]"
+        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-recessed)] shadow-[inset_0_1px_0_rgba(50,197,207,0.16)]"
         aria-hidden="true"
       >
         <svg
@@ -21,7 +21,7 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
           viewBox="0 0 24 24"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="text-[var(--dd-accent-teal)]"
+          className="text-[var(--dd-accent-cyan)]"
         >
           {/* Outer calibrated reticle corners */}
           <path
@@ -53,7 +53,7 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
             cx="11.5"
             cy="11.5"
             r="3.75"
-            stroke="#e5e9ee"
+            stroke="#e8eff6"
             strokeWidth="1.5"
           />
           <path
@@ -68,11 +68,11 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
 
       {!compact && (
         <div className="min-w-0 leading-none">
-          <span className="block truncate text-[0.9375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)] whitespace-nowrap">
+          <span className="block truncate text-[0.95rem] font-semibold tracking-[-0.025em] text-[var(--dd-text-primary)] whitespace-nowrap">
             Data Detective
           </span>
-          <span className="mt-1 block truncate font-mono text-[0.65rem] tracking-[0.09em] text-[var(--dd-text-muted)] uppercase whitespace-nowrap">
-            Forensic Analytics
+          <span className="mt-1 block truncate font-mono text-[0.625rem] tracking-[0.08em] text-[var(--dd-text-muted)] whitespace-nowrap">
+            Forensic Intelligence
           </span>
         </div>
       )}

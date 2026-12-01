@@ -75,8 +75,8 @@ export function NumericStatisticsSection({
       data-testid="numeric-statistics-section"
       className="dd-surface-primary overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] px-6 py-5">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-6 py-4">
+        <div className="space-y-1">
           <DossierLabel
             code="NUMERIC ENGINE"
             label={`${formatCount(columns.length)} of ${formatCount(totalNumericColumns)} Numeric Column${totalNumericColumns === 1 ? '' : 's'}`}
@@ -89,7 +89,7 @@ export function NumericStatisticsSection({
           </h3>
         </div>
 
-        <span className="font-mono text-[0.75rem] text-[var(--dd-text-muted)]">
+        <span className="font-mono text-[0.72rem] text-[var(--dd-text-muted)]">
           Select any column to inspect variance, population &amp; sample std dev, quartiles, and mode
         </span>
       </div>
@@ -109,17 +109,17 @@ export function NumericStatisticsSection({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] font-mono text-[0.6875rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
-                <th className="w-10 py-3 pl-4 pr-2 font-medium" aria-label="Expand" />
-                <th className="px-3 py-3 font-medium">Column</th>
-                <th className="px-3 py-3 text-right font-medium">Valid / Excl.</th>
-                <th className="px-3 py-3 text-right font-medium">Mean</th>
-                <th className="px-3 py-3 text-right font-medium">Median</th>
-                <th className="px-3 py-3 text-right font-medium">Mode</th>
-                <th className="px-3 py-3 text-right font-medium">Min</th>
-                <th className="px-3 py-3 text-right font-medium">Max</th>
-                <th className="px-3 py-3 text-right font-medium">Std Dev (s)</th>
-                <th className="py-3 pl-3 pr-6 text-right font-medium">IQR</th>
+              <tr className="border-b border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)]/70 font-mono text-[0.67rem] tracking-[0.07em] text-[var(--dd-text-muted)] uppercase">
+                <th className="w-10 py-3 pl-4 pr-2 font-semibold" aria-label="Expand" />
+                <th className="px-3 py-3 font-semibold">Column</th>
+                <th className="px-3 py-3 text-right font-semibold">Valid / Excl.</th>
+                <th className="px-3 py-3 text-right font-semibold">Mean</th>
+                <th className="px-3 py-3 text-right font-semibold">Median</th>
+                <th className="px-3 py-3 text-right font-semibold">Mode</th>
+                <th className="px-3 py-3 text-right font-semibold">Min</th>
+                <th className="px-3 py-3 text-right font-semibold">Max</th>
+                <th className="px-3 py-3 text-right font-semibold">Std Dev (s)</th>
+                <th className="py-3 pl-3 pr-6 text-right font-semibold">IQR</th>
               </tr>
             </thead>
 
@@ -131,8 +131,8 @@ export function NumericStatisticsSection({
                   <Fragment key={col.columnId}>
                     <tr
                       className={cn(
-                        'transition-colors hover:bg-[var(--dd-surface-hover)]',
-                        isExpanded && 'bg-[var(--dd-surface-elevated)]/60',
+                        'transition-colors hover:bg-[var(--dd-surface-hover)]/75',
+                        isExpanded && 'bg-[var(--dd-surface-elevated)]/80',
                       )}
                     >
                       <td className="py-3 pl-4 pr-2 align-middle">
@@ -141,7 +141,12 @@ export function NumericStatisticsSection({
                           onClick={() => toggleColumn(col.columnId)}
                           aria-expanded={isExpanded}
                           aria-label={`Inspect numeric statistics for ${col.name}`}
-                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] text-[var(--dd-text-muted)] transition-colors hover:bg-[var(--dd-surface-recessed)] hover:text-[var(--dd-text-primary)]"
+                          className={cn(
+                            'flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-xs)] transition-colors hover:bg-[var(--dd-bg-canvas)]',
+                            isExpanded
+                              ? 'text-[var(--dd-accent-cyan)]'
+                              : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                          )}
                         >
                           {isExpanded ? (
                             <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -210,13 +215,13 @@ export function NumericStatisticsSection({
                           : formatStatNumber(col.sampleStdDev)}
                       </td>
 
-                      <td className="py-3 pl-3 pr-6 text-right align-middle font-mono text-[var(--dd-accent-teal)] dd-tabular whitespace-nowrap">
+                      <td className="py-3 pl-3 pr-6 text-right align-middle font-mono font-medium text-[var(--dd-accent-cyan)] dd-tabular whitespace-nowrap">
                         {formatStatNumber(col.iqr)}
                       </td>
                     </tr>
 
                     {isExpanded && (
-                      <tr className="bg-[var(--dd-surface-recessed)]">
+                      <tr className="bg-[var(--dd-bg-canvas)]/75">
                         <td colSpan={10} className="px-6 py-5">
                           {!col.hasValidData ? (
                             <div className="space-y-1 text-[0.8125rem] text-[var(--dd-text-secondary)]">
@@ -354,7 +359,7 @@ export function NumericStatisticsSection({
                                       <dt className="text-[0.65rem] text-[var(--dd-text-muted)] uppercase">
                                         IQR (Q3 − Q1)
                                       </dt>
-                                      <dd className="mt-0.5 text-[var(--dd-accent-teal)]">
+                                      <dd className="mt-0.5 text-[var(--dd-accent-cyan)]">
                                         {formatStatNumber(col.iqr)}
                                       </dd>
                                     </div>

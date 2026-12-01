@@ -83,12 +83,12 @@ export function LineChartSvg({
     <div ref={containerRef} className="relative w-full select-none">
       {showLegend && (
         <div
-          className="mb-2 flex flex-wrap items-center gap-4 text-[0.75rem] text-[var(--dd-text-secondary)]"
+          className="mb-2.5 flex flex-wrap items-center gap-4 text-[0.75rem] text-[var(--dd-text-secondary)]"
           data-testid="chart-legend"
         >
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-0.5 w-3.5 bg-[var(--dd-accent-teal)]"
+              className="inline-block h-0.5 w-3.5 bg-[var(--dd-accent-cyan)]"
               aria-hidden="true"
             />
             <span>{yAxisLabel || data.yColumnName || 'Series'}</span>
@@ -109,14 +109,14 @@ export function LineChartSvg({
         <div
           role="status"
           data-testid="chart-tooltip"
-          className="pointer-events-none absolute top-2 right-2 z-10 max-w-[240px] rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-2 text-[0.75rem] shadow-lg"
+          className="pointer-events-none absolute top-2 right-2 z-10 max-w-[240px] rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-elevated)]/95 px-3 py-2 text-[0.75rem] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm"
         >
           <div className="font-mono dd-tabular font-medium text-[var(--dd-text-primary)]">
             {xAxisLabel || data.xColumnName}: {activePoint.pt.xLabel}
           </div>
           <div className="mt-1 flex items-center justify-between gap-4 font-mono dd-tabular text-[var(--dd-text-secondary)]">
             <span>{yAxisLabel || data.yColumnName}</span>
-            <span className="text-[var(--dd-accent-teal)]">
+            <span className="text-[var(--dd-accent-cyan)]">
               {formatStatNumber(activePoint.pt.yValue, 4)}
             </span>
           </div>
@@ -185,7 +185,7 @@ export function LineChartSvg({
             y1={marginTop}
             x2={activePoint.x}
             y2={marginTop + plotHeight}
-            stroke="var(--dd-border-default)"
+            stroke="var(--dd-accent-cyan-border)"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -195,7 +195,7 @@ export function LineChartSvg({
         {coords.length > 1 && (
           <polyline
             fill="none"
-            stroke="var(--dd-accent-teal)"
+            stroke="var(--dd-accent-cyan)"
             strokeWidth="2"
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -214,7 +214,7 @@ export function LineChartSvg({
                 cy={c.y}
                 r={isActive ? 4.5 : showDot ? 2.8 : 0.1}
                 fill={
-                  isActive ? 'var(--dd-text-primary)' : 'var(--dd-accent-teal)'
+                  isActive ? 'var(--dd-text-primary)' : 'var(--dd-accent-cyan)'
                 }
                 stroke="var(--dd-surface-primary)"
                 strokeWidth={showDot ? '1.25' : '0'}

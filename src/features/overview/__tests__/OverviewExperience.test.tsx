@@ -233,4 +233,84 @@ describe('Consolidation Batch 2 — State-Aware Overview & Intake Experience', (
       );
     });
   });
+
+  it('renders real KPI metrics, interactive recommended charts, live Evidence Inspector findings, and AI Assistant handoff on Overview', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/');
+
+    const anomalyCsv = [
+      'txn_id,region,amount,notes',
+      'T-01,North,102,ok',
+      'T-02,North,99,ok',
+      'T-03,South,105,ok',
+      'T-04,South,98,ok',
+      'T-05,North,101,ok',
+      'T-06,South,103,ok',
+      'T-07,North,100,ok',
+      'T-08,South,104,ok',
+      'T-09,North,97,ok',
+      'T-10,South,102,ok',
+      'T-11,North,101,ok',
+      'T-12,South,99999,',
+    ].join('\n');
+
+    await user.upload(
+      screen.getByTestId('evidence-file-input'),
+      createCsvFile('transactions_audit.csv', anomalyCsv),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Import Dataset' }),
+    );
+
+    await screen.findByTestId('overview-loaded-workspace');
+
+    // 1. Real 5-metric forensic KPI strip
+    const kpiStrip = await screen.findByTestId('overview-kpi-strip');
+    await waitFor(() => {
+      expect(kpiStrip).toHaveTextContent('12');
+      expect(kpiStrip).toHaveTextContent('Total Records');
+      expect(kpiStrip).toHaveTextContent('Anomalies Detected');
+      expect(kpiStrip).toHaveTextContent('Quality Index');
+      expect(kpiStrip).toHaveTextContent(/\d+\/100/);
+      expect(kpiStrip).toHaveTextContent('Missing Cells');
+    });
+
+    // 2. Interactive primary visualization panel with real chart tabs
+    const chartPanel = screen.getByTestId('overview-primary-chart');
+    await waitFor(() => {
+      expect(
+        within(chartPanel).getByRole('img', { name: /chart|histogram|plot/i }),
+      ).toBeInTheDocument();
+    });
+
+    const chartTabs = within(chartPanel).queryAllByRole('tab');
+    if (chartTabs.length > 1) {
+      await user.click(chartTabs[1]!);
+      expect(chartTabs[1]).toHaveAttribute('aria-selected', 'true');
+    }
+
+    // 3. Live Evidence Inspector surfaces deterministic findings & allows selection
+    const inspector = screen.getByTestId('overview-evidence-inspector');
+    const findingOptions = await within(inspector).findAllByRole('option');
+    expect(findingOptions.length).toBeGreaterThan(0);
+    expect(
+      within(inspector).getByTestId('overview-inspector-detail'),
+    ).toBeInTheDocument();
+
+    if (findingOptions.length > 1) {
+      await user.click(findingOptions[1]!);
+      expect(findingOptions[1]).toHaveAttribute('aria-selected', 'true');
+    }
+
+    // 4. Existing AI Assistant entry point navigates cleanly
+    const aiLink = within(inspector).getByTestId('overview-inspector-ai-link');
+    expect(aiLink).toHaveAttribute('href', '/assistant');
+    await user.click(aiLink);
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        'AI Assistant',
+      );
+    });
+  });
 });
+

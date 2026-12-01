@@ -420,7 +420,11 @@ export function DatasetExplorerPage() {
           className="dd-anim-file-enter space-y-6"
           data-testid="explorer-no-dataset-state"
         >
-          <section className="dd-surface-primary space-y-5 p-6 sm:p-8">
+          <section className="dd-surface-primary relative overflow-hidden space-y-5 p-6 sm:p-8">
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+              aria-hidden="true"
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <DossierLabel code="SEC-01" label="Data Exploration" />
               <StatusIndicator tone="neutral" label="No Active Dataset" />
@@ -430,7 +434,7 @@ export function DatasetExplorerPage() {
               <h2 className="text-[1.375rem] font-semibold tracking-[-0.02em] text-[var(--dd-text-primary)]">
                 Interactive Data Explorer
               </h2>
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--dd-text-secondary)]">
+              <p className="max-w-2xl text-[0.9rem] leading-relaxed text-[var(--dd-text-secondary)]">
                 Import a CSV or Excel (.xlsx) dataset on the Overview workspace to
                 browse records, run case-insensitive global and column searches,
                 apply typed numeric and categorical filters, sort stably with
@@ -441,7 +445,7 @@ export function DatasetExplorerPage() {
             <div className="border-t border-[var(--dd-border-subtle)] pt-5">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20 whitespace-nowrap"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Import Dataset on Overview</span>
@@ -504,18 +508,18 @@ export function DatasetExplorerPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={reprofileDataset}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-teal)]/20 whitespace-nowrap"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-4 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20 whitespace-nowrap"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Retry Profiling</span>
                 </button>
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-teal-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Overview</span>
@@ -536,11 +540,15 @@ export function DatasetExplorerPage() {
           <section
             aria-label="Preparing Dataset Explorer"
             data-testid="explorer-loading-state"
-            className="dd-surface-primary flex items-center justify-between gap-4 p-6"
+            className="dd-surface-primary relative flex items-center justify-between gap-4 overflow-hidden p-6"
           >
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_65%)]"
+              aria-hidden="true"
+            />
             <div className="flex items-center gap-3.5">
               <Loader2
-                className="h-5 w-5 animate-spin text-[var(--dd-accent-teal)]"
+                className="h-5 w-5 animate-spin text-[var(--dd-accent-cyan)]"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
@@ -596,7 +604,7 @@ export function DatasetExplorerPage() {
           ]}
           actions={
             profilingStatus === 'profiling' ? (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-[var(--dd-accent-teal)]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-[var(--dd-accent-cyan)]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 Syncing column schema…
               </span>
@@ -608,7 +616,7 @@ export function DatasetExplorerPage() {
           <div
             role="status"
             data-testid="explorer-statistics-warning"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-surface-recessed)] px-4 py-2.5 text-[0.8125rem] text-[var(--dd-text-secondary)]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-warning-border)] bg-[var(--dd-status-warning-dim)] px-4 py-2.5 text-[0.8125rem] text-[var(--dd-text-primary)]"
           >
             <span>
               {statisticsError ??
@@ -617,7 +625,7 @@ export function DatasetExplorerPage() {
             <button
               type="button"
               onClick={recomputeStatistics}
-              className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[0.75rem] text-[var(--dd-accent-teal)] hover:underline whitespace-nowrap"
+              className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[0.75rem] text-[var(--dd-accent-cyan)] hover:underline whitespace-nowrap"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               <span>Retry Statistics</span>
@@ -687,20 +695,20 @@ export function DatasetExplorerPage() {
           />
         )}
 
-        {/* Investigation Focus Banner (when navigated from Module 07 finding) */}
+        {/* Investigation Focus Banner (when navigated from finding) */}
         {(focusedColumnId !== null || highlightedRowIndex !== null) && (
           <div
             data-testid="explorer-focus-banner"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-teal-border)] bg-[var(--dd-accent-teal-dim)] px-4 py-2.5 text-[0.8125rem]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-4 py-2.5 text-[0.8125rem]"
           >
             <div className="flex flex-wrap items-center gap-2 font-mono text-[0.75rem] text-[var(--dd-text-primary)] dd-tabular">
               <Crosshair
-                className="h-3.5 w-3.5 text-[var(--dd-accent-teal)]"
+                className="h-3.5 w-3.5 text-[var(--dd-accent-cyan)]"
                 aria-hidden="true"
               />
               <span>Investigation focus:</span>
               {focusedColumnId && (
-                <span>
+                <span className="font-medium text-[var(--dd-accent-cyan)]">
                   Column “
                   {activeDataset.columns.find((c) => c.id === focusedColumnId)
                     ?.name ?? focusedColumnId}
@@ -721,7 +729,7 @@ export function DatasetExplorerPage() {
             <button
               type="button"
               onClick={handleClearFocus}
-              className="inline-flex cursor-pointer items-center gap-1 font-mono text-[0.75rem] text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-text-primary)]"
+              className="inline-flex cursor-pointer items-center gap-1 font-mono text-[0.74rem] text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-text-primary)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear Focus</span>

@@ -121,10 +121,15 @@ export function KeyboardShortcutsModal() {
         aria-modal="true"
         data-dd-shortcuts-modal="true"
         aria-labelledby="dd-shortcuts-title"
-        className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--dd-radius-md)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] shadow-[var(--dd-shadow-elevated)] dd-anim-file-enter"
+        className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--dd-radius-md)] border border-[var(--dd-border-strong)] bg-[var(--dd-surface-primary)] shadow-[var(--dd-shadow-elevated)] dd-anim-file-enter"
       >
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_70%)]"
+          aria-hidden="true"
+        />
+
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--dd-border-subtle)] px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-elevated)]/40 px-6 py-5">
           <div className="space-y-1.5">
             <DossierLabel code="KEY-MAP" label="Workstation Shortcuts" />
             <h2
@@ -143,7 +148,7 @@ export function KeyboardShortcutsModal() {
             type="button"
             onClick={closeHelp}
             aria-label="Close keyboard shortcuts"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -163,7 +168,7 @@ export function KeyboardShortcutsModal() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Filter shortcuts by section, action, or key..."
               aria-label="Filter keyboard shortcuts"
-              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] py-1.5 pl-8 pr-3 text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-teal-border)] focus:outline-none"
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] py-1.5 pl-8 pr-3 text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)] focus:outline-none"
             />
           </div>
 
@@ -172,10 +177,18 @@ export function KeyboardShortcutsModal() {
             role="switch"
             aria-checked={enabled}
             onClick={() => setEnabled(!enabled)}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 font-mono text-[0.75rem] text-[var(--dd-text-primary)] transition-colors hover:border-[var(--dd-border-strong)] whitespace-nowrap shrink-0"
+            className={
+              enabled
+                ? 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] px-3 py-1.5 font-mono text-[0.74rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-accent-cyan)]/20 whitespace-nowrap shrink-0'
+                : 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3 py-1.5 font-mono text-[0.74rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] whitespace-nowrap shrink-0'
+            }
           >
             <Keyboard
-              className="h-3.5 w-3.5 text-[var(--dd-accent-teal)]"
+              className={
+                enabled
+                  ? 'h-3.5 w-3.5 text-[var(--dd-accent-cyan)]'
+                  : 'h-3.5 w-3.5 text-[var(--dd-text-muted)]'
+              }
               aria-hidden="true"
             />
             <span>{enabled ? 'Shortcuts Active' : 'Shortcuts Paused'}</span>
@@ -198,12 +211,12 @@ export function KeyboardShortcutsModal() {
             </div>
           ) : (
             grouped.map((group) => (
-              <section key={group.id} className="space-y-2.5">
+              <section key={group.id} className="space-y-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--dd-border-subtle)] pb-2">
-                  <h3 className="font-mono text-[0.72rem] font-medium tracking-[0.06em] text-[var(--dd-text-primary)] uppercase">
+                  <h3 className="font-mono text-[0.7rem] font-semibold tracking-[0.08em] text-[var(--dd-accent-cyan)] uppercase">
                     {group.title}
                   </h3>
-                  <span className="text-[0.75rem] text-[var(--dd-text-muted)]">
+                  <span className="text-[0.74rem] text-[var(--dd-text-muted)]">
                     {group.subtitle}
                   </span>
                 </div>
@@ -214,7 +227,7 @@ export function KeyboardShortcutsModal() {
                       <button
                         type="button"
                         onClick={() => handleRowAction(item)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--dd-radius-sm)] px-2 py-2.5 text-left transition-colors hover:bg-[var(--dd-surface-hover)]"
+                        className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-[var(--dd-radius-sm)] px-2.5 py-2.5 text-left transition-colors hover:bg-[var(--dd-surface-hover)]"
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="text-[0.8125rem] font-medium text-[var(--dd-text-primary)]">
@@ -249,7 +262,7 @@ export function KeyboardShortcutsModal() {
         </div>
 
         {/* Footer tip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-6 py-3 text-[0.75rem] text-[var(--dd-text-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)] px-6 py-3 text-[0.74rem] text-[var(--dd-text-muted)]">
           <span>
             Inside focused Sidebar: use{' '}
             <span className="font-mono text-[var(--dd-text-secondary)]">
@@ -261,7 +274,7 @@ export function KeyboardShortcutsModal() {
             </span>{' '}
             to open.
           </span>
-          <span className="font-mono text-[0.7rem]">
+          <span className="font-mono text-[0.68rem]">
             Shortcuts pause while typing in inputs
           </span>
         </div>

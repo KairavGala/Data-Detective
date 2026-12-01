@@ -1,7 +1,7 @@
 /**
- * Data Detective — Base Global Styles & Visual Treatments
+ * Data Detective — Base Global Styles & Forensic Surface System
  * Typography hierarchy, dark optical compensation, tabular numeric discipline,
- * subtle technical rules, dossier labels, and accessible focus indicators.
+ * subtle graphite technical grid, layered blue-black surfaces, and accessible focus rings.
  */
 
 @layer base {
@@ -42,88 +42,116 @@
   }
 
   ::selection {
-    background-color: var(--dd-accent-teal-dim);
+    background-color: var(--dd-accent-cyan-dim);
     color: var(--dd-text-primary);
   }
 
   :focus-visible {
-    outline: 2px solid var(--dd-accent-teal);
+    outline: 2px solid var(--dd-accent-cyan);
     outline-offset: 2px;
+  }
+
+  /* ── Subtle Dark Scrollbars ─────────────────────────────────────────── */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dd-border-default) transparent;
   }
 }
 
-/* ── Tabular Numerical Alignment ──────────────────────────────────────── */
-.dd-tabular {
-  font-variant-numeric: tabular-nums;
-}
+@layer components {
+  /* ── Tabular Numerical Alignment ────────────────────────────────────── */
+  .dd-tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-/* ── Subtle Forensic Coordinate Grid Backdrop ─────────────────────────── */
-.dd-grid-backdrop {
-  background-image:
-    linear-gradient(to right, var(--dd-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--dd-grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
+  /* ── Subtle Forensic Coordinate Grid Backdrop ───────────────────────── */
+  .dd-grid-backdrop {
+    background-color: var(--dd-bg-canvas);
+    background-image:
+      radial-gradient(
+        ellipse 74% 38% at 22% 0%,
+        rgba(50, 197, 207, 0.07),
+        transparent 68%
+      ),
+      linear-gradient(to right, var(--dd-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--dd-grid-line) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+  }
 
-/* ── Layered Panel Surfaces ───────────────────────────────────────────── */
-.dd-surface-primary {
-  background-color: var(--dd-surface-primary);
-  border: 1px solid var(--dd-border-subtle);
-  border-radius: var(--dd-radius-md);
-}
+  /* ── Layered Blue-Black Analytical Panel Surfaces ───────────────────── */
+  .dd-surface-primary {
+    background-color: var(--dd-surface-primary);
+    border: 1px solid var(--dd-border-subtle);
+    border-radius: var(--dd-radius-md);
+    box-shadow:
+      inset 0 1px 0 rgba(206, 232, 250, 0.045),
+      0 1px 2px rgba(2, 5, 10, 0.45);
+  }
 
-.dd-surface-elevated {
-  background-color: var(--dd-surface-elevated);
-  border: 1px solid var(--dd-border-default);
-  border-radius: var(--dd-radius-md);
-  box-shadow: var(--dd-shadow-panel);
-}
+  .dd-surface-elevated {
+    background-color: var(--dd-surface-elevated);
+    border: 1px solid var(--dd-border-default);
+    border-radius: var(--dd-radius-md);
+    box-shadow: var(--dd-shadow-panel);
+  }
 
-.dd-surface-recessed {
-  background-color: var(--dd-surface-recessed);
-  border: 1px solid var(--dd-border-subtle);
-  border-radius: var(--dd-radius-sm);
-  box-shadow: var(--dd-shadow-inset);
-}
+  .dd-surface-recessed {
+    background-color: var(--dd-surface-recessed);
+    border: 1px solid var(--dd-border-subtle);
+    border-radius: var(--dd-radius-sm);
+    box-shadow: var(--dd-shadow-inset);
+  }
 
-/* ── Technical Separators ─────────────────────────────────────────────── */
-.dd-separator {
-  height: 1px;
-  width: 100%;
-  background-color: var(--dd-border-subtle);
-  border: 0;
-}
+  .dd-surface-cyan {
+    background-color: var(--dd-surface-primary);
+    border: 1px solid var(--dd-accent-cyan-border);
+    border-radius: var(--dd-radius-md);
+    box-shadow: var(--dd-shadow-cyan-accent);
+  }
 
-.dd-separator-dashed {
-  height: 0;
-  width: 100%;
-  border: 0;
-  border-top: 1px dashed var(--dd-border-default);
-}
+  .dd-surface-amber {
+    background-color: var(--dd-surface-primary);
+    border: 1px solid var(--dd-accent-amber-border);
+    border-radius: var(--dd-radius-md);
+    box-shadow: var(--dd-shadow-amber-accent);
+  }
 
-/* ── Classified Document-Inspired Typography & Framing ────────────────── */
-.dd-dossier-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-family: var(--dd-font-mono);
-  font-size: var(--dd-text-micro);
-  font-weight: 500;
-  letter-spacing: var(--dd-tracking-dossier);
-  line-height: 1.2;
-  color: var(--dd-text-secondary);
-}
+  /* ── Technical Separators ───────────────────────────────────────────── */
+  .dd-separator {
+    height: 1px;
+    width: 100%;
+    background-color: var(--dd-border-subtle);
+    border: 0;
+  }
 
-.dd-case-id {
-  font-family: var(--dd-font-mono);
-  font-size: var(--dd-text-meta);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--dd-tracking-technical);
-  color: var(--dd-accent-teal);
-}
+  .dd-separator-dashed {
+    height: 0;
+    width: 100%;
+    border: 0;
+    border-top: 1px dashed var(--dd-border-default);
+  }
 
-/* ── Subtle Dark Scrollbars ───────────────────────────────────────────── */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--dd-border-default) transparent;
+  /* ── Classified Document-Inspired Typography & Framing ──────────────── */
+  .dd-dossier-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-family: var(--dd-font-mono);
+    font-size: var(--dd-text-micro);
+    font-weight: 500;
+    letter-spacing: var(--dd-tracking-dossier);
+    line-height: 1.2;
+    color: var(--dd-text-secondary);
+  }
+
+  .dd-case-id {
+    font-family: var(--dd-font-mono);
+    font-size: var(--dd-text-meta);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--dd-tracking-technical);
+    color: var(--dd-accent-cyan);
+  }
 }

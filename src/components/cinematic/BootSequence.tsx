@@ -124,7 +124,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
           className="pointer-events-none fixed inset-0 overflow-hidden"
           aria-hidden="true"
         >
-          <div className="dd-anim-scan-y absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,transparent_0%,rgba(68,148,144,0.07)_50%,transparent_100%)]" />
+          <div className="dd-anim-scan-y absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,transparent_0%,rgba(50,197,207,0.07)_50%,transparent_100%)]" />
         </div>
       )}
 
@@ -136,7 +136,7 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
         <button
           type="button"
           onClick={finishSequence}
-          className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-1.5 font-mono text-[0.75rem] tracking-[0.04em] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
+          className="cursor-pointer rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-3.5 py-1.5 font-mono text-[0.75rem] tracking-[0.04em] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap shrink-0"
         >
           Skip Intro
         </button>
@@ -151,9 +151,9 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
             aria-hidden="true"
           >
             {!prefersReducedMotion && (
-              <div className="dd-anim-radar absolute inset-1 rounded-full bg-[conic-gradient(from_0deg,rgba(68,148,144,0.35)_0deg,transparent_70deg,transparent_360deg)]" />
+              <div className="dd-anim-radar absolute inset-1 rounded-full bg-[conic-gradient(from_0deg,rgba(50,197,207,0.35)_0deg,transparent_70deg,transparent_360deg)]" />
             )}
-            <div className="relative h-2.5 w-2.5 rounded-full border border-[var(--dd-accent-teal)] bg-[var(--dd-bg-canvas)]" />
+            <div className="relative h-2.5 w-2.5 rounded-full border border-[var(--dd-accent-cyan)] bg-[var(--dd-bg-canvas)]" />
           </div>
 
           <div
@@ -169,61 +169,67 @@ export function BootSequence({ onComplete }: BootSequenceProps) {
         </div>
 
         {/* Terminal readout well */}
-        <div className="dd-surface-recessed relative overflow-hidden p-5 sm:p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-[var(--dd-border-subtle)] pb-3 font-mono text-[0.7rem] tracking-[0.06em] text-[var(--dd-text-muted)] uppercase">
+        <div className="dd-surface-primary relative overflow-hidden">
+          <div
+            className="h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]"
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-3 font-mono text-[0.7rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase sm:px-6">
             <span>System Console</span>
-            <span className="dd-tabular text-[var(--dd-accent-teal)]">
+            <span className="dd-tabular text-[var(--dd-accent-cyan)]">
               {Math.round(progressRatio * 100)}%
             </span>
           </div>
 
-          <ul className="space-y-2.5 font-mono text-[0.8125rem] leading-relaxed">
-            {TERMINAL_STEPS.slice(0, visibleLines).map((line, index) => {
-              const isFinal = index >= TERMINAL_STEPS.length - 2;
-              const isLatest = index === visibleLines - 1;
-              return (
-                <li
-                  key={line}
-                  className={cn(
-                    'flex items-center gap-3',
-                    !prefersReducedMotion && 'dd-anim-terminal-reveal',
-                    isFinal
-                      ? 'text-[var(--dd-text-primary)] font-medium'
-                      : 'text-[var(--dd-text-secondary)]',
-                  )}
-                >
-                  <span
+          <div className="p-5 sm:p-6">
+            <ul className="space-y-2.5 font-mono text-[0.8125rem] leading-relaxed">
+              {TERMINAL_STEPS.slice(0, visibleLines).map((line, index) => {
+                const isFinal = index >= TERMINAL_STEPS.length - 2;
+                const isLatest = index === visibleLines - 1;
+                return (
+                  <li
+                    key={line}
                     className={cn(
-                      'select-none text-[0.75rem]',
+                      'flex items-center gap-3',
+                      !prefersReducedMotion && 'dd-anim-terminal-reveal',
                       isFinal
-                        ? 'text-[var(--dd-status-verified)]'
-                        : 'text-[var(--dd-accent-teal)]',
+                        ? 'text-[var(--dd-text-primary)] font-medium'
+                        : 'text-[var(--dd-text-secondary)]',
                     )}
-                    aria-hidden="true"
                   >
-                    {isFinal ? '◆' : '›'}
-                  </span>
-                  <span>{line}</span>
-                  {isLatest && !showIdentity && !prefersReducedMotion && (
                     <span
-                      className="dd-anim-cursor inline-block h-3.5 w-1.5 bg-[var(--dd-accent-teal)]"
+                      className={cn(
+                        'select-none text-[0.75rem]',
+                        isFinal
+                          ? 'text-[var(--dd-status-verified)]'
+                          : 'text-[var(--dd-accent-cyan)]',
+                      )}
                       aria-hidden="true"
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                    >
+                      {isFinal ? '◆' : '›'}
+                    </span>
+                    <span>{line}</span>
+                    {isLatest && !showIdentity && !prefersReducedMotion && (
+                      <span
+                        className="dd-anim-cursor inline-block h-3.5 w-1.5 bg-[var(--dd-accent-cyan)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
 
-          {/* Progress hairline bar */}
-          <div
-            className="mt-6 h-[2px] w-full overflow-hidden bg-[var(--dd-border-subtle)]"
-            aria-hidden="true"
-          >
+            {/* Progress hairline bar */}
             <div
-              className="h-full bg-[var(--dd-accent-teal)] transition-transform duration-300 ease-out origin-left"
-              style={{ transform: `scaleX(${progressRatio})` }}
-            />
+              className="mt-6 h-[2px] w-full overflow-hidden bg-[var(--dd-border-subtle)]"
+              aria-hidden="true"
+            >
+              <div
+                className="h-full bg-[var(--dd-accent-cyan)] transition-transform duration-300 ease-out origin-left"
+                style={{ transform: `scaleX(${progressRatio})` }}
+              />
+            </div>
           </div>
         </div>
       </div>

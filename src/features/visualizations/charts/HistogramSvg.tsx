@@ -78,12 +78,12 @@ export function HistogramSvg({
     <div ref={containerRef} className="relative w-full select-none">
       {showLegend && (
         <div
-          className="mb-2 flex flex-wrap items-center gap-4 text-[0.75rem] text-[var(--dd-text-secondary)]"
+          className="mb-2.5 flex flex-wrap items-center gap-4 text-[0.75rem] text-[var(--dd-text-secondary)]"
           data-testid="chart-legend"
         >
           <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--dd-accent-teal)]"
+              className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--dd-accent-cyan)]"
               aria-hidden="true"
             />
             <span>Bin Frequency ({bins.length} bins)</span>
@@ -113,7 +113,7 @@ export function HistogramSvg({
         <div
           role="status"
           data-testid="chart-tooltip"
-          className="pointer-events-none absolute top-2 right-2 z-10 max-w-[250px] rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-3 py-2 text-[0.75rem] shadow-lg"
+          className="pointer-events-none absolute top-2 right-2 z-10 max-w-[250px] rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-elevated)]/95 px-3 py-2 text-[0.75rem] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-sm"
         >
           <div className="font-mono dd-tabular font-medium text-[var(--dd-text-primary)]">
             {data.isConstant
@@ -128,7 +128,7 @@ export function HistogramSvg({
           </div>
           <div className="flex items-center justify-between gap-4 font-mono dd-tabular text-[var(--dd-text-secondary)]">
             <span>Share of valid</span>
-            <span className="text-[var(--dd-accent-teal)]">
+            <span className="text-[var(--dd-accent-cyan)]">
               {formatPercentage(activeBin.percentage, 1)}
             </span>
           </div>
@@ -218,13 +218,13 @@ export function HistogramSvg({
                   rx="1"
                   fill={
                     isActive
-                      ? 'var(--dd-accent-teal)'
-                      : 'rgba(68, 148, 144, 0.72)'
+                      ? 'var(--dd-accent-cyan)'
+                      : 'rgba(50, 197, 207, 0.68)'
                   }
                   stroke={
                     isActive
                       ? 'var(--dd-text-primary)'
-                      : 'rgba(68, 148, 144, 0.95)'
+                      : 'rgba(50, 197, 207, 0.92)'
                   }
                   strokeWidth={isActive ? '1.25' : '0.75'}
                   tabIndex={0}

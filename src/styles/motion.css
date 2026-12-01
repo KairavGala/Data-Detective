@@ -95,15 +95,15 @@
 /* ── 4. Evidence Highlighting ─────────────────────────────────────────── */
 @keyframes dd-evidence-highlight {
   0% {
-    box-shadow: 0 0 0 0 rgba(68, 148, 144, 0);
+    box-shadow: 0 0 0 0 rgba(50, 197, 207, 0);
     border-color: var(--dd-border-default);
   }
   40% {
-    box-shadow: 0 0 0 2px rgba(68, 148, 144, 0.28);
-    border-color: var(--dd-accent-teal);
+    box-shadow: 0 0 0 2px rgba(50, 197, 207, 0.28);
+    border-color: var(--dd-accent-cyan);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(68, 148, 144, 0);
+    box-shadow: 0 0 0 0 rgba(50, 197, 207, 0);
     border-color: var(--dd-border-accent);
   }
 }
