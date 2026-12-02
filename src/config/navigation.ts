@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
   BarChart3,
+  Briefcase,
   Compass,
   Crosshair,
   FileText,
@@ -16,6 +17,7 @@ export type RouteId =
   | 'analysis'
   | 'visualizations'
   | 'investigation'
+  | 'cases'
   | 'assistant'
   | 'reports'
   | 'settings';
@@ -142,6 +144,25 @@ export const WORKSPACE_ROUTES: readonly WorkspaceRouteConfig[] = [
       'Active dataset imported into workspace',
       'Completed schema profile and statistical baselines',
     ],
+  },
+  {
+    id: 'cases',
+    path: '/cases',
+    label: 'Case Registry',
+    sectionCode: 'SEC-08',
+    shortcutKey: 'K',
+    icon: Briefcase,
+    group: 'workspace',
+    requiresDataset: false,
+    summary:
+      'Agency-level case management registry with status/priority tracking, evidence inspection, activity timelines, and direct Evidence Wall handoff.',
+    plannedModule: 'Case Management & Agency Docket',
+    plannedCapabilities: [
+      'Search and filter active, resolved, archived, and historical investigation cases',
+      'Update case status, priority, and investigator determinations inline',
+      'Inspect pinned evidence and jump directly into Investigation Center',
+    ],
+    prerequisites: [],
   },
   {
     id: 'assistant',

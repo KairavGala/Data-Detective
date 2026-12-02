@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Archive,
@@ -13,14 +13,22 @@ import { Link } from 'react-router-dom';
 import { DossierLabel } from '@/components/ui/DossierLabel';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
 import type {
+  CreateEvidenceRelationshipInput,
+  UpdateEvidenceRelationshipInput,
+} from '@/engine/cases';
+import type {
   AiBriefGenerationData,
   CaseAiAnalysisRecord,
   CaseEvidenceItem,
+  CaseEvidenceType,
   CaseNoteType,
   DatasetInsight,
   DatasetInvestigationSummary,
   DatasetProfileSummary,
   DatasetStatisticalSummary,
+  EvidenceRelationship,
+  EvidenceWallPosition,
+  EvidenceWallViewport,
   InvestigationCase,
   InvestigationCasePriority,
   InvestigationCaseStatus,
@@ -28,6 +36,7 @@ import type {
 import { cn, formatCount } from '@/utils';
 import { CaseAiAnalysisPanel } from './CaseAiAnalysisPanel';
 import { CaseEvidenceBoard } from './CaseEvidenceBoard';
+import { CaseEvidenceInspector } from './CaseEvidenceInspector';
 import { CaseJournalPanel } from './CaseJournalPanel';
 import { CaseTimelinePanel } from './CaseTimelinePanel';
 import {
@@ -35,8 +44,15 @@ import {
   CASE_PRIORITY_ORDER,
   CASE_STATUS_META,
   CASE_STATUS_ORDER,
+  EVIDENCE_TYPE_META,
+  NOTE_TYPE_META,
   formatCaseTimestamp,
 } from './caseLabels';
+import {
+  ConnectEvidenceModal,
+  type ConnectableWallOption,
+} from './ConnectEvidenceModal';
+import { useEvidenceWallPreferences } from './wallPreferences';
 
 interface CaseDetailViewProps {
   readonly caseItem: InvestigationCase;
@@ -61,7 +77,23 @@ interface CaseDetailViewProps {
   readonly onArchive: () => void;
   readonly onReopen: () => void;
   readonly onAddEvidence: (item: CaseEvidenceItem) => boolean;
+  readonly onUpdateEvidence: (
+    evidenceId: string,
+    updates: { readonly title?: string; readonly description?: string },
+  ) => void;
   readonly onRemoveEvidence: (evidenceId: string) => void;
+  readonly onAddRelationship: (
+    input: CreateEvidenceRelationshipInput,
+  ) => EvidenceRelationship | null;
+  readonly onUpdateRelationship: (
+    relationshipId: string,
+    updates: UpdateEvidenceRelationshipInput,
+  ) => void;
+  readonly onRemoveRelationship: (relationshipId: string) => void;
+  readonly onSaveWallPositions: (
+    positions: Readonly<Record<string, EvidenceWallPosition>>,
+  ) => void;
+  readonly onSaveWallViewport: (viewport: EvidenceWallViewport) => void;
   readonly onAddNote: (input: {
     readonly type: CaseNoteType;
     readonly text: string;
@@ -97,21 +129,65 @@ export function CaseDetailView({
   onArchive,
   onReopen,
   onAddEvidence,
+  onUpdateEvidence,
   onRemoveEvidence,
+  onAddRelationship,
+  onUpdateRelationship,
+  onRemoveRelationship,
+  onSaveWallPositions,
+  onSaveWallViewport,
   onAddNote,
   onEditNote,
   onDeleteNote,
   onRecordAiAnalysis,
 }: CaseDetailViewProps) {
+  const { prefs, updatePrefs } = useEvidenceWallPreferences();
+  const journalRef = useRef<HTMLDivElement | null>(null);
+
   const [editingMeta, setEditingMeta] = useState(false);
   const [titleDraft, setTitleDraft] = useState(caseItem.title);
   const [descriptionDraft, setDescriptionDraft] = useState(caseItem.description);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
+    () => caseItem.evidence[0]?.id ?? null,
+  );
+  const [selectedRelationshipId, setSelectedRelationshipId] = useState<string | null>(
+    null,
+  );
+  const [noteEvidencePrefillId, setNoteEvidencePrefillId] = useState<string | null>(
+    null,
+  );
+  const [connectModalState, setConnectModalState] = useState<{
+    readonly open: boolean;
+    readonly sourceId: string | null;
+    readonly targetId: string | null;
+    readonly editing: EvidenceRelationship | null;
+  }>({
+    open: false,
+    sourceId: null,
+    targetId: null,
+    editing: null,
+  });
 
   useEffect(() => {
     setTitleDraft(caseItem.title);
     setDescriptionDraft(caseItem.description);
     setEditingMeta(false);
   }, [caseItem.id, caseItem.title, caseItem.description]);
+
+  useEffect(() => {
+    if (selectedNodeId) {
+      if (selectedNodeId.startsWith('note:')) {
+        const nid = selectedNodeId.slice(5);
+        if (caseItem.notes.some((n) => n.id === nid)) return;
+      } else if (selectedNodeId.startsWith('ai:')) {
+        const aid = selectedNodeId.slice(3);
+        if (caseItem.aiAnalyses.some((a) => a.id === aid)) return;
+      } else if (caseItem.evidence.some((e) => e.id === selectedNodeId)) {
+        return;
+      }
+    }
+    setSelectedNodeId(caseItem.evidence[0]?.id ?? null);
+  }, [caseItem.aiAnalyses, caseItem.evidence, caseItem.notes, selectedNodeId]);
 
   const isDatasetMatched =
     activeDatasetId !== null && caseItem.datasetId === activeDatasetId;
@@ -120,6 +196,37 @@ export function CaseDetailView({
   const insights: readonly DatasetInsight[] = isDatasetMatched
     ? (investigation?.insights ?? [])
     : [];
+
+  const connectableOptions = useMemo<readonly ConnectableWallOption[]>(() => {
+    const opts: ConnectableWallOption[] = [];
+    for (const ev of caseItem.evidence) {
+      const label =
+        EVIDENCE_TYPE_META[ev.type as CaseEvidenceType]?.label ?? 'Evidence';
+      opts.push({
+        id: ev.id,
+        kindLabel: label,
+        title: ev.title,
+        subtitle: ev.sourceRef,
+      });
+    }
+    for (const note of caseItem.notes) {
+      opts.push({
+        id: `note:${note.id}`,
+        kindLabel: NOTE_TYPE_META[note.type].label,
+        title: note.text.slice(0, 65),
+        subtitle: `Note · ${formatCaseTimestamp(note.updatedAt)}`,
+      });
+    }
+    for (const ai of caseItem.aiAnalyses.slice(0, 4)) {
+      opts.push({
+        id: `ai:${ai.id}`,
+        kindLabel: 'AI Interpretation',
+        title: ai.data.evidenceAssessment.slice(0, 65),
+        subtitle: `${ai.model} · unverified`,
+      });
+    }
+    return opts;
+  }, [caseItem.aiAnalyses, caseItem.evidence, caseItem.notes]);
 
   const handleSaveMeta = (e: React.FormEvent) => {
     e.preventDefault();
@@ -376,17 +483,40 @@ export function CaseDetailView({
             profile={isDatasetMatched ? profile : null}
             stats={isDatasetMatched ? stats : null}
             insights={insights}
+            prefs={prefs}
+            onUpdatePrefs={updatePrefs}
+            selectedNodeId={selectedNodeId}
+            selectedRelationshipId={selectedRelationshipId}
+            onSelectNode={setSelectedNodeId}
+            onSelectRelationship={setSelectedRelationshipId}
             onAddEvidence={onAddEvidence}
             onRemoveEvidence={onRemoveEvidence}
+            onSavePositions={onSaveWallPositions}
+            onSaveViewport={onSaveWallViewport}
+            onOpenConnectModal={(src, tgt) =>
+              setConnectModalState({
+                open: true,
+                sourceId: src ?? null,
+                targetId: tgt ?? null,
+                editing: null,
+              })
+            }
           />
 
-          <CaseJournalPanel
-            caseItem={caseItem}
-            onAddNote={onAddNote}
-            onEditNote={onEditNote}
-            onDeleteNote={onDeleteNote}
-            onUpdateConclusion={(conclusion) => onUpdateDetails({ conclusion })}
-          />
+          <div ref={journalRef}>
+            <CaseJournalPanel
+              caseItem={caseItem}
+              preselectedEvidenceId={noteEvidencePrefillId}
+              onFocusNoteOnWall={(noteWallId) => {
+                setSelectedRelationshipId(null);
+                setSelectedNodeId(noteWallId);
+              }}
+              onAddNote={onAddNote}
+              onEditNote={onEditNote}
+              onDeleteNote={onDeleteNote}
+              onUpdateConclusion={(conclusion) => onUpdateDetails({ conclusion })}
+            />
+          </div>
 
           <CaseAiAnalysisPanel
             caseItem={caseItem}
@@ -403,6 +533,40 @@ export function CaseDetailView({
         </div>
 
         <aside className="space-y-6 lg:col-span-4">
+          {/* Contextual Evidence & Relationship Inspector */}
+          <CaseEvidenceInspector
+            caseItem={caseItem}
+            isDatasetMatched={isDatasetMatched}
+            insights={insights}
+            selectedNodeId={selectedNodeId}
+            selectedRelationshipId={selectedRelationshipId}
+            onSelectNode={setSelectedNodeId}
+            onSelectRelationship={setSelectedRelationshipId}
+            onUpdateEvidence={onUpdateEvidence}
+            onRemoveEvidence={onRemoveEvidence}
+            onOpenConnectForNode={(nodeId) =>
+              setConnectModalState({
+                open: true,
+                sourceId: nodeId,
+                targetId: null,
+                editing: null,
+              })
+            }
+            onEditRelationship={(rel) =>
+              setConnectModalState({
+                open: true,
+                sourceId: rel.sourceId,
+                targetId: rel.targetId,
+                editing: rel,
+              })
+            }
+            onRemoveRelationship={onRemoveRelationship}
+            onAddNoteForEvidence={(evId) => {
+              setNoteEvidencePrefillId(evId);
+              journalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          />
+
           {/* Case Telemetry Summary */}
           <section className="dd-surface-primary overflow-hidden">
             <div className="border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-3">
@@ -445,18 +609,18 @@ export function CaseDetailView({
               </div>
               <div className="px-4 py-3">
                 <dt className="text-[0.625rem] uppercase text-[var(--dd-text-muted)]">
-                  Journal Notes
+                  Strings Linked
                 </dt>
-                <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
-                  {formatCount(caseItem.notes.length)}
+                <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--dd-accent-cyan)]">
+                  {formatCount((caseItem.relationships ?? []).length)}
                 </dd>
               </div>
               <div className="px-4 py-3">
                 <dt className="text-[0.625rem] uppercase text-[var(--dd-text-muted)]">
-                  AI Analyses
+                  Journal Notes
                 </dt>
                 <dd className="mt-0.5 text-[0.9375rem] font-semibold text-[var(--dd-text-primary)]">
-                  {formatCount(caseItem.aiAnalyses.length)}
+                  {formatCount(caseItem.notes.length)}
                 </dd>
               </div>
             </dl>
@@ -465,6 +629,34 @@ export function CaseDetailView({
           <CaseTimelinePanel timeline={caseItem.timeline} />
         </aside>
       </div>
+
+      {/* 4-Stage Forensic Relationship Builder Modal */}
+      <ConnectEvidenceModal
+        open={connectModalState.open}
+        caseId={caseItem.id}
+        options={connectableOptions}
+        initialSourceId={connectModalState.sourceId}
+        initialTargetId={connectModalState.targetId}
+        editingRelationship={connectModalState.editing}
+        onClose={() =>
+          setConnectModalState({
+            open: false,
+            sourceId: null,
+            targetId: null,
+            editing: null,
+          })
+        }
+        onEstablish={(input) => {
+          const created = onAddRelationship(input);
+          if (created) {
+            setSelectedNodeId(null);
+            setSelectedRelationshipId(created.id);
+          }
+        }}
+        onUpdate={(relId, updates) => {
+          onUpdateRelationship(relId, updates);
+        }}
+      />
     </div>
   );
 }

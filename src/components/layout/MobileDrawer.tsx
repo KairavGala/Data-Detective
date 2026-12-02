@@ -92,11 +92,11 @@ export function MobileDrawer({
         aria-label="Mobile workspace navigation"
         data-testid="mobile-drawer"
         className={cn(
-          'fixed inset-y-0 left-0 flex w-[284px] max-w-[85vw] flex-col border-r border-[var(--dd-border-default)] bg-[var(--dd-bg-backdrop)] shadow-[var(--dd-shadow-elevated)] transition-transform duration-200 ease-[var(--dd-ease-settle)]',
+          'fixed inset-y-0 left-0 flex w-[284px] max-w-[85vw] flex-col border-r border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] shadow-[var(--dd-shadow-elevated)] transition-transform duration-200 ease-[var(--dd-ease-settle)]',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-[var(--dd-border-subtle)] px-4">
+        <div className="flex h-14 items-center justify-between border-b border-[var(--dd-border-default)] bg-[var(--dd-bg-backdrop)] px-4">
           <NavLink
             to="/"
             onClick={onClose}
@@ -109,15 +109,15 @@ export function MobileDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close navigation menu"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-hover)] hover:text-[var(--dd-text-primary)]"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] text-[var(--dd-text-secondary)] transition-colors hover:bg-[var(--dd-surface-elevated)] hover:text-[var(--dd-text-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <div className="mb-2.5 px-2.5 font-mono text-[0.65rem] font-medium tracking-[0.09em] text-[var(--dd-text-muted)] uppercase">
-            Workspace
+          <div className="mb-2.5 px-2.5 font-mono text-[0.65rem] font-medium tracking-[0.1em] text-[var(--dd-text-muted)] uppercase">
+            Operations
           </div>
 
           <ul className="space-y-1">
@@ -142,7 +142,7 @@ export function MobileDrawer({
                       cn(
                         'flex min-h-[44px] items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium transition-colors',
                         isActive
-                          ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-cyan-border)]'
+                          ? 'bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)] shadow-[inset_2px_0_0_var(--dd-accent-cyan),inset_0_0_0_1px_var(--dd-border-default)]'
                           : isAwaitingDataset
                             ? 'text-[var(--dd-text-muted)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-secondary)]'
                             : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
@@ -274,7 +274,7 @@ export function MobileDrawer({
                       cn(
                         'flex min-h-[44px] items-center justify-between gap-2.5 rounded-[var(--dd-radius-sm)] px-3 py-2.5 text-[0.875rem] font-medium transition-colors',
                         isActive
-                          ? 'bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)] shadow-[inset_0_0_0_1px_var(--dd-accent-cyan-border)]'
+                          ? 'bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)] shadow-[inset_2px_0_0_var(--dd-accent-cyan),inset_0_0_0_1px_var(--dd-border-default)]'
                           : 'text-[var(--dd-text-secondary)] hover:bg-[var(--dd-surface-primary)] hover:text-[var(--dd-text-primary)]',
                       )
                     }

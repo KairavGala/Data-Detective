@@ -37,6 +37,7 @@ import type {
   ReportSectionKey,
   ReportSourceKind,
   ReportSourceSnapshot,
+  ReportSourceTraceEntry,
   ReportType,
 } from '@/types';
 import {
@@ -65,6 +66,11 @@ export interface CreateReportInput {
   readonly title?: string;
   readonly subtitle?: string;
   readonly author?: string;
+  readonly investigatorRole?: string;
+  readonly caseReference?: string;
+  readonly reportingDate?: string;
+  readonly objectivesAndScope?: string;
+  readonly recommendationsNote?: string;
   readonly introDescription?: string;
   readonly reportType: ReportType;
   readonly sourceKind: ReportSourceKind;
@@ -493,6 +499,16 @@ export function createReportFromSources(
   const trimmedSubtitle =
     (input.subtitle ?? '').trim().slice(0, 200) || typeMeta.defaultSubtitle;
   const trimmedAuthor = (input.author ?? '').trim().slice(0, 100);
+  const trimmedRole = (input.investigatorRole ?? '').trim().slice(0, 100);
+  const trimmedCaseRef =
+    (input.caseReference ?? '').trim().slice(0, 80) || matchedCase?.id || '';
+  const trimmedReportingDate = (input.reportingDate ?? '').trim().slice(0, 40);
+  const trimmedObjectives = (input.objectivesAndScope ?? '')
+    .trim()
+    .slice(0, 1_200);
+  const trimmedRecommendations = (input.recommendationsNote ?? '')
+    .trim()
+    .slice(0, 1_200);
   const trimmedIntro = (input.introDescription ?? '').trim().slice(0, 1_500);
 
   const sections: readonly ReportSectionConfig[] =
@@ -529,6 +545,13 @@ export function createReportFromSources(
     title: trimmedTitle,
     subtitle: trimmedSubtitle,
     author: trimmedAuthor,
+    ...(trimmedRole ? { investigatorRole: trimmedRole } : {}),
+    ...(trimmedCaseRef ? { caseReference: trimmedCaseRef } : {}),
+    ...(trimmedReportingDate ? { reportingDate: trimmedReportingDate } : {}),
+    ...(trimmedObjectives ? { objectivesAndScope: trimmedObjectives } : {}),
+    ...(trimmedRecommendations
+      ? { recommendationsNote: trimmedRecommendations }
+      : {}),
     introDescription: trimmedIntro,
     reportType: input.reportType,
     sourceKind: input.sourceKind,
@@ -683,6 +706,70 @@ export function compileReportDocument(
     customConclusion: report.customConclusion,
   });
 
+  const traceability: ReportSourceTraceEntry[] = [
+    {
+      id: 'trace-dataset',
+      category: 'dataset',
+      referenceId: report.datasetId,
+      epistemicTier: 'observed_fact',
+      sourceDetail: `Primary dataset intake (${effectiveSnapshot.datasetOverview.fileName})`,
+      columnsOrScope: `${effectiveSnapshot.datasetOverview.rowCount.toLocaleString()} rows × ${effectiveSnapshot.datasetOverview.columnCount.toLocaleString()} cols · Quality ${effectiveSnapshot.datasetOverview.qualityScore}/100`,
+    },
+    ...effectiveSnapshot.findings.map((finding) => ({
+      id: `trace-finding-${finding.id}`,
+      category: 'finding' as const,
+      referenceId: finding.id,
+      epistemicTier: 'computed_stat' as const,
+      sourceDetail: `${finding.title} (${finding.severity})`,
+      columnsOrScope:
+        finding.affectedColumnNames.join(', ') || 'Dataset-wide check',
+    })),
+    ...(effectiveSnapshot.caseSnapshot?.evidence ?? []).map((ev) => ({
+      id: `trace-evidence-${ev.id}`,
+      category: 'case_evidence' as const,
+      referenceId: ev.sourceRef || ev.id,
+      epistemicTier: 'observed_fact' as const,
+      sourceDetail: `${ev.type.replace(/_/g, ' ')}: ${ev.title}`,
+      columnsOrScope: (ev.columnIds ?? []).join(', ') || effectiveSnapshot.caseSnapshot!.id,
+    })),
+    ...effectiveSnapshot.charts.map((ch, idx) => ({
+      id: `trace-exhibit-${idx}`,
+      category: 'exhibit' as const,
+      referenceId: `Figure ${idx + 1}`,
+      epistemicTier: 'computed_stat' as const,
+      sourceDetail: `${ch.config.type.toUpperCase()}: ${ch.config.title}`,
+      columnsOrScope: ch.prepared.yColumnName
+        ? `${ch.prepared.xColumnName} vs ${ch.prepared.yColumnName}`
+        : ch.prepared.xColumnName,
+    })),
+    ...(aiBrief
+      ? [
+          {
+            id: 'trace-ai-brief',
+            category: 'ai_disclosure' as const,
+            referenceId: aiBrief.model,
+            epistemicTier: 'ai_hypothesis' as const,
+            sourceDetail:
+              'AI Investigation Brief (aggregate summaries only; 0 raw rows transmitted)',
+            columnsOrScope: `${aiBrief.data.connections.length} hypothesis connection(s)`,
+          },
+        ]
+      : []),
+    ...(caseAnalyses.length > 0
+      ? [
+          {
+            id: 'trace-ai-case',
+            category: 'ai_disclosure' as const,
+            referenceId: `${caseAnalyses.length} case analysis record(s)`,
+            epistemicTier: 'ai_hypothesis' as const,
+            sourceDetail:
+              'Case AI Hypothesis Analyses (unverified; aggregate-only)',
+            columnsOrScope: effectiveSnapshot.caseSnapshot?.id ?? 'Active Case',
+          },
+        ]
+      : []),
+  ];
+
   return {
     report,
     isActiveDatasetMatch,
@@ -712,6 +799,7 @@ export function compileReportDocument(
       ...(aiBrief ? { module08Brief: aiBrief } : {}),
       module09CaseAnalyses: caseAnalyses,
     },
+    traceability,
     limitations,
   };
 }
@@ -724,6 +812,11 @@ export function updateReportMetadata(
     readonly title?: string;
     readonly subtitle?: string;
     readonly author?: string;
+    readonly investigatorRole?: string;
+    readonly caseReference?: string;
+    readonly reportingDate?: string;
+    readonly objectivesAndScope?: string;
+    readonly recommendationsNote?: string;
     readonly introDescription?: string;
     readonly reportType?: ReportType;
     readonly customLimitations?: string;
@@ -745,6 +838,26 @@ export function updateReportMetadata(
       updates.author !== undefined
         ? updates.author.trim().slice(0, 100)
         : report.author,
+    investigatorRole:
+      updates.investigatorRole !== undefined
+        ? updates.investigatorRole.trim().slice(0, 100)
+        : report.investigatorRole,
+    caseReference:
+      updates.caseReference !== undefined
+        ? updates.caseReference.trim().slice(0, 80)
+        : report.caseReference,
+    reportingDate:
+      updates.reportingDate !== undefined
+        ? updates.reportingDate.trim().slice(0, 40)
+        : report.reportingDate,
+    objectivesAndScope:
+      updates.objectivesAndScope !== undefined
+        ? updates.objectivesAndScope.trim().slice(0, 1_200)
+        : report.objectivesAndScope,
+    recommendationsNote:
+      updates.recommendationsNote !== undefined
+        ? updates.recommendationsNote.trim().slice(0, 1_200)
+        : report.recommendationsNote,
     introDescription:
       updates.introDescription !== undefined
         ? updates.introDescription.trim().slice(0, 1_500)

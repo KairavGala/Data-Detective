@@ -6,7 +6,9 @@ import {
 } from '@/engine/visualization';
 import type {
   CategorySortOrder,
+  ChartAggregationMode,
   ChartConfig,
+  ChartStudioVariant,
   ChartType,
   DatasetProfileSummary,
 } from '@/types';
@@ -56,6 +58,10 @@ export function NewChartBuilderPanel({
   );
   const [categorySort, setCategorySort] =
     useState<CategorySortOrder>('freq_desc');
+  const [variant, setVariant] = useState<ChartStudioVariant>('default');
+  const [aggregation, setAggregation] = useState<ChartAggregationMode>('count');
+  const [filterColumnId, setFilterColumnId] = useState<string>('');
+  const [filterValue, setFilterValue] = useState<string>('');
   const [showLegend, setShowLegend] = useState<boolean>(true);
 
   const eligible = useMemo(
@@ -70,6 +76,8 @@ export function NewChartBuilderPanel({
 
   const handleTypeSelect = (nextType: ChartType) => {
     setChartType(nextType);
+    setVariant('default');
+    setAggregation('count');
     const defaults = buildDefaultAxesForType(nextType, profile);
     if (defaults) {
       setXColumnId(defaults.xColumnId);
@@ -142,6 +150,7 @@ export function NewChartBuilderPanel({
     const newConfig: ChartConfig = {
       id: `custom-${chartType}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       type: chartType,
+      ...(variant !== 'default' ? { variant } : {}),
       title: title.trim() || 'Custom Chart',
       xColumnId,
       ...(eligible.requiresY ? { yColumnId } : {}),
@@ -149,6 +158,9 @@ export function NewChartBuilderPanel({
       yAxisLabel: chartType === 'boxplot' ? '' : yAxisLabel.trim(),
       categorySort,
       maxCategories: DEFAULT_MAX_CHART_CATEGORIES,
+      ...(aggregation !== 'count' ? { aggregation } : {}),
+      ...(filterColumnId ? { filterColumnId, filterValue } : {}),
+      createdAt: Date.now(),
       showLegend,
     };
 
@@ -321,6 +333,60 @@ export function NewChartBuilderPanel({
                   </option>
                 ))}
               </select>
+            </label>
+          )}
+
+          {/* Optional Variant (Area fill on Line) */}
+          {chartType === 'line' && (
+            <label className="space-y-1.5">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                Series Fill
+              </span>
+              <select
+                aria-label="New Chart Variant"
+                value={variant}
+                onChange={(e) => setVariant(e.target.value as ChartStudioVariant)}
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+              >
+                <option value="default">Standard Line</option>
+                <option value="area">Area Chart</option>
+              </select>
+            </label>
+          )}
+
+          {/* Optional Filter */}
+          <label className="space-y-1.5">
+            <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+              Filter Column (Optional)
+            </span>
+            <select
+              aria-label="New Chart Filter Column"
+              value={filterColumnId}
+              onChange={(e) => setFilterColumnId(e.target.value)}
+              className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+            >
+              <option value="">All Rows</option>
+              {profile.columns.map((c) => (
+                <option key={c.columnId} value={c.columnId}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {filterColumnId && (
+            <label className="space-y-1.5">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                Filter Match Value
+              </span>
+              <input
+                type="text"
+                aria-label="New Chart Filter Value"
+                value={filterValue}
+                onChange={(e) => setFilterValue(e.target.value)}
+                placeholder="Contains value…"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+              />
             </label>
           )}
         </div>

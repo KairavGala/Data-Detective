@@ -14,6 +14,7 @@ interface LineChartSvgProps {
   readonly yAxisLabel: string;
   readonly showLegend: boolean;
   readonly chartTitle: string;
+  readonly fillArea?: boolean;
 }
 
 export function LineChartSvg({
@@ -22,6 +23,7 @@ export function LineChartSvg({
   yAxisLabel,
   showLegend,
   chartTitle,
+  fillArea = false,
 }: LineChartSvgProps) {
   const { containerRef, width } = useChartWidth(560, 280);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -62,16 +64,31 @@ export function LineChartSvg({
 
   const polylinePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
 
-  // Select up to 5 evenly spaced X ticks
-  const tickCount = Math.min(5, points.length);
+  // Select non-overlapping X ticks spaced cleanly by plotted X pixel coordinate
+  const minTickSpacingPx = 76;
+  const maxTicks = Math.max(2, Math.floor(plotWidth / minTickSpacingPx));
   const xTickIndices: number[] = [];
-  if (tickCount === 1) {
+  if (coords.length === 1) {
     xTickIndices.push(0);
-  } else if (tickCount > 1) {
-    for (let i = 0; i < tickCount; i += 1) {
-      const idx = Math.round((i * (points.length - 1)) / (tickCount - 1));
-      if (!xTickIndices.includes(idx)) xTickIndices.push(idx);
+  } else if (coords.length > 1) {
+    const lastIdx = coords.length - 1;
+    const lastX = coords[lastIdx]!.x;
+    let lastAddedX = -Infinity;
+    for (let i = 0; i < lastIdx; i += 1) {
+      const cx = coords[i]!.x;
+      if (
+        cx - lastAddedX >= minTickSpacingPx &&
+        lastX - cx >= minTickSpacingPx &&
+        xTickIndices.length < maxTicks - 1
+      ) {
+        xTickIndices.push(i);
+        lastAddedX = cx;
+      }
     }
+    if (xTickIndices.length === 0) {
+      xTickIndices.push(0);
+    }
+    xTickIndices.push(lastIdx);
   }
 
   const activePoint =
@@ -188,6 +205,14 @@ export function LineChartSvg({
             stroke="var(--dd-accent-cyan-border)"
             strokeWidth="1"
             strokeDasharray="3 3"
+          />
+        )}
+
+        {/* Area polygon fill when Area variant is enabled */}
+        {fillArea && coords.length > 1 && (
+          <polygon
+            fill="rgba(56, 189, 248, 0.16)"
+            points={`${coords[0]!.x.toFixed(1)},${(marginTop + plotHeight).toFixed(1)} ${polylinePoints} ${coords[coords.length - 1]!.x.toFixed(1)},${(marginTop + plotHeight).toFixed(1)}`}
           />
         )}
 

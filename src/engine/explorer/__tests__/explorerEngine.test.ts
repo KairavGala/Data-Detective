@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildExplorerRowFlags,
   countActiveFilters,
   extractColumnCategoryOptions,
   filterDatasetRowIndices,
   paginateRowIndices,
   sortDatasetRowIndices,
 } from '@/engine/explorer';
+import { analyzeDatasetInsights } from '@/engine/investigation';
 import {
   createMissingValuePolicy,
   DEFAULT_MISSING_VALUE_POLICY,
@@ -343,6 +345,78 @@ describe('Module 05 — Interactive Data Explorer Query Engine', () => {
 
       // Generous upper bound to avoid flaky CI while confirming responsiveness
       expect(elapsedMs).toBeLessThan(3_000);
+    });
+  });
+
+  describe('Multi-clause filtering & forensic row flagging', () => {
+    it('evaluates multi-clause AND / OR rules and missingness predicates accurately', () => {
+      const dataset = makeDataset(
+        'clauses_ds',
+        ['Order', 'Region', 'Amount'],
+        [
+          ['ORD-1', 'North', 50],
+          ['ORD-2', 'South', 180],
+          ['ORD-3', 'North', 420],
+          ['ORD-4', '', 90],
+        ],
+      );
+
+      const andMatch = filterDatasetRowIndices(dataset, {
+        globalSearch: '',
+        columnFilters: {},
+        clauseCombinator: 'AND',
+        clauses: [
+          { id: 'c1', columnId: 'col_2', operator: 'equals', value: 'north' },
+          { id: 'c2', columnId: 'col_3', operator: 'gte', value: '200' },
+        ],
+      });
+      expect(andMatch).toEqual([2]);
+
+      const orMatch = filterDatasetRowIndices(dataset, {
+        globalSearch: '',
+        columnFilters: {},
+        clauseCombinator: 'OR',
+        clauses: [
+          { id: 'c1', columnId: 'col_2', operator: 'is_missing', value: '' },
+          { id: 'c2', columnId: 'col_3', operator: 'between', value: '100', valueTo: '200' },
+        ],
+      });
+      expect(orMatch).toEqual([1, 3]);
+
+      expect(
+        countActiveFilters('', {}, [
+          { id: 'c1', columnId: 'col_2', operator: 'is_missing', value: '' },
+        ]),
+      ).toBe(1);
+    });
+
+    it('flags outlier and missing rows deterministically without mutating rows', () => {
+      const dataset = makeDataset(
+        'flags_ds',
+        ['Id', 'Value'],
+        [
+          ['A1', 10],
+          ['A2', 11],
+          ['A3', 10],
+          ['A4', 12],
+          ['A5', 11],
+          ['A6', 995],
+          ['A7', null],
+        ],
+      );
+      const profile = profileDataset(dataset);
+      const stats = analyzeDatasetStatistics(dataset, profile);
+      const summary = analyzeDatasetInsights(dataset, profile, stats);
+      const flags = buildExplorerRowFlags(
+        dataset,
+        profile,
+        stats,
+        summary.insights,
+      );
+
+      expect(flags.flaggedRowIndices.has(5)).toBe(true);
+      expect(flags.rowFlags.get(5)?.flags[0]?.kind).toBe('outlier');
+      expect(flags.missingRowIndices.has(6)).toBe(true);
     });
   });
 });

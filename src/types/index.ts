@@ -461,10 +461,37 @@ export interface ExplorerCategoryOption {
   readonly count: number;
 }
 
+export type ExplorerClauseOperator =
+  | 'contains'
+  | 'not_contains'
+  | 'equals'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'between'
+  | 'is_missing'
+  | 'not_missing';
+
+export type ExplorerClauseCombinator = 'AND' | 'OR';
+
+export type ExplorerTriageMode = 'all' | 'flagged' | 'missing';
+
+export interface ExplorerFilterClause {
+  readonly id: string;
+  readonly columnId: string;
+  readonly operator: ExplorerClauseOperator;
+  readonly value: string;
+  readonly valueTo?: string;
+}
+
 export interface ExplorerQueryConfig {
   readonly globalSearch: string;
   readonly columnFilters: Readonly<Record<string, ExplorerColumnFilter>>;
   readonly sort: ExplorerSortConfig | null;
+  readonly clauses?: readonly ExplorerFilterClause[];
+  readonly clauseCombinator?: ExplorerClauseCombinator;
+  readonly triageMode?: ExplorerTriageMode;
 }
 
 export interface ExplorerPageSlice {
@@ -489,9 +516,18 @@ export type CategorySortOrder =
   | 'label_asc'
   | 'label_desc';
 
+export type ChartStudioVariant =
+  | 'default'
+  | 'area'
+  | 'heatmap'
+  | 'correlation_matrix';
+
+export type ChartAggregationMode = 'count' | 'sum' | 'mean';
+
 export interface ChartConfig {
   readonly id: string;
   readonly type: ChartType;
+  readonly variant?: ChartStudioVariant;
   readonly title: string;
   readonly xColumnId: string;
   readonly yColumnId?: string;
@@ -500,6 +536,10 @@ export interface ChartConfig {
   readonly categorySort: CategorySortOrder;
   readonly maxCategories: number;
   readonly binCount?: number;
+  readonly aggregation?: ChartAggregationMode;
+  readonly filterColumnId?: string;
+  readonly filterValue?: string;
+  readonly createdAt?: number;
   readonly showLegend: boolean;
   readonly recommendationReason?: string;
 }
@@ -945,6 +985,20 @@ export type CaseEvidenceType =
   | 'visualization'
   | 'related_finding';
 
+export type EvidenceVisualKind =
+  | 'finding'
+  | 'column'
+  | 'statistic'
+  | 'visualization'
+  | 'record_excerpt'
+  | 'local_photo'
+  | 'local_document';
+
+export interface EvidenceRecordExcerpt {
+  readonly rowNumber: number;
+  readonly summary: string;
+}
+
 export interface CaseEvidenceItem {
   readonly id: string;
   readonly type: CaseEvidenceType;
@@ -956,6 +1010,59 @@ export interface CaseEvidenceItem {
   readonly findingId?: string;
   readonly columnIds?: readonly string[];
   readonly chartLink?: InsightChartLink;
+  readonly visualKind?: EvidenceVisualKind;
+  readonly localAssetUrl?: string;
+  readonly localAssetMeta?: string;
+  readonly excerptRows?: readonly EvidenceRecordExcerpt[];
+}
+
+export type EvidenceRelationshipType =
+  | 'supports'
+  | 'contradicts'
+  | 'correlates_with'
+  | 'derived_from'
+  | 'same_entity'
+  | 'temporal'
+  | 'investigative_lead'
+  | 'custom';
+
+export type EvidenceRelationshipColor = 'crimson' | 'cyan' | 'amber' | 'green';
+
+export type RelationshipEvidenceStrength = 'weak' | 'moderate' | 'strong';
+
+export interface EvidenceRelationship {
+  readonly id: string;
+  readonly sourceId: string;
+  readonly targetId: string;
+  readonly type: EvidenceRelationshipType;
+  readonly customTypeLabel?: string;
+  readonly title: string;
+  readonly explanation: string;
+  readonly supportingObservations: readonly string[];
+  readonly strength: RelationshipEvidenceStrength;
+  readonly investigatorConfidence: number | null;
+  readonly color: EvidenceRelationshipColor;
+  readonly provenance: string;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+}
+
+export interface EvidenceWallPosition {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface EvidenceWallViewport {
+  readonly panX: number;
+  readonly panY: number;
+  readonly zoom: number;
+}
+
+export interface EvidenceWallPreferences {
+  readonly viewMode: 'canvas' | 'board' | 'timeline';
+  readonly showStrings: boolean;
+  readonly showMinimap: boolean;
+  readonly snapToGrid: boolean;
 }
 
 export type CaseNoteType =
@@ -979,7 +1086,11 @@ export type CaseTimelineEventType =
   | 'finding_attached'
   | 'finding_detached'
   | 'evidence_added'
+  | 'evidence_updated'
   | 'evidence_removed'
+  | 'relationship_created'
+  | 'relationship_updated'
+  | 'relationship_removed'
   | 'note_created'
   | 'note_edited'
   | 'note_deleted'
@@ -1052,6 +1163,9 @@ export interface InvestigationCase {
   readonly archivedAt?: number;
   readonly findingIds: readonly string[];
   readonly evidence: readonly CaseEvidenceItem[];
+  readonly relationships?: readonly EvidenceRelationship[];
+  readonly wallPositions?: Readonly<Record<string, EvidenceWallPosition>>;
+  readonly wallViewport?: EvidenceWallViewport;
   readonly notes: readonly CaseNote[];
   readonly conclusion: string;
   readonly aiAnalyses: readonly CaseAiAnalysisRecord[];
@@ -1079,7 +1193,26 @@ export type ReportSectionKey =
   | 'visualizations'
   | 'investigation_case'
   | 'ai_interpretation'
+  | 'source_traceability'
   | 'limitations_conclusion';
+
+export interface ReportSourceTraceEntry {
+  readonly id: string;
+  readonly category:
+    | 'dataset'
+    | 'finding'
+    | 'case_evidence'
+    | 'exhibit'
+    | 'ai_disclosure';
+  readonly referenceId: string;
+  readonly epistemicTier:
+    | 'observed_fact'
+    | 'computed_stat'
+    | 'ai_hypothesis'
+    | 'investigator_conclusion';
+  readonly sourceDetail: string;
+  readonly columnsOrScope: string;
+}
 
 export interface ReportSectionConfig {
   readonly key: ReportSectionKey;
@@ -1160,6 +1293,11 @@ export interface InvestigationReport {
   readonly title: string;
   readonly subtitle: string;
   readonly author: string;
+  readonly investigatorRole?: string;
+  readonly caseReference?: string;
+  readonly reportingDate?: string;
+  readonly objectivesAndScope?: string;
+  readonly recommendationsNote?: string;
   readonly introDescription: string;
   readonly reportType: ReportType;
   readonly sourceKind: ReportSourceKind;
@@ -1210,6 +1348,7 @@ export interface CompiledReportDocument {
     readonly module08Brief?: ReportModule08BriefSnapshot;
     readonly module09CaseAnalyses: readonly CaseAiAnalysisRecord[];
   };
+  readonly traceability: readonly ReportSourceTraceEntry[];
   readonly limitations: {
     readonly dataLimitations: readonly string[];
     readonly analyticalLimitations: readonly string[];

@@ -21,6 +21,7 @@ import { DossierLabel } from '@/components/ui/DossierLabel';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
 import { useDataset } from '@/context/DatasetContext';
 import {
+  buildExplorerRowFlags,
   countActiveFilters,
   DEFAULT_EXPLORER_PAGE_SIZE,
   filterDatasetRowIndices,
@@ -29,15 +30,24 @@ import {
   resolveExplorerColumns,
   sortDatasetRowIndices,
 } from '@/engine/explorer';
+import { analyzeDatasetInsights } from '@/engine/investigation';
 import type {
+  ExplorerClauseCombinator,
   ExplorerColumnFilter,
+  ExplorerFilterClause,
   ExplorerPageSize,
   ExplorerSortConfig,
+  ExplorerTriageMode,
 } from '@/types';
-import { formatCount } from '@/utils';
+import { cn, formatCount } from '@/utils';
 import { ExplorerColumnVisibilityPanel } from './ExplorerColumnVisibilityPanel';
 import { ExplorerDataTable } from './ExplorerDataTable';
 import { ExplorerFilterPanel } from './ExplorerFilterPanel';
+import {
+  ExplorerInspectorRail,
+  type ExplorerInspectorTab,
+} from './ExplorerInspectorRail';
+import { ExplorerMultiClauseBuilder } from './ExplorerMultiClauseBuilder';
 import { ExplorerPagination } from './ExplorerPagination';
 import { ExplorerToolbar } from './ExplorerToolbar';
 
@@ -74,10 +84,28 @@ export function DatasetExplorerPage() {
   );
   const [searchParams, setSearchParams] = useSearchParams();
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [isClauseBuilderOpen, setIsClauseBuilderOpen] = useState(false);
   const [isColumnsPanelOpen, setIsColumnsPanelOpen] = useState(false);
+  const [clauses, setClauses] = useState<readonly ExplorerFilterClause[]>([]);
+  const [clauseCombinator, setClauseCombinator] =
+    useState<ExplorerClauseCombinator>('AND');
+  const [triageMode, setTriageMode] = useState<ExplorerTriageMode>('all');
+  const [compactDensity, setCompactDensity] = useState(false);
+  const [columnWidths, setColumnWidths] = useState<
+    Readonly<Record<string, number>>
+  >({});
   const [filterColumnId, setFilterColumnId] = useState<string>('');
   const [focusedColumnId, setFocusedColumnId] = useState<string | null>(null);
   const [highlightedRowIndex, setHighlightedRowIndex] = useState<number | null>(
+    null,
+  );
+  const [selectedRowIndex, setSelectedRowIndex] = useState<number | null>(null);
+  const [selectedRowIndices, setSelectedRowIndices] = useState<
+    ReadonlySet<number>
+  >(() => new Set());
+  const [inspectorTab, setInspectorTab] =
+    useState<ExplorerInspectorTab>('record');
+  const [inspectedColumnId, setInspectedColumnId] = useState<string | null>(
     null,
   );
 
@@ -137,6 +165,64 @@ export function DatasetExplorerPage() {
     [columnDescriptors, hiddenColumnIds],
   );
 
+  const investigationSummary = useMemo(() => {
+    if (
+      !activeDataset ||
+      !datasetProfile ||
+      !statisticalSummary ||
+      !isContextStructurallyValid ||
+      hasStaleProfileMismatch ||
+      datasetProfile.datasetId !== activeDataset.id ||
+      statisticalSummary.datasetId !== activeDataset.id
+    ) {
+      return null;
+    }
+    return analyzeDatasetInsights(
+      activeDataset,
+      datasetProfile,
+      statisticalSummary,
+    );
+  }, [
+    activeDataset,
+    datasetProfile,
+    statisticalSummary,
+    isContextStructurallyValid,
+    hasStaleProfileMismatch,
+  ]);
+
+  const explorerInsights = investigationSummary?.insights ?? [];
+
+  const rowFlagsResult = useMemo(() => {
+    if (
+      !activeDataset ||
+      !isContextStructurallyValid ||
+      profilingStatus === 'error' ||
+      hasStaleProfileMismatch
+    ) {
+      return {
+        rowFlags: new Map(),
+        flaggedRowIndices: new Set<number>(),
+        missingRowIndices: new Set<number>(),
+      };
+    }
+    return buildExplorerRowFlags(
+      activeDataset,
+      datasetProfile,
+      statisticalSummary,
+      explorerInsights,
+      missingValuePolicy,
+    );
+  }, [
+    activeDataset,
+    isContextStructurallyValid,
+    profilingStatus,
+    hasStaleProfileMismatch,
+    datasetProfile,
+    statisticalSummary,
+    explorerInsights,
+    missingValuePolicy,
+  ]);
+
   // Step 1: Single-pass immutable row filtering -> original 0-based row indices
   const filteredIndices = useMemo(() => {
     if (
@@ -153,8 +239,15 @@ export function DatasetExplorerPage() {
       {
         globalSearch: deferredGlobalSearch,
         columnFilters,
+        clauses,
+        clauseCombinator,
+        triageMode,
       },
       missingValuePolicy,
+      {
+        flaggedRowIndices: rowFlagsResult.flaggedRowIndices,
+        missingRowIndices: rowFlagsResult.missingRowIndices,
+      },
     );
   }, [
     activeDataset,
@@ -164,7 +257,11 @@ export function DatasetExplorerPage() {
     explorerContextError,
     deferredGlobalSearch,
     columnFilters,
+    clauses,
+    clauseCombinator,
+    triageMode,
     missingValuePolicy,
+    rowFlagsResult,
   ]);
 
   // Step 2: Stable typed sorting over filtered row indices
@@ -216,10 +313,19 @@ export function DatasetExplorerPage() {
     setPageSize(DEFAULT_EXPLORER_PAGE_SIZE);
     pageSizeRef.current = DEFAULT_EXPLORER_PAGE_SIZE;
     setIsFilterPanelOpen(false);
+    setIsClauseBuilderOpen(false);
     setIsColumnsPanelOpen(false);
+    setClauses([]);
+    setClauseCombinator('AND');
+    setTriageMode('all');
+    setColumnWidths({});
     setFilterColumnId(activeDataset?.columns?.[0]?.id ?? '');
     setFocusedColumnId(null);
     setHighlightedRowIndex(null);
+    setSelectedRowIndex(activeDataset && activeDataset.rows.length > 0 ? 0 : null);
+    setSelectedRowIndices(new Set());
+    setInspectedColumnId(activeDataset?.columns?.[0]?.id ?? null);
+    setInspectorTab('record');
   }, [activeDatasetId, activeDataset]);
 
   // Apply investigation deep-link focus (?column=<id>&row=<1-based>) using active pageSize
@@ -235,6 +341,10 @@ export function DatasetExplorerPage() {
       if (targetCol) {
         setFilterColumnId(targetCol.id);
         setFocusedColumnId(targetCol.id);
+        setInspectedColumnId(targetCol.id);
+        if (!rowParam) {
+          setInspectorTab('column');
+        }
         setIsFilterPanelOpen(true);
         setIsColumnsPanelOpen(false);
         setHiddenColumnIds((prev) => {
@@ -255,6 +365,8 @@ export function DatasetExplorerPage() {
       ) {
         const targetIndex = parsedRowNum - 1;
         setHighlightedRowIndex(targetIndex);
+        setSelectedRowIndex(targetIndex);
+        setInspectorTab('record');
         const currentSorted = sortedIndicesRef.current;
         const positionInView = currentSorted.indexOf(targetIndex);
         const activeSize = pageSizeRef.current;
@@ -281,14 +393,16 @@ export function DatasetExplorerPage() {
   }, [activeDataset, sortedIndices, page, pageSize]);
 
   const activeFilterCount = useMemo(
-    () => countActiveFilters(globalSearch, columnFilters),
-    [globalSearch, columnFilters],
+    () => countActiveFilters(globalSearch, columnFilters, clauses, triageMode),
+    [globalSearch, columnFilters, clauses, triageMode],
   );
 
   const hasNonDefaultConfig =
     activeFilterCount > 0 ||
+    clauses.length > 0 ||
     sort !== null ||
     hiddenColumnIds.size > 0 ||
+    Object.keys(columnWidths).length > 0 ||
     pageSize !== DEFAULT_EXPLORER_PAGE_SIZE ||
     pageSlice.page !== 1;
 
@@ -326,7 +440,70 @@ export function DatasetExplorerPage() {
   const handleClearAllFilters = useCallback(() => {
     setGlobalSearch('');
     setColumnFilters({});
+    setClauses([]);
+    setTriageMode('all');
     setPage(1);
+  }, []);
+
+  const handleAddClause = useCallback(() => {
+    const defaultColId =
+      filterColumnId || columnDescriptors[0]?.column.id || '';
+    if (!defaultColId) return;
+    const newClause: ExplorerFilterClause = {
+      id: `clause-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      columnId: defaultColId,
+      operator: 'contains',
+      value: '',
+    };
+    setClauses((prev) => [...prev, newClause]);
+    setIsClauseBuilderOpen(true);
+  }, [filterColumnId, columnDescriptors]);
+
+  const handleUpdateClause = useCallback(
+    (clauseId: string, patch: Partial<ExplorerFilterClause>) => {
+      setClauses((prev) =>
+        prev.map((c) => (c.id === clauseId ? { ...c, ...patch } : c)),
+      );
+      setPage(1);
+    },
+    [],
+  );
+
+  const handleRemoveClause = useCallback((clauseId: string) => {
+    setClauses((prev) => prev.filter((c) => c.id !== clauseId));
+    setPage(1);
+  }, []);
+
+  const handleToggleRowChecked = useCallback((rowIndex: number) => {
+    setSelectedRowIndices((prev) => {
+      const next = new Set(prev);
+      if (next.has(rowIndex)) {
+        next.delete(rowIndex);
+      } else {
+        next.add(rowIndex);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleResizeColumn = useCallback(
+    (columnId: string, widthPx: number | null) => {
+      setColumnWidths((prev) => {
+        if (widthPx === null) {
+          if (!(columnId in prev)) return prev;
+          const copy = { ...prev };
+          delete copy[columnId];
+          return copy;
+        }
+        return { ...prev, [columnId]: widthPx };
+      });
+    },
+    [],
+  );
+
+  const handleInspectColumn = useCallback((columnId: string) => {
+    setInspectedColumnId(columnId);
+    setInspectorTab('column');
   }, []);
 
   const handleToggleSort = useCallback((columnId: string) => {
@@ -405,8 +582,13 @@ export function DatasetExplorerPage() {
   const handleResetTable = useCallback(() => {
     setGlobalSearch('');
     setColumnFilters({});
+    setClauses([]);
+    setClauseCombinator('AND');
+    setTriageMode('all');
     setSort(null);
     setHiddenColumnIds(new Set());
+    setColumnWidths({});
+    setSelectedRowIndices(new Set());
     setPage(1);
     setPageSize(DEFAULT_EXPLORER_PAGE_SIZE);
     handleClearFocus();
@@ -633,12 +815,67 @@ export function DatasetExplorerPage() {
           </div>
         )}
 
+        {/* Workspace Forensic Telemetry Bar */}
+        <section
+          aria-label="Explorer telemetry summary"
+          data-testid="explorer-telemetry-strip"
+          className="grid grid-cols-2 gap-2.5 rounded-[var(--dd-radius-md)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-4 py-3 font-mono text-[0.72rem] dd-tabular sm:grid-cols-4"
+        >
+          <div>
+            <div className="text-[0.6rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
+              Source Dataset
+            </div>
+            <div className="mt-0.5 truncate font-semibold text-[var(--dd-text-primary)]">
+              {activeDataset.fileName}
+            </div>
+          </div>
+          <div>
+            <div className="text-[0.6rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
+              Dimensions
+            </div>
+            <div className="mt-0.5 font-semibold text-[var(--dd-text-primary)]">
+              {formatCount(activeDataset.rowCount)} rows ×{' '}
+              {formatCount(activeDataset.columnCount)} cols
+            </div>
+          </div>
+          <div>
+            <div className="text-[0.6rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
+              Quality Score
+            </div>
+            <div
+              className={cn(
+                'mt-0.5 font-semibold',
+                datasetProfile?.quality.overallScore !== undefined &&
+                  datasetProfile.quality.overallScore >= 85
+                  ? 'text-[var(--dd-status-verified)]'
+                  : 'text-[var(--dd-status-warning)]',
+              )}
+            >
+              {datasetProfile
+                ? `${datasetProfile.quality.overallScore.toFixed(0)}/100 (${datasetProfile.quality.grade})`
+                : 'Profiling…'}
+            </div>
+          </div>
+          <div>
+            <div className="text-[0.6rem] tracking-[0.08em] text-[var(--dd-text-muted)] uppercase">
+              Anomaly Triage
+            </div>
+            <div className="mt-0.5 font-semibold text-[var(--dd-status-anomaly)]">
+              {formatCount(rowFlagsResult.flaggedRowIndices.size)} flagged ·{' '}
+              <span className="text-[var(--dd-text-muted)]">
+                {formatCount(explorerInsights.length)} findings
+              </span>
+            </div>
+          </div>
+        </section>
+
         {/* Unified Explorer Toolbar */}
         <ExplorerToolbar
           globalSearch={globalSearch}
           onGlobalSearchChange={handleGlobalSearchChange}
           columns={columnDescriptors}
           columnFilters={columnFilters}
+          clauses={clauses}
           sort={sort}
           activeFilterCount={activeFilterCount}
           isFilterPanelOpen={isFilterPanelOpen}
@@ -646,11 +883,24 @@ export function DatasetExplorerPage() {
             setIsFilterPanelOpen((prev) => !prev);
             setIsColumnsPanelOpen(false);
           }}
+          isClauseBuilderOpen={isClauseBuilderOpen}
+          onToggleClauseBuilder={() => {
+            setIsClauseBuilderOpen((prev) => !prev);
+          }}
           isColumnsPanelOpen={isColumnsPanelOpen}
           onToggleColumnsPanel={() => {
             setIsColumnsPanelOpen((prev) => !prev);
             setIsFilterPanelOpen(false);
           }}
+          triageMode={triageMode}
+          onChangeTriageMode={(mode) => {
+            setTriageMode(mode);
+            setPage(1);
+          }}
+          flaggedRowCount={rowFlagsResult.flaggedRowIndices.size}
+          missingRowCount={rowFlagsResult.missingRowIndices.size}
+          compactDensity={compactDensity}
+          onToggleCompactDensity={() => setCompactDensity((prev) => !prev)}
           visibleColumnCount={visibleColumns.length}
           totalColumnCount={columnDescriptors.length}
           filteredRowCount={pageSlice.filteredRows}
@@ -664,6 +914,27 @@ export function DatasetExplorerPage() {
           }}
           onResetTable={handleResetTable}
         />
+
+        {/* Collapsible Multi-Clause Query Builder */}
+        {isClauseBuilderOpen && columnDescriptors.length > 0 && (
+          <ExplorerMultiClauseBuilder
+            columns={columnDescriptors}
+            clauses={clauses}
+            combinator={clauseCombinator}
+            onChangeCombinator={(mode) => {
+              setClauseCombinator(mode);
+              setPage(1);
+            }}
+            onAddClause={handleAddClause}
+            onUpdateClause={handleUpdateClause}
+            onRemoveClause={handleRemoveClause}
+            onClearClauses={() => {
+              setClauses([]);
+              setPage(1);
+            }}
+            onClose={() => setIsClauseBuilderOpen(false)}
+          />
+        )}
 
         {/* Collapsible Column Filter Workbench */}
         {isFilterPanelOpen && columnDescriptors.length > 0 && (
@@ -737,31 +1008,91 @@ export function DatasetExplorerPage() {
           </div>
         )}
 
-        {/* Scrollable Interactive Forensic Data Table */}
-        <ExplorerDataTable
-          dataset={activeDataset}
-          visibleColumns={visibleColumns}
-          pageRowIndices={pageSlice.pageRowIndices}
-          sort={sort}
-          columnFilters={columnFilters}
-          missingValuePolicy={missingValuePolicy}
-          hasActiveFilters={activeFilterCount > 0}
-          focusedColumnId={focusedColumnId}
-          highlightedRowIndex={highlightedRowIndex}
-          onToggleSort={handleToggleSort}
-          onOpenColumnFilter={handleOpenColumnFilter}
-          onClearAllFilters={handleClearAllFilters}
-          onShowAllColumns={handleShowAllColumns}
-        />
+        {/* Batch Row Selection Status Bar */}
+        {selectedRowIndices.size > 0 && (
+          <div
+            data-testid="explorer-selection-bar"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)]/70 bg-[var(--dd-surface-elevated)] px-4 py-2 font-mono text-[0.74rem]"
+          >
+            <span className="text-[var(--dd-text-primary)] dd-tabular">
+              <strong className="text-[var(--dd-accent-cyan)]">
+                {formatCount(selectedRowIndices.size)}
+              </strong>{' '}
+              record{selectedRowIndices.size === 1 ? '' : 's'} checked in current ledger session
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedRowIndices(new Set())}
+              className="cursor-pointer text-[0.72rem] text-[var(--dd-text-muted)] underline hover:text-[var(--dd-text-primary)]"
+            >
+              Clear Selection
+            </button>
+          </div>
+        )}
 
-        {/* Pagination Controls */}
-        <ExplorerPagination
-          slice={pageSlice}
-          visibleColumnCount={visibleColumns.length}
-          totalColumnCount={columnDescriptors.length}
-          onPageChange={setPage}
-          onPageSizeChange={handlePageSizeChange}
-        />
+        {/* Dual-Pane Forensic Examination Workspace: Data Grid + Contextual Inspector */}
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_370px] xl:items-start">
+          <div className="min-w-0 space-y-4">
+            {/* Scrollable Interactive Forensic Data Table */}
+            <ExplorerDataTable
+              dataset={activeDataset}
+              visibleColumns={visibleColumns}
+              pageRowIndices={pageSlice.pageRowIndices}
+              sort={sort}
+              columnFilters={columnFilters}
+              missingValuePolicy={missingValuePolicy}
+              hasActiveFilters={activeFilterCount > 0}
+              focusedColumnId={focusedColumnId}
+              highlightedRowIndex={highlightedRowIndex}
+              selectedRowIndex={selectedRowIndex}
+              selectedRowIndices={selectedRowIndices}
+              rowFlags={rowFlagsResult.rowFlags}
+              columnWidths={columnWidths}
+              compactDensity={compactDensity}
+              onToggleSort={handleToggleSort}
+              onOpenColumnFilter={handleOpenColumnFilter}
+              onInspectColumn={handleInspectColumn}
+              onSelectRow={(rowIdx) => {
+                setSelectedRowIndex(rowIdx);
+                setInspectorTab('record');
+              }}
+              onToggleRowChecked={handleToggleRowChecked}
+              onResizeColumn={handleResizeColumn}
+              onClearAllFilters={handleClearAllFilters}
+              onShowAllColumns={handleShowAllColumns}
+            />
+
+            {/* Pagination Controls */}
+            <ExplorerPagination
+              slice={pageSlice}
+              visibleColumnCount={visibleColumns.length}
+              totalColumnCount={columnDescriptors.length}
+              onPageChange={setPage}
+              onPageSizeChange={handlePageSizeChange}
+            />
+          </div>
+
+          {/* Right Forensic Inspector Rail */}
+          <ExplorerInspectorRail
+            dataset={activeDataset}
+            profile={datasetProfile}
+            stats={statisticalSummary}
+            missingValuePolicy={missingValuePolicy}
+            columns={columnDescriptors}
+            insights={explorerInsights}
+            selectedRowIndex={selectedRowIndex}
+            selectedRowFlags={
+              selectedRowIndex !== null
+                ? rowFlagsResult.rowFlags.get(selectedRowIndex)
+                : rowFlagsResult.rowFlags.get(0)
+            }
+            inspectedColumnId={inspectedColumnId}
+            activeTab={inspectorTab}
+            onChangeTab={setInspectorTab}
+            onSelectColumnForInspection={setInspectedColumnId}
+            onFilterColumn={handleOpenColumnFilter}
+          />
+        </div>
       </div>
     </PageContainer>
   );

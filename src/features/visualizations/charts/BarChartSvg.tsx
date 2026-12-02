@@ -14,6 +14,8 @@ interface BarChartSvgProps {
   readonly yAxisLabel: string;
   readonly showLegend: boolean;
   readonly chartTitle: string;
+  readonly selectedLabel?: string | null;
+  readonly onSelectBar?: (label: string) => void;
 }
 
 export function BarChartSvg({
@@ -22,6 +24,8 @@ export function BarChartSvg({
   yAxisLabel,
   showLegend,
   chartTitle,
+  selectedLabel = null,
+  onSelectBar,
 }: BarChartSvgProps) {
   const { containerRef, width } = useChartWidth(560, 280);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -152,6 +156,7 @@ export function BarChartSvg({
           );
           const y = marginTop + plotHeight - barHeight;
           const isActive = activeIndex === idx;
+          const isSelected = selectedLabel === bar.label;
 
           return (
             <g key={`bar-${idx}-${bar.label}`}>
@@ -163,6 +168,7 @@ export function BarChartSvg({
                 height={plotHeight}
                 fill="transparent"
                 onMouseEnter={() => setActiveIndex(idx)}
+                onClick={onSelectBar ? () => onSelectBar(bar.label) : undefined}
               />
               <rect
                 x={x}
@@ -171,22 +177,27 @@ export function BarChartSvg({
                 height={barHeight}
                 rx="2"
                 fill={
-                  isActive
-                    ? 'var(--dd-accent-cyan)'
-                    : 'rgba(50, 197, 207, 0.72)'
+                  isSelected
+                    ? 'var(--dd-accent-manila, #d4b996)'
+                    : isActive
+                      ? 'var(--dd-accent-cyan)'
+                      : 'rgba(50, 197, 207, 0.72)'
                 }
                 stroke={
-                  isActive
-                    ? 'var(--dd-text-primary)'
-                    : 'rgba(50, 197, 207, 0.92)'
+                  isSelected
+                    ? 'var(--dd-accent-cyan)'
+                    : isActive
+                      ? 'var(--dd-text-primary)'
+                      : 'rgba(50, 197, 207, 0.92)'
                 }
-                strokeWidth={isActive ? '1.25' : '0.75'}
+                strokeWidth={isSelected || isActive ? '1.5' : '0.75'}
                 tabIndex={0}
                 aria-label={`${bar.label}: ${formatCount(bar.count)} (${formatPercentage(bar.percentage, 1)})`}
                 className="cursor-pointer outline-none"
                 onMouseEnter={() => setActiveIndex(idx)}
                 onFocus={() => setActiveIndex(idx)}
                 onBlur={() => setActiveIndex(null)}
+                onClick={onSelectBar ? () => onSelectBar(bar.label) : undefined}
               />
               {rotateLabels ? (
                 <text

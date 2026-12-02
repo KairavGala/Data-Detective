@@ -390,7 +390,16 @@ function renderCoverPage(
         ]
       : []),
     ['Generated Date', fmtDate(compiled.generatedAt)],
+    ...(report.reportingDate
+      ? [['Reporting Date', report.reportingDate] as [string, string]]
+      : []),
+    ...(report.caseReference
+      ? [['Case Reference', report.caseReference] as [string, string]]
+      : []),
     ...(report.author ? [['Prepared By', report.author] as [string, string]] : []),
+    ...(report.investigatorRole
+      ? [['Investigator Role', report.investigatorRole] as [string, string]]
+      : []),
     [
       'Included Sections',
       `${compiled.activeSections.length} section(s) · ${compiled.findings.length} finding(s) · ${compiled.charts.length} chart(s)`,
@@ -450,6 +459,10 @@ function renderSectionContent(
       cursor.drawSectionHeading(section.title, 'Verified Overview');
       if (compiled.report.introDescription && !cursor.hasCoverPage) {
         cursor.drawParagraph(compiled.report.introDescription);
+      }
+      if (compiled.report.objectivesAndScope) {
+        cursor.drawSubheading('Objectives & Scope');
+        cursor.drawParagraph(compiled.report.objectivesAndScope);
       }
       cursor.drawParagraph(compiled.executiveSummary.deterministicSummary);
 
@@ -946,6 +959,36 @@ function renderSectionContent(
       break;
     }
 
+    case 'source_traceability': {
+      cursor.drawSectionHeading(
+        section.title,
+        'Provenance & Evidence Chain of Custody',
+      );
+      if (compiled.traceability.length === 0) {
+        cursor.drawParagraph(
+          'No source references recorded in this report snapshot.',
+          { fontStyle: 'italic', color: PALETTE.muted },
+        );
+        break;
+      }
+      cursor.drawTable(
+        ['Category', 'Ref ID', 'Epistemic Tier', 'Source Detail', 'Scope'],
+        compiled.traceability.map((entry) => [
+          entry.category.replace(/_/g, ' ').toUpperCase(),
+          entry.referenceId,
+          entry.epistemicTier.replace(/_/g, ' ').toUpperCase(),
+          entry.sourceDetail,
+          entry.columnsOrScope,
+        ]),
+        {
+          0: { cellWidth: 72 },
+          1: { cellWidth: 78 },
+          2: { cellWidth: 85 },
+        },
+      );
+      break;
+    }
+
     case 'limitations_conclusion': {
       cursor.drawSectionHeading(
         section.title,
@@ -966,6 +1009,14 @@ function renderSectionContent(
         compiled.limitations.supportedConclusions,
         PALETTE.ink,
       );
+
+      if (compiled.report.recommendationsNote) {
+        cursor.drawCalloutBox(
+          'Investigator Recommendations',
+          compiled.report.recommendationsNote,
+          'teal',
+        );
+      }
       break;
     }
   }

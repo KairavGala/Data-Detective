@@ -90,6 +90,7 @@ export const REPORT_SECTION_LABELS: Readonly<Record<ReportSectionKey, string>> =
   visualizations: 'Visualizations',
   investigation_case: 'Investigation Case',
   ai_interpretation: 'AI Interpretation',
+  source_traceability: 'Source References & Evidence Traceability',
   limitations_conclusion: 'Limitations & Conclusion',
 };
 
@@ -103,6 +104,7 @@ const ALL_SECTION_ORDER: readonly ReportSectionKey[] = [
   'visualizations',
   'investigation_case',
   'ai_interpretation',
+  'source_traceability',
   'limitations_conclusion',
 ];
 
@@ -114,6 +116,7 @@ export function buildDefaultSections(
     readonly hasCharts: boolean;
     readonly hasStats: boolean;
     readonly hasFindings: boolean;
+    readonly includeTraceability?: boolean;
   },
 ): readonly ReportSectionConfig[] {
   const enabledByDefault = new Set<ReportSectionKey>([
@@ -123,6 +126,9 @@ export function buildDefaultSections(
     'methodology',
     'limitations_conclusion',
   ]);
+  if (options.includeTraceability !== false) {
+    enabledByDefault.add('source_traceability');
+  }
 
   if (reportType === 'dataset_analysis') {
     if (options.hasStats) enabledByDefault.add('statistical_findings');

@@ -18,6 +18,7 @@ import { cn, formatCount } from '@/utils';
 import { CategoricalStatisticsSection } from './CategoricalStatisticsSection';
 import { DatasetStatisticsOverview } from './DatasetStatisticsOverview';
 import { NumericStatisticsSection } from './NumericStatisticsSection';
+import { StatisticsLabWorkbench } from './StatisticsLabWorkbench';
 import { UnsupportedColumnsSection } from './UnsupportedColumnsSection';
 
 type AnalysisFilterTab = 'all' | 'numeric' | 'categorical' | 'unsupported';
@@ -30,9 +31,11 @@ type AnalysisFilterTab = 'all' | 'numeric' | 'categorical' | 'unsupported';
 export function StatisticalAnalysisPage() {
   const {
     activeDataset,
+    datasetProfile,
     profilingStatus,
     profilingError,
     reprofileDataset,
+    missingValuePolicy,
     statisticalSummary,
     statisticsStatus,
     statisticsError,
@@ -295,6 +298,18 @@ export function StatisticalAnalysisPage() {
 
         {/* Dataset Summary */}
         <DatasetStatisticsOverview summary={statisticalSummary} />
+
+        {/* Forensic Statistical Laboratory (Benford, Outliers, Correlation, Temporal, Missingness) */}
+        {datasetProfile &&
+          datasetProfile.datasetId === activeDataset.id &&
+          !hasZeroRows && (
+            <StatisticsLabWorkbench
+              dataset={activeDataset}
+              profile={datasetProfile}
+              summary={statisticalSummary}
+              missingValuePolicy={missingValuePolicy}
+            />
+          )}
 
         {/* Empty rows or no supported columns notice */}
         {(hasZeroRows || !hasAnyAnalyzedColumns) && (

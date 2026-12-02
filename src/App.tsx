@@ -6,6 +6,7 @@ import { DatasetProvider } from '@/context/DatasetContext';
 import { InvestigationProvider } from '@/context/InvestigationContext';
 import { ReportProvider } from '@/context/ReportContext';
 import { AiAssistantPage } from '@/features/assistant';
+import { CaseRegistryPage } from '@/features/cases/CaseRegistryPage';
 import { DatasetExplorerPage } from '@/features/explorer';
 import { InvestigationCenterPage } from '@/features/investigation';
 import { OverviewPage } from '@/features/overview/OverviewPage';
@@ -97,6 +98,7 @@ export function AppWorkspace({ initialSkipBoot }: AppWorkspaceProps = {}) {
                 path="investigation"
                 element={<InvestigationCenterPage />}
               />
+              <Route path="cases" element={<CaseRegistryPage />} />
               <Route path="assistant" element={<AiAssistantPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />

@@ -1,42 +1,45 @@
 /**
- * Data Detective — Forensic Intelligence Visual Token System
- * Near-black graphite canvas, layered blue-black analytical panels,
- * restrained cyan illumination, disciplined amber anomaly indicators,
- * tabular typography, crisp architectural borders, and accessible focus states.
+ * Data Detective — Forensic Intelligence Visual Token System (Stitch-Aligned)
+ * Neutral near-black graphite canvas (#0c0e12), layered forensic surfaces
+ * (#111317 / #181c24), clinical cyan intelligence (#38bdf8), manila dossier
+ * accents (#d4b996), crimson critical (#e05252), amber warning (#e59b38),
+ * verified green (#34d399), tabular typography, and accessible focus states.
  */
 
 :root {
   color-scheme: dark;
 
-  /* ── Canvas & Layered Blue-Black Graphite Surfaces ──────────────────── */
-  --dd-bg-canvas: #06090e;
-  --dd-bg-backdrop: #080d14;
-  --dd-surface-recessed: #090f17;
-  --dd-surface-primary: #0e1622;
-  --dd-surface-elevated: #131e2e;
-  --dd-surface-hover: #18263a;
-  --dd-surface-overlay: rgba(4, 7, 12, 0.88);
+  /* ── Canvas & Neutral Graphite Layered Surfaces ─────────────────────── */
+  --dd-bg-canvas: #0c0e12;
+  --dd-bg-backdrop: #0e1116;
+  --dd-surface-recessed: #0f1217;
+  --dd-surface-primary: #111317;
+  --dd-surface-elevated: #181c24;
+  --dd-surface-high: #1e232d;
+  --dd-surface-hover: #222834;
+  --dd-surface-overlay: rgba(8, 10, 14, 0.88);
 
   /* ── Hairline Borders & Precision Grid Rules ────────────────────────── */
-  --dd-border-subtle: rgba(148, 186, 214, 0.13);
-  --dd-border-default: rgba(148, 186, 214, 0.22);
-  --dd-border-strong: rgba(148, 186, 214, 0.34);
-  --dd-border-accent: rgba(50, 197, 207, 0.46);
-  --dd-grid-line: rgba(124, 184, 216, 0.068);
-  --dd-grid-line-major: rgba(124, 184, 216, 0.11);
+  --dd-border-subtle: rgba(135, 146, 154, 0.16);
+  --dd-border-default: #252c38;
+  --dd-border-strong: #3e484f;
+  --dd-border-accent: rgba(56, 189, 248, 0.45);
+  --dd-grid-line: rgba(135, 146, 154, 0.062);
+  --dd-grid-line-major: rgba(135, 146, 154, 0.115);
 
-  /* ── Typography Ink (WCAG AA+ on blue-black panels) ─────────────────── */
-  --dd-text-primary: #ebf2f8;
-  --dd-text-secondary: #a1b6ca;
-  --dd-text-muted: #72889e;
-  --dd-text-inverse: #061016;
+  /* ── Typography Ink (WCAG AA+ on neutral graphite surfaces) ─────────── */
+  --dd-text-primary: #f0f2f5;
+  --dd-text-secondary: #b4becb;
+  --dd-text-muted: #8b95a5;
+  --dd-text-inverse: #0c0e12;
 
-  /* ── Restrained Cyan Analytical Illumination ────────────────────────── */
-  --dd-accent-cyan: #32c5cf;
-  --dd-accent-cyan-hover: #4ed5df;
-  --dd-accent-cyan-muted: #1e7f87;
-  --dd-accent-cyan-dim: rgba(50, 197, 207, 0.11);
-  --dd-accent-cyan-border: rgba(50, 197, 207, 0.36);
+  /* ── Clinical Cyan Analytical Illumination ──────────────────────────── */
+  --dd-accent-cyan: #38bdf8;
+  --dd-accent-cyan-hover: #7bd0ff;
+  --dd-accent-cyan-bright: #8ed5ff;
+  --dd-accent-cyan-muted: #00668a;
+  --dd-accent-cyan-dim: rgba(56, 189, 248, 0.12);
+  --dd-accent-cyan-border: rgba(56, 189, 248, 0.38);
 
   /* Backward-compatible accent aliases across existing modules */
   --dd-accent-teal: var(--dd-accent-cyan);
@@ -45,28 +48,80 @@
   --dd-accent-teal-dim: var(--dd-accent-cyan-dim);
   --dd-accent-teal-border: var(--dd-accent-cyan-border);
 
-  /* ── Disciplined Amber Anomaly Signal (genuine anomalies only) ──────── */
-  --dd-accent-amber: #e6a23c;
-  --dd-accent-amber-hover: #f0b354;
-  --dd-accent-amber-dim: rgba(230, 162, 60, 0.12);
-  --dd-accent-amber-border: rgba(230, 162, 60, 0.38);
+  /* ── Manila Dossier & Physical Cork Accent ──────────────────────────── */
+  --dd-accent-manila: #d4b996;
+  --dd-accent-manila-hover: #dec29f;
+  --dd-accent-manila-muted: #564428;
+  --dd-accent-manila-dim: rgba(212, 185, 150, 0.12);
+  --dd-accent-manila-border: rgba(212, 185, 150, 0.38);
 
-  /* ── Semantic Investigative Signals (Restrained, Non-Neon) ──────────── */
-  --dd-status-verified: #3fb88b;
-  --dd-status-verified-dim: rgba(63, 184, 139, 0.12);
-  --dd-status-verified-border: rgba(63, 184, 139, 0.34);
+  /* ── Warning Severity (Amber #e59b38) ───────────────────────────────── */
+  --dd-accent-amber: #e59b38;
+  --dd-accent-amber-hover: #f2ad4e;
+  --dd-accent-amber-dim: rgba(229, 155, 56, 0.12);
+  --dd-accent-amber-border: rgba(229, 155, 56, 0.38);
+
+  /* ── Critical Severity (Crimson #e05252) ────────────────────────────── */
+  --dd-accent-crimson: #e05252;
+  --dd-accent-crimson-hover: #ff8a82;
+  --dd-accent-crimson-dim: rgba(224, 82, 82, 0.13);
+  --dd-accent-crimson-border: rgba(224, 82, 82, 0.42);
+
+  /* ── Semantic Investigative Signals ─────────────────────────────────── */
+  --dd-status-verified: #34d399;
+  --dd-status-verified-bright: #4ee6aa;
+  --dd-status-verified-dim: rgba(52, 211, 153, 0.12);
+  --dd-status-verified-border: rgba(52, 211, 153, 0.36);
 
   --dd-status-warning: var(--dd-accent-amber);
   --dd-status-warning-dim: var(--dd-accent-amber-dim);
   --dd-status-warning-border: var(--dd-accent-amber-border);
 
-  --dd-status-anomaly: #d96b52;
-  --dd-status-anomaly-dim: rgba(217, 107, 82, 0.13);
-  --dd-status-anomaly-border: rgba(217, 107, 82, 0.38);
+  --dd-status-critical: var(--dd-accent-crimson);
+  --dd-status-critical-dim: var(--dd-accent-crimson-dim);
+  --dd-status-critical-border: var(--dd-accent-crimson-border);
 
-  --dd-status-neutral: #7d91a5;
-  --dd-status-neutral-dim: rgba(125, 145, 165, 0.12);
-  --dd-status-neutral-border: rgba(125, 145, 165, 0.28);
+  --dd-status-anomaly: var(--dd-accent-crimson);
+  --dd-status-anomaly-dim: var(--dd-accent-crimson-dim);
+  --dd-status-anomaly-border: var(--dd-accent-crimson-border);
+
+  --dd-status-neutral: #87929a;
+  --dd-status-neutral-dim: rgba(135, 146, 154, 0.12);
+  --dd-status-neutral-border: rgba(135, 146, 154, 0.28);
+
+  /* ── Evidence Surfaces, Sticky Notes, Pins & Relationship Strings ───── */
+  --dd-evidence-surface: #12151b;
+  --dd-evidence-surface-elevated: #181c24;
+  --dd-evidence-border: #252c38;
+  --dd-evidence-border-active: rgba(56, 189, 248, 0.65);
+  --dd-evidence-glow:
+    0 0 0 1px #38bdf8,
+    0 0 12px -2px rgba(56, 189, 248, 0.35);
+
+  --dd-sticky-surface: #262015;
+  --dd-sticky-surface-paper: #f4e6c8;
+  --dd-sticky-border: rgba(212, 185, 150, 0.42);
+  --dd-sticky-text: #dec29f;
+  --dd-sticky-text-paper: #2b2113;
+
+  --dd-pin-default: #d4b996;
+  --dd-pin-cyan: #38bdf8;
+  --dd-pin-warning: #e59b38;
+  --dd-pin-critical: #e05252;
+  --dd-pin-verified: #34d399;
+
+  --dd-string-cyan: rgba(56, 189, 248, 0.42);
+  --dd-string-amber: rgba(229, 155, 56, 0.42);
+  --dd-string-critical: rgba(224, 82, 82, 0.42);
+  --dd-string-verified: rgba(52, 211, 153, 0.42);
+  --dd-string-manila: rgba(212, 185, 150, 0.34);
+
+  /* ── Technical Metadata Tokens ──────────────────────────────────────── */
+  --dd-meta-surface: #111317;
+  --dd-meta-border: #252c38;
+  --dd-meta-text: #8b95a5;
+  --dd-meta-accent: #d4b996;
+  --dd-meta-code: #8ed5ff;
 
   /* ── Typography Families (2+1 Rule: Display/Body Sans + Tabular Mono) ─ */
   --dd-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
@@ -114,23 +169,25 @@
 
   /* ── Restrained Shadows & Illumination ──────────────────────────────── */
   --dd-shadow-panel:
-    inset 0 1px 0 rgba(206, 232, 250, 0.04),
-    0 1px 2px rgba(2, 5, 10, 0.55),
-    0 10px 26px -8px rgba(2, 5, 10, 0.42);
+    inset 0 1px 0 rgba(240, 242, 245, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 8px 22px -6px rgba(0, 0, 0, 0.45);
   --dd-shadow-elevated:
-    inset 0 1px 0 rgba(206, 232, 250, 0.055),
-    0 4px 14px rgba(2, 5, 10, 0.6),
-    0 20px 44px -10px rgba(2, 5, 10, 0.5);
+    inset 0 1px 0 rgba(240, 242, 245, 0.055),
+    0 4px 16px -2px rgba(0, 0, 0, 0.62);
   --dd-shadow-inset:
-    inset 0 1px 0 rgba(206, 232, 250, 0.025),
-    inset 0 2px 6px rgba(2, 5, 10, 0.45);
+    inset 0 1px 0 rgba(240, 242, 245, 0.025),
+    inset 0 2px 6px rgba(0, 0, 0, 0.45);
   --dd-shadow-cyan-accent:
-    inset 0 1px 0 rgba(50, 197, 207, 0.18),
-    0 0 0 1px rgba(50, 197, 207, 0.28),
-    0 12px 28px -16px rgba(50, 197, 207, 0.28);
+    inset 0 1px 0 rgba(56, 189, 248, 0.18),
+    0 0 0 1px rgba(56, 189, 248, 0.3),
+    0 0 12px -2px rgba(56, 189, 248, 0.22);
   --dd-shadow-amber-accent:
-    inset 0 1px 0 rgba(230, 162, 60, 0.16),
-    0 0 0 1px rgba(230, 162, 60, 0.3);
+    inset 0 1px 0 rgba(229, 155, 56, 0.16),
+    0 0 0 1px rgba(229, 155, 56, 0.32);
+  --dd-shadow-critical-accent:
+    inset 0 1px 0 rgba(224, 82, 82, 0.18),
+    0 0 0 1px rgba(224, 82, 82, 0.36);
   --dd-shadow-focus:
     0 0 0 2px var(--dd-bg-canvas),
     0 0 0 4px var(--dd-accent-cyan);

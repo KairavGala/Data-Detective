@@ -200,4 +200,61 @@ describe('Module 06 — Visualization Studio UI Integration', () => {
     expect(unsupported).toHaveTextContent(/No valid chart combinations/i);
     expect(unsupported).toHaveTextContent('ids_only.csv');
   });
+
+  it('supports Area chart, Heatmap, Correlation Matrix, live click cross-filtering, saved exhibits, and pinning to Investigation Room', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/');
+
+    const csvContent = [
+      'Order ID,Region,Channel,Amount,Units',
+      'O1,North,Web,100,2',
+      'O2,North,Direct,200,4',
+      'O3,North,Web,300,6',
+      'O4,South,Direct,50,1',
+      'O5,East,Partner,150,3',
+      'O6,West,Web,250,5',
+    ].join('\n');
+
+    await user.upload(
+      screen.getByTestId('evidence-file-input'),
+      createCsvFile('studio_interactive.csv', csvContent),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Import Dataset' }),
+    );
+    await screen.findByTestId('dataset-profiling-section');
+
+    await user.keyboard('gv');
+    const studio = await screen.findByTestId('visualizations-studio-workspace');
+    const palette = within(studio).getByTestId('studio-variable-sidebar');
+
+    // Add Area chart, Heatmap, and Correlation Matrix from Archetypes palette
+    await user.click(within(palette).getByTestId('studio-archetype-area'));
+    await user.click(within(palette).getByTestId('studio-archetype-heatmap'));
+    await user.click(within(palette).getByTestId('studio-archetype-corr'));
+
+    const grid = within(studio).getByTestId('visualizations-chart-grid');
+    expect(within(grid).getByTestId('heatmap-chart-grid')).toBeInTheDocument();
+    expect(within(grid).getByTestId('correlation-matrix-chart')).toBeInTheDocument();
+
+    // Live Cross-Filter: click bar "North" (count 3 of 6)
+    const northBar = within(grid).getByLabelText(/North: 3/i);
+    await user.click(northBar);
+
+    const cfBanner = await within(studio).findByTestId('studio-cross-filter-banner');
+    expect(cfBanner).toHaveTextContent('Region = "North"');
+    expect(cfBanner).toHaveTextContent('3 of 6 rows match');
+
+    // Save current exhibit & pin to Investigation Room Case
+    const inspector = within(studio).getByTestId('studio-chart-inspector');
+    await user.click(within(inspector).getByTestId('studio-save-exhibit-btn'));
+    expect(within(palette).getByTestId('studio-saved-exhibits')).toBeInTheDocument();
+
+    await user.click(within(inspector).getByTestId('studio-pin-to-wall-btn'));
+    await waitFor(() => {
+      expect(within(inspector).getByTestId('studio-pin-confirmation')).toHaveTextContent(
+        'Pinned exhibit to CASE-001',
+      );
+    });
+  }, 15_000);
 });

@@ -23,7 +23,13 @@ import type {
   DatasetColumnProfile,
   DatasetInsight,
   DatasetStatisticalSummary,
+  EvidenceRelationship,
+  EvidenceRelationshipColor,
+  EvidenceRelationshipType,
+  EvidenceWallPosition,
+  EvidenceWallViewport,
   InsightChartLink,
+  RelationshipEvidenceStrength,
   InsightSeverity,
   InvestigationCase,
   InvestigationCasePriority,
@@ -238,6 +244,60 @@ export function buildVisualizationEvidenceItem(
       ? [chartLink.xColumnId, chartLink.yColumnId]
       : [chartLink.xColumnId],
     chartLink,
+    visualKind: 'visualization',
+  };
+}
+
+export function buildRecordExcerptEvidenceItem(
+  rowNumber: number,
+  column: DatasetColumnProfile,
+  summary: string,
+  now: number = Date.now(),
+): CaseEvidenceItem {
+  const params = new URLSearchParams({
+    row: String(rowNumber),
+    column: column.columnId,
+  });
+  return {
+    id: nextLocalId('ev', now),
+    type: 'column',
+    visualKind: 'record_excerpt',
+    title: `Record Row #${rowNumber} · ${column.name}`,
+    sourceRef: `row:${rowNumber}:${column.columnId}`,
+    description: summary.slice(0, 180),
+    addedAt: now,
+    destinationUrl: `/explorer?${params.toString()}`,
+    columnIds: [column.columnId],
+    excerptRows: [{ rowNumber, summary: summary.slice(0, 160) }],
+  };
+}
+
+export function buildLocalMediaEvidenceItem(
+  input: {
+    readonly kind: 'photo' | 'document';
+    readonly fileName: string;
+    readonly title: string;
+    readonly description: string;
+    readonly dataUrl: string;
+    readonly meta: string;
+  },
+  now: number = Date.now(),
+): CaseEvidenceItem {
+  const safeTitle = input.title.trim().slice(0, 140) || input.fileName.slice(0, 140);
+  const safeDesc =
+    input.description.trim().slice(0, 180) ||
+    `Local ${input.kind} attached in browser memory (${input.meta}).`;
+  return {
+    id: nextLocalId('ev', now),
+    type: 'column',
+    visualKind: input.kind === 'photo' ? 'local_photo' : 'local_document',
+    title: safeTitle,
+    sourceRef: `local:${input.fileName.slice(0, 80)}`,
+    description: safeDesc,
+    addedAt: now,
+    destinationUrl: '/investigation',
+    localAssetUrl: input.dataUrl,
+    localAssetMeta: input.meta,
   };
 }
 
@@ -386,6 +446,8 @@ export function createInvestigationCase(
     archived: false,
     findingIds: dedupedFindingIds,
     evidence: evidenceItems,
+    relationships: [],
+    wallPositions: {},
     notes: [],
     conclusion: '',
     aiAnalyses: [],
@@ -694,10 +756,21 @@ export function removeEvidenceFromCase(
       : note,
   );
 
+  const nextRelationships = (caseItem.relationships ?? []).filter(
+    (rel) => rel.sourceId !== evidenceId && rel.targetId !== evidenceId,
+  );
+  const nextPositions = caseItem.wallPositions
+    ? Object.fromEntries(
+        Object.entries(caseItem.wallPositions).filter(([key]) => key !== evidenceId),
+      )
+    : undefined;
+
   return {
     ...caseItem,
     findingIds: nextFindingIds,
     evidence: nextEvidence,
+    relationships: nextRelationships,
+    wallPositions: nextPositions,
     notes: nextNotes,
     updatedAt: now,
     timeline: appendTimeline(
@@ -707,6 +780,51 @@ export function removeEvidenceFromCase(
         `Evidence removed (${EVIDENCE_TYPE_LABELS[target.type]})`,
         now,
         target.title.slice(0, 100),
+      ),
+    ),
+  };
+}
+
+export function updateEvidenceItemDetails(
+  caseItem: InvestigationCase,
+  evidenceId: string,
+  updates: {
+    readonly title?: string;
+    readonly description?: string;
+  },
+  now: number = Date.now(),
+): InvestigationCase {
+  const target = caseItem.evidence.find((e) => e.id === evidenceId);
+  if (!target) return caseItem;
+
+  const nextTitle =
+    updates.title !== undefined
+      ? updates.title.trim().slice(0, 160) || target.title
+      : target.title;
+  const nextDescription =
+    updates.description !== undefined
+      ? updates.description.trim().slice(0, 500) || target.description
+      : target.description;
+
+  if (nextTitle === target.title && nextDescription === target.description) {
+    return caseItem;
+  }
+
+  return {
+    ...caseItem,
+    evidence: caseItem.evidence.map((e) =>
+      e.id === evidenceId
+        ? { ...e, title: nextTitle, description: nextDescription }
+        : e,
+    ),
+    updatedAt: now,
+    timeline: appendTimeline(
+      caseItem.timeline,
+      createTimelineEvent(
+        'evidence_updated',
+        'Evidence details updated',
+        now,
+        nextTitle.slice(0, 100),
       ),
     ),
   };
@@ -823,9 +941,21 @@ export function deleteCaseNote(
   const target = caseItem.notes.find((n) => n.id === noteId);
   if (!target) return caseItem;
 
+  const noteWallId = `note:${noteId}`;
+  const nextRelationships = (caseItem.relationships ?? []).filter(
+    (rel) => rel.sourceId !== noteWallId && rel.targetId !== noteWallId,
+  );
+  const nextPositions = caseItem.wallPositions
+    ? Object.fromEntries(
+        Object.entries(caseItem.wallPositions).filter(([key]) => key !== noteWallId),
+      )
+    : undefined;
+
   return {
     ...caseItem,
     notes: caseItem.notes.filter((n) => n.id !== noteId),
+    relationships: nextRelationships,
+    wallPositions: nextPositions,
     updatedAt: now,
     timeline: appendTimeline(
       caseItem.timeline,
@@ -835,6 +965,261 @@ export function deleteCaseNote(
         now,
       ),
     ),
+  };
+}
+
+/**
+ * Resolves any connectable object on a case's Evidence Wall:
+ * - Attached CaseEvidenceItem ID (`ev-...`)
+ * - Journal Note / Sticky Note (`note:<noteId>`)
+ * - Case AI Analysis Card (`ai:<analysisId>`)
+ */
+export function resolveCaseWallNode(
+  caseItem: InvestigationCase,
+  nodeId: string,
+): { readonly kind: 'evidence' | 'note' | 'ai'; readonly title: string } | null {
+  if (!nodeId) return null;
+  const ev = caseItem.evidence.find((e) => e.id === nodeId);
+  if (ev) return { kind: 'evidence', title: ev.title };
+  if (nodeId.startsWith('note:')) {
+    const noteId = nodeId.slice(5);
+    const note = caseItem.notes.find((n) => n.id === noteId);
+    if (note) {
+      return { kind: 'note', title: `${NOTE_TYPE_LABELS[note.type]} Note` };
+    }
+  }
+  if (nodeId.startsWith('ai:')) {
+    const aiId = nodeId.slice(3);
+    const ai = caseItem.aiAnalyses.find((a) => a.id === aiId);
+    if (ai) {
+      return { kind: 'ai', title: `AI Analysis (${ai.model})` };
+    }
+  }
+  return null;
+}
+
+export interface CreateEvidenceRelationshipInput {
+  readonly sourceId: string;
+  readonly targetId: string;
+  readonly type: EvidenceRelationshipType;
+  readonly customTypeLabel?: string;
+  readonly title: string;
+  readonly explanation: string;
+  readonly supportingObservations?: readonly string[];
+  readonly strength: RelationshipEvidenceStrength;
+  readonly investigatorConfidence?: number | null;
+  readonly color: EvidenceRelationshipColor;
+}
+
+export interface UpdateEvidenceRelationshipInput {
+  readonly type?: EvidenceRelationshipType;
+  readonly customTypeLabel?: string;
+  readonly title?: string;
+  readonly explanation?: string;
+  readonly supportingObservations?: readonly string[];
+  readonly strength?: RelationshipEvidenceStrength;
+  readonly investigatorConfidence?: number | null;
+  readonly color?: EvidenceRelationshipColor;
+}
+
+function normalizeConfidence(val: number | null | undefined): number | null {
+  if (val === null || val === undefined || Number.isNaN(val)) return null;
+  return Math.max(0, Math.min(100, Math.round(val)));
+}
+
+function normalizeObservations(obs: readonly string[] | undefined): readonly string[] {
+  if (!obs) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of obs) {
+    const clean = item.trim().slice(0, 200);
+    if (clean.length > 0 && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
+    }
+  }
+  return out.slice(0, 12);
+}
+
+/**
+ * Creates an investigator-defined relationship string between two existing
+ * evidence wall objects. Never auto-promotes visual links as verified truth.
+ */
+export function addEvidenceRelationship(
+  caseItem: InvestigationCase,
+  input: CreateEvidenceRelationshipInput,
+  now: number = Date.now(),
+): { readonly caseItem: InvestigationCase; readonly relationship: EvidenceRelationship } {
+  if (input.sourceId === input.targetId) {
+    throw new Error('Cannot connect an evidence item to itself.');
+  }
+  const sourceNode = resolveCaseWallNode(caseItem, input.sourceId);
+  const targetNode = resolveCaseWallNode(caseItem, input.targetId);
+  if (!sourceNode || !targetNode) {
+    throw new Error(
+      'Cannot create relationship: one or both referenced evidence objects do not exist in this case.',
+    );
+  }
+
+  const cleanTitle = input.title.trim().slice(0, 140);
+  if (cleanTitle.length === 0) {
+    throw new Error('Relationship title must not be empty.');
+  }
+  const cleanExplanation = input.explanation.trim().slice(0, 1_200);
+
+  const relationship: EvidenceRelationship = {
+    id: nextLocalId('rel', now),
+    sourceId: input.sourceId,
+    targetId: input.targetId,
+    type: input.type,
+    ...(input.type === 'custom' && input.customTypeLabel?.trim()
+      ? { customTypeLabel: input.customTypeLabel.trim().slice(0, 48) }
+      : {}),
+    title: cleanTitle,
+    explanation: cleanExplanation,
+    supportingObservations: normalizeObservations(input.supportingObservations),
+    strength: input.strength,
+    investigatorConfidence: normalizeConfidence(input.investigatorConfidence),
+    color: input.color,
+    provenance: 'Investigator-defined relationship (manual assessment)',
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const updatedCase: InvestigationCase = {
+    ...caseItem,
+    relationships: [...(caseItem.relationships ?? []), relationship],
+    updatedAt: now,
+    timeline: appendTimeline(
+      caseItem.timeline,
+      createTimelineEvent(
+        'relationship_created',
+        `Relationship linked (${relationship.type.replace(/_/g, ' ')})`,
+        now,
+        `${sourceNode.title.slice(0, 40)} <-> ${targetNode.title.slice(0, 40)}`,
+      ),
+    ),
+  };
+
+  return { caseItem: updatedCase, relationship };
+}
+
+export function updateEvidenceRelationship(
+  caseItem: InvestigationCase,
+  relationshipId: string,
+  updates: UpdateEvidenceRelationshipInput,
+  now: number = Date.now(),
+): InvestigationCase {
+  const existing = (caseItem.relationships ?? []).find(
+    (r) => r.id === relationshipId,
+  );
+  if (!existing) return caseItem;
+
+  const nextType = updates.type ?? existing.type;
+  const nextTitle =
+    updates.title !== undefined
+      ? updates.title.trim().slice(0, 140) || existing.title
+      : existing.title;
+  const nextExplanation =
+    updates.explanation !== undefined
+      ? updates.explanation.trim().slice(0, 1_200)
+      : existing.explanation;
+  const nextObservations =
+    updates.supportingObservations !== undefined
+      ? normalizeObservations(updates.supportingObservations)
+      : existing.supportingObservations;
+  const nextConfidence =
+    updates.investigatorConfidence !== undefined
+      ? normalizeConfidence(updates.investigatorConfidence)
+      : existing.investigatorConfidence;
+
+  const updatedRel: EvidenceRelationship = {
+    ...existing,
+    type: nextType,
+    customTypeLabel:
+      nextType === 'custom'
+        ? (updates.customTypeLabel ?? existing.customTypeLabel)?.trim().slice(0, 48)
+        : undefined,
+    title: nextTitle,
+    explanation: nextExplanation,
+    supportingObservations: nextObservations,
+    strength: updates.strength ?? existing.strength,
+    investigatorConfidence: nextConfidence,
+    color: updates.color ?? existing.color,
+    updatedAt: now,
+  };
+
+  return {
+    ...caseItem,
+    relationships: (caseItem.relationships ?? []).map((r) =>
+      r.id === relationshipId ? updatedRel : r,
+    ),
+    updatedAt: now,
+    timeline: appendTimeline(
+      caseItem.timeline,
+      createTimelineEvent(
+        'relationship_updated',
+        `Relationship updated (${nextType.replace(/_/g, ' ')})`,
+        now,
+        nextTitle.slice(0, 90),
+      ),
+    ),
+  };
+}
+
+export function removeEvidenceRelationship(
+  caseItem: InvestigationCase,
+  relationshipId: string,
+  now: number = Date.now(),
+): InvestigationCase {
+  const existing = (caseItem.relationships ?? []).find(
+    (r) => r.id === relationshipId,
+  );
+  if (!existing) return caseItem;
+
+  return {
+    ...caseItem,
+    relationships: (caseItem.relationships ?? []).filter(
+      (r) => r.id !== relationshipId,
+    ),
+    updatedAt: now,
+    timeline: appendTimeline(
+      caseItem.timeline,
+      createTimelineEvent(
+        'relationship_removed',
+        'Relationship removed',
+        now,
+        existing.title.slice(0, 90),
+      ),
+    ),
+  };
+}
+
+export function setCaseWallPositions(
+  caseItem: InvestigationCase,
+  positions: Readonly<Record<string, EvidenceWallPosition>>,
+): InvestigationCase {
+  return {
+    ...caseItem,
+    wallPositions: {
+      ...(caseItem.wallPositions ?? {}),
+      ...positions,
+    },
+  };
+}
+
+export function setCaseWallViewport(
+  caseItem: InvestigationCase,
+  viewport: EvidenceWallViewport,
+): InvestigationCase {
+  const clampedZoom = Math.max(0.45, Math.min(1.75, viewport.zoom));
+  return {
+    ...caseItem,
+    wallViewport: {
+      panX: Math.round(viewport.panX),
+      panY: Math.round(viewport.panY),
+      zoom: Number(clampedZoom.toFixed(2)),
+    },
   };
 }
 

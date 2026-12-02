@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCaseNote,
+  addEvidenceRelationship,
   addEvidenceToCase,
   archiveCase,
   attachFindingToCase,
@@ -20,8 +21,13 @@ import {
   partitionCasesByDataset,
   recordCaseAiAnalysis,
   removeEvidenceFromCase,
+  removeEvidenceRelationship,
   reopenArchivedCase,
+  setCaseWallPositions,
+  setCaseWallViewport,
   updateCaseDetails,
+  updateEvidenceItemDetails,
+  updateEvidenceRelationship,
 } from '@/engine/cases';
 import { analyzeDatasetInsights } from '@/engine/investigation';
 import { profileDataset } from '@/engine/profiling';
@@ -541,5 +547,209 @@ describe('Module 09 — Pure Investigation Case Engine & AI Context Builder', ()
     expect(
       getRecentlyUpdatedCases(partitioned.currentDatasetCases, 2).map((c) => c.id),
     ).toEqual([c2.id, c1.id]);
+  });
+
+  it('creates, updates, deletes, validates, and prunes evidence relationships across all 8 types and persists wall layout', () => {
+    const t0 = 1_700_000_500_000;
+    const validIds = new Set(fixtureA.investigation.insights.map((f) => f.id));
+    let c = createInvestigationCase(
+      [],
+      {
+        title: 'Relationship Engine Test',
+        datasetId: fixtureA.dataset.id,
+        datasetFileName: fixtureA.dataset.fileName,
+        datasetProfiledAt: fixtureA.profile.profiledAt,
+        initialFindings: [primaryFinding],
+      },
+      t0,
+    ).caseItem;
+
+    c = attachFindingToCase(
+      c,
+      secondFinding,
+      fixtureA.dataset.id,
+      validIds,
+      t0 + 100,
+      true,
+    );
+    const evA = c.evidence[0]!;
+    const evB = c.evidence[1]!;
+
+    // Reject self-connection and nonexistent endpoints
+    expect(() =>
+      addEvidenceRelationship(c, {
+        sourceId: evA.id,
+        targetId: evA.id,
+        type: 'supports',
+        title: 'Invalid self link',
+        explanation: 'Should fail',
+        strength: 'weak',
+        color: 'cyan',
+      }),
+    ).toThrow(/itself/i);
+
+    expect(() =>
+      addEvidenceRelationship(c, {
+        sourceId: evA.id,
+        targetId: 'nonexistent-ev-999',
+        type: 'supports',
+        title: 'Invalid target link',
+        explanation: 'Should fail',
+        strength: 'moderate',
+        color: 'green',
+      }),
+    ).toThrow(/do not exist/i);
+
+    // Create each of all 8 relationship types with observations and unfabricated confidence
+    const allTypes = [
+      'supports',
+      'contradicts',
+      'correlates_with',
+      'derived_from',
+      'same_entity',
+      'temporal',
+      'investigative_lead',
+      'custom',
+    ] as const;
+
+    const colors = ['green', 'crimson', 'cyan', 'amber'] as const;
+    for (let i = 0; i < allTypes.length; i += 1) {
+      const type = allTypes[i]!;
+      const res = addEvidenceRelationship(
+        c,
+        {
+          sourceId: evA.id,
+          targetId: evB.id,
+          type,
+          customTypeLabel: type === 'custom' ? 'Shared Audit Window' : undefined,
+          title: `Link ${type}`,
+          explanation: `Reasoning for ${type}`,
+          supportingObservations: ['Observation 1', 'Observation 2'],
+          strength: i % 2 === 0 ? 'strong' : 'moderate',
+          investigatorConfidence: i === 0 ? null : 75,
+          color: colors[i % colors.length]!,
+        },
+        t0 + 1000 + i,
+      );
+      c = res.caseItem;
+    }
+
+    expect(c.relationships).toHaveLength(8);
+    expect(c.relationships![0]!.investigatorConfidence).toBeNull();
+    expect(c.relationships![7]!.customTypeLabel).toBe('Shared Audit Window');
+
+    // Edit a relationship
+    const targetRelId = c.relationships![1]!.id;
+    c = updateEvidenceRelationship(
+      c,
+      targetRelId,
+      {
+        title: 'Updated Contradiction Rationale',
+        explanation: 'Refined explanation after cross-checking row count.',
+        strength: 'strong',
+        investigatorConfidence: 85,
+        color: 'crimson',
+      },
+      t0 + 2000,
+    );
+    const updatedRel = c.relationships!.find((r) => r.id === targetRelId)!;
+    expect(updatedRel.title).toBe('Updated Contradiction Rationale');
+    expect(updatedRel.investigatorConfidence).toBe(85);
+    expect(updatedRel.strength).toBe('strong');
+
+    // Update evidence details & wall positions/viewport
+    c = updateEvidenceItemDetails(
+      c,
+      evA.id,
+      { title: 'Updated Evidence Headline' },
+      t0 + 2500,
+    );
+    expect(c.evidence[0]!.title).toBe('Updated Evidence Headline');
+
+    c = setCaseWallPositions(c, { [evA.id]: { x: 420, y: 260 } });
+    c = setCaseWallViewport(c, { panX: -120, panY: 45, zoom: 1.25 });
+    expect(c.wallPositions![evA.id]).toEqual({ x: 420, y: 260 });
+    expect(c.wallViewport).toEqual({ panX: -120, panY: 45, zoom: 1.25 });
+
+    // Delete single relationship
+    c = removeEvidenceRelationship(c, targetRelId, t0 + 3000);
+    expect(c.relationships).toHaveLength(7);
+
+    // Pruning when removing endpoint evidence cleanly removes linked relationships
+    c = removeEvidenceFromCase(c, evB.id, t0 + 4000);
+    expect(c.relationships).toHaveLength(0);
+    expect(c.timeline.some((e) => e.type === 'relationship_created')).toBe(true);
+    expect(c.timeline.some((e) => e.type === 'relationship_updated')).toBe(true);
+    expect(c.timeline.some((e) => e.type === 'relationship_removed')).toBe(true);
+  });
+
+  it('excludes client-only local assets and row excerpts from buildCaseAiRequest evidenceItems', () => {
+    const t0 = 1_760_000_000_000;
+    const fixture = buildFixture('ds-ai-filter', 'audit.csv', t0);
+    const created = createInvestigationCase(
+      [],
+      {
+        datasetId: fixture.dataset.id,
+        datasetFileName: fixture.dataset.fileName,
+        datasetProfiledAt: fixture.profile.profiledAt,
+        title: 'Mixed Evidence Case',
+        initialFindings: fixture.investigation.insights.slice(0, 1),
+      },
+      t0,
+    );
+    let c = created.caseItem;
+
+    c = addEvidenceToCase(
+      c,
+      {
+        id: 'ev-photo',
+        type: 'column',
+        visualKind: 'local_photo',
+        title: 'Receipt Scan #9',
+        sourceRef: 'local:receipt_scan.png',
+        description: 'Local image scan',
+        addedAt: t0 + 100,
+        destinationUrl: '/investigation',
+        localAssetUrl: 'data:image/png;base64,AAA',
+      },
+      fixture.dataset.id,
+      t0 + 100,
+    );
+
+    c = addEvidenceToCase(
+      c,
+      {
+        id: 'ev-excerpt',
+        type: 'column',
+        visualKind: 'record_excerpt',
+        title: 'Row #12 Spike Excerpt',
+        sourceRef: 'row:12',
+        description: 'Individual row values',
+        addedAt: t0 + 200,
+        destinationUrl: '/explorer?row=12',
+        excerptRows: [{ rowNumber: 12, summary: 'secret_row_cell=99999' }],
+      },
+      fixture.dataset.id,
+      t0 + 200,
+    );
+
+    const built = buildCaseAiRequest({
+      caseItem: c,
+      profile: fixture.profile,
+      stats: fixture.stats,
+      investigation: fixture.investigation,
+    });
+
+    expect(
+      built.caseInfo.evidenceItems.some(
+        (ev) =>
+          ev.title.includes('Receipt Scan') ||
+          ev.title.includes('Row #12') ||
+          ev.sourceRef.startsWith('local:') ||
+          ev.sourceRef.startsWith('row:'),
+      ),
+    ).toBe(false);
+    expect(JSON.stringify(built)).not.toContain('data:image/png');
+    expect(JSON.stringify(built)).not.toContain('secret_row_cell');
   });
 });

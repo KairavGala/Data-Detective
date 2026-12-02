@@ -281,4 +281,99 @@ describe('Module 05 — Interactive Data Explorer UI Integration', () => {
       'Page 1 of 1',
     );
   });
+
+  it('supports forensic Record Inspector, Column Intelligence, multi-clause filtering, and Add to Investigation', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/');
+
+    const csvContent = [
+      'Order ID,Region,Amount',
+      'ORD-001,North,10',
+      'ORD-002,South,11',
+      'ORD-003,North,10',
+      'ORD-004,East,12',
+      'ORD-005,West,11',
+      'ORD-006,North,9800',
+    ].join('\n');
+
+    await user.upload(
+      screen.getByTestId('evidence-file-input'),
+      createCsvFile('audit_forensics.csv', csvContent),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Import Dataset' }),
+    );
+    await screen.findByTestId('dataset-profiling-section');
+
+    await user.keyboard('ge');
+    const explorerPage = await screen.findByTestId('dataset-explorer-page');
+
+    // Flagged triage isolates the extreme outlier row ORD-006
+    const flaggedBtn = await within(explorerPage).findByTestId(
+      'explorer-triage-flagged',
+    );
+    await waitFor(() => {
+      expect(flaggedBtn).toHaveTextContent('Flagged (1)');
+    });
+    await user.click(flaggedBtn);
+
+    const tableContainer = within(explorerPage).getByTestId(
+      'explorer-table-scroll-container',
+    );
+    await waitFor(() => {
+      expect(within(tableContainer).getAllByRole('row').slice(1)).toHaveLength(1);
+    });
+
+    // Click the flagged row to load it in Record Inspector
+    const flaggedRow = within(tableContainer).getAllByRole('row')[1]!;
+    await user.click(flaggedRow);
+
+    const rail = within(explorerPage).getByTestId('explorer-inspector-rail');
+    expect(rail).toHaveTextContent('ORD-006');
+    expect(rail).toHaveTextContent('ROW #6');
+    expect(within(rail).getByTestId('record-inspector-anomalies')).toHaveTextContent(
+      'Amount',
+    );
+
+    // Add flagged record to Investigation Case
+    await user.click(within(rail).getByTestId('explorer-add-record-to-case'));
+    await waitFor(() => {
+      expect(
+        within(rail).getByTestId('explorer-attach-confirmation'),
+      ).toHaveTextContent('Added Row #6');
+    });
+
+    // Inspect Column Intelligence tab for Amount
+    await user.click(
+      within(explorerPage).getByRole('button', { name: 'Inspect column Amount' }),
+    );
+    const colInspector = await within(rail).findByTestId(
+      'explorer-column-inspector',
+    );
+    expect(colInspector).toHaveTextContent('Numeric');
+    expect(colInspector).toHaveTextContent('9,800');
+
+    // Reset filter and open Multi-Clause Query Builder
+    await user.click(within(explorerPage).getByRole('button', { name: 'Reset Table' }));
+    await user.click(within(explorerPage).getByTestId('explorer-toggle-clauses'));
+    const builder = await within(explorerPage).findByTestId(
+      'explorer-clause-builder',
+    );
+    await user.click(within(builder).getByRole('button', { name: /Add Clause/i }));
+    await user.selectOptions(
+      within(builder).getByLabelText('Clause 1 column'),
+      'col_1_region',
+    );
+    await user.selectOptions(
+      within(builder).getByLabelText('Clause 1 operator'),
+      'equals',
+    );
+    await user.type(within(builder).getByLabelText('Clause 1 value'), 'West');
+
+    await waitFor(() => {
+      expect(screen.getByTestId('explorer-match-summary')).toHaveTextContent(
+        'Matching records: 1 of 6',
+      );
+    });
+  }, 15_000);
 });

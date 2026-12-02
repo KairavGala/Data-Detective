@@ -11,6 +11,7 @@ import {
 import { useDataset } from '@/context/DatasetContext';
 import {
   addCaseNote,
+  addEvidenceRelationship,
   addEvidenceToCase,
   archiveCase,
   attachFindingToCase,
@@ -22,9 +23,16 @@ import {
   partitionCasesByDataset,
   recordCaseAiAnalysis,
   removeEvidenceFromCase,
+  removeEvidenceRelationship,
   reopenArchivedCase,
+  setCaseWallPositions,
+  setCaseWallViewport,
   updateCaseDetails,
+  updateEvidenceItemDetails,
+  updateEvidenceRelationship,
   type CreateCaseResult,
+  type CreateEvidenceRelationshipInput,
+  type UpdateEvidenceRelationshipInput,
 } from '@/engine/cases';
 import type {
   AiBriefGenerationData,
@@ -33,6 +41,9 @@ import type {
   CaseEvidenceItem,
   CaseNoteType,
   DatasetInsight,
+  EvidenceRelationship,
+  EvidenceWallPosition,
+  EvidenceWallViewport,
   InvestigationCase,
   InvestigationCasePriority,
   InvestigationCaseStatus,
@@ -93,7 +104,30 @@ export interface InvestigationContextValue {
     asRelated?: boolean,
   ) => boolean;
   readonly addEvidence: (caseId: string, item: CaseEvidenceItem) => boolean;
+  readonly updateEvidence: (
+    caseId: string,
+    evidenceId: string,
+    updates: { readonly title?: string; readonly description?: string },
+  ) => void;
   readonly removeEvidence: (caseId: string, evidenceId: string) => void;
+  readonly addRelationship: (
+    caseId: string,
+    input: CreateEvidenceRelationshipInput,
+  ) => EvidenceRelationship | null;
+  readonly updateRelationship: (
+    caseId: string,
+    relationshipId: string,
+    updates: UpdateEvidenceRelationshipInput,
+  ) => void;
+  readonly removeRelationship: (caseId: string, relationshipId: string) => void;
+  readonly updateWallPositions: (
+    caseId: string,
+    positions: Readonly<Record<string, EvidenceWallPosition>>,
+  ) => void;
+  readonly updateWallViewport: (
+    caseId: string,
+    viewport: EvidenceWallViewport,
+  ) => void;
   readonly addNote: (
     caseId: string,
     input: {
@@ -331,6 +365,96 @@ export function InvestigationProvider({
     );
   }, []);
 
+  const updateEvidence = useCallback(
+    (
+      caseId: string,
+      evidenceId: string,
+      updates: { readonly title?: string; readonly description?: string },
+    ) => {
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId
+            ? updateEvidenceItemDetails(c, evidenceId, updates)
+            : c,
+        ),
+      );
+    },
+    [],
+  );
+
+  const addRelationship = useCallback(
+    (
+      caseId: string,
+      input: CreateEvidenceRelationshipInput,
+    ): EvidenceRelationship | null => {
+      const target = casesRef.current.find((c) => c.id === caseId);
+      if (!target) return null;
+      const result = addEvidenceRelationship(target, input);
+      const next = casesRef.current.map((c) =>
+        c.id === caseId ? result.caseItem : c,
+      );
+      casesRef.current = next;
+      setCases(next);
+      return result.relationship;
+    },
+    [],
+  );
+
+  const updateRelationship = useCallback(
+    (
+      caseId: string,
+      relationshipId: string,
+      updates: UpdateEvidenceRelationshipInput,
+    ) => {
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId
+            ? updateEvidenceRelationship(c, relationshipId, updates)
+            : c,
+        ),
+      );
+    },
+    [],
+  );
+
+  const removeRelationship = useCallback(
+    (caseId: string, relationshipId: string) => {
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId
+            ? removeEvidenceRelationship(c, relationshipId)
+            : c,
+        ),
+      );
+    },
+    [],
+  );
+
+  const updateWallPositions = useCallback(
+    (
+      caseId: string,
+      positions: Readonly<Record<string, EvidenceWallPosition>>,
+    ) => {
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId ? setCaseWallPositions(c, positions) : c,
+        ),
+      );
+    },
+    [],
+  );
+
+  const updateWallViewport = useCallback(
+    (caseId: string, viewport: EvidenceWallViewport) => {
+      setCases((prev) =>
+        prev.map((c) =>
+          c.id === caseId ? setCaseWallViewport(c, viewport) : c,
+        ),
+      );
+    },
+    [],
+  );
+
   const addNote = useCallback(
     (
       caseId: string,
@@ -406,7 +530,13 @@ export function InvestigationProvider({
       reopenCaseById,
       attachFinding,
       addEvidence,
+      updateEvidence,
       removeEvidence,
+      addRelationship,
+      updateRelationship,
+      removeRelationship,
+      updateWallPositions,
+      updateWallViewport,
       addNote,
       editNote,
       deleteNote,
@@ -427,7 +557,13 @@ export function InvestigationProvider({
       reopenCaseById,
       attachFinding,
       addEvidence,
+      updateEvidence,
       removeEvidence,
+      addRelationship,
+      updateRelationship,
+      removeRelationship,
+      updateWallPositions,
+      updateWallViewport,
       addNote,
       editNote,
       deleteNote,

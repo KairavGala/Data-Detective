@@ -1,20 +1,33 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  Bookmark,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { DEFAULT_MISSING_VALUE_POLICY } from '@/engine/profiling';
 import {
   getEligibleColumnsForChartType,
-  prepareChartData,
 } from '@/engine/visualization';
 import type {
   CategorySortOrder,
+  ChartAggregationMode,
   ChartConfig,
+  ChartStudioVariant,
   ChartType,
   DatasetProfileSummary,
   DatasetStatisticalSummary,
   ImportedDataset,
+  MissingValuePolicy,
 } from '@/types';
 import { cn, formatCount } from '@/utils';
 import { BarChartSvg } from './charts/BarChartSvg';
 import { BoxPlotSvg } from './charts/BoxPlotSvg';
+import { CorrelationMatrixChart } from './charts/CorrelationMatrixChart';
+import { HeatmapSvg } from './charts/HeatmapSvg';
 import { HistogramSvg } from './charts/HistogramSvg';
 import { LineChartSvg } from './charts/LineChartSvg';
 import { ScatterPlotSvg } from './charts/ScatterPlotSvg';
@@ -25,12 +38,28 @@ import {
   getChartTypeMeta,
   isChartTypeSupported,
 } from './chartLabels';
+import {
+  filterStudioDataset,
+  prepareContingencyHeatmap,
+  prepareStudioChartData,
+  type StudioCrossFilter,
+} from './studioFilters';
 
 interface ChartCardProps {
   readonly dataset: ImportedDataset;
   readonly profile: DatasetProfileSummary;
   readonly stats: DatasetStatisticalSummary;
+  readonly missingValuePolicy?: MissingValuePolicy;
   readonly config: ChartConfig;
+  readonly isSelected?: boolean;
+  readonly canMoveUp?: boolean;
+  readonly canMoveDown?: boolean;
+  readonly activeCrossFilter?: StudioCrossFilter | null;
+  readonly onSelect?: () => void;
+  readonly onMoveUp?: () => void;
+  readonly onMoveDown?: () => void;
+  readonly onSaveExhibit?: (config: ChartConfig) => void;
+  readonly onCrossFilter?: (filter: StudioCrossFilter | null) => void;
   readonly onUpdate: (updated: ChartConfig) => void;
   readonly onRemove: (chartId: string) => void;
 }
@@ -42,16 +71,79 @@ export function ChartCard({
   dataset,
   profile,
   stats,
+  missingValuePolicy = DEFAULT_MISSING_VALUE_POLICY,
   config,
+  isSelected = false,
+  canMoveUp = false,
+  canMoveDown = false,
+  activeCrossFilter = null,
+  onSelect,
+  onMoveUp,
+  onMoveDown,
+  onSaveExhibit,
+  onCrossFilter,
   onUpdate,
   onRemove,
 }: ChartCardProps) {
   const [isConfiguring, setIsConfiguring] = useState(false);
 
-  const prepared = useMemo(
-    () => prepareChartData(dataset, profile, stats, config),
-    [dataset, profile, stats, config],
+  // Source chart keeps its unbrushed domain visible while applying any external cross-filter from siblings + local chart filter
+  const externalCrossFilter =
+    activeCrossFilter && activeCrossFilter.sourceChartId !== config.id
+      ? activeCrossFilter
+      : null;
+
+  const filteredSlice = useMemo(
+    () =>
+      filterStudioDataset(dataset, profile, stats, missingValuePolicy, externalCrossFilter, {
+        columnId: config.filterColumnId,
+        value: config.filterValue,
+      }),
+    [
+      dataset,
+      profile,
+      stats,
+      missingValuePolicy,
+      externalCrossFilter,
+      config.filterColumnId,
+      config.filterValue,
+    ],
   );
+
+  const numericColumns = useMemo(
+    () => profile.columns.filter((c) => c.detectedType === 'numeric'),
+    [profile.columns],
+  );
+
+  const prepared = useMemo(
+    () =>
+      prepareStudioChartData(
+        filteredSlice.dataset,
+        filteredSlice.profile,
+        filteredSlice.stats,
+        config,
+        missingValuePolicy,
+      ),
+    [filteredSlice, config, missingValuePolicy],
+  );
+
+  const heatmapData = useMemo(() => {
+    if (config.variant !== 'heatmap' || !config.yColumnId) return null;
+    return prepareContingencyHeatmap(
+      filteredSlice.dataset,
+      config.xColumnId,
+      config.yColumnId,
+      missingValuePolicy,
+      Math.min(10, config.maxCategories),
+    );
+  }, [
+    filteredSlice.dataset,
+    config.variant,
+    config.xColumnId,
+    config.yColumnId,
+    config.maxCategories,
+    missingValuePolicy,
+  ]);
 
   const eligible = useMemo(
     () => getEligibleColumnsForChartType(config.type, profile),
@@ -163,17 +255,38 @@ export function ChartCard({
     <article
       data-testid={`chart-card-${config.id}`}
       data-chart-type={config.type}
-      className="dd-surface-primary flex flex-col justify-between overflow-hidden"
+      onClick={onSelect}
+      className={cn(
+        'dd-surface-primary flex flex-col justify-between overflow-hidden transition-colors',
+        isSelected &&
+          'ring-1 ring-[var(--dd-accent-cyan)] border-[var(--dd-accent-cyan-border)]',
+      )}
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-5 py-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/60 px-4 py-3 sm:px-5 sm:py-3.5">
         <div className="min-w-0 space-y-0.5">
-          <div className="flex items-center gap-2 font-mono text-[0.65rem] font-medium uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
-            <span className="text-[var(--dd-accent-cyan)]">{meta.shortTag}</span>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[0.65rem] font-medium uppercase tracking-[0.08em] text-[var(--dd-text-muted)]">
+            <span className="text-[var(--dd-accent-cyan)]">
+              {config.variant === 'area'
+                ? 'AREA · ORDERED SERIES'
+                : config.variant === 'heatmap'
+                  ? 'HEATMAP · 2D CONTINGENCY'
+                  : config.variant === 'correlation_matrix'
+                    ? 'MATRIX · CORRELATION'
+                    : meta.shortTag}
+            </span>
             {config.recommendationReason && (
               <>
                 <span aria-hidden="true">·</span>
                 <span>RECOMMENDED</span>
+              </>
+            )}
+            {externalCrossFilter && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-[var(--dd-accent-manila,#d4b996)]">
+                  FILTERED
+                </span>
               </>
             )}
           </div>
@@ -182,7 +295,45 @@ export function ChartCard({
           </h3>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div
+          className="flex shrink-0 items-center gap-1"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {onMoveUp && (
+            <button
+              type="button"
+              disabled={!canMoveUp}
+              onClick={onMoveUp}
+              aria-label={`Move ${config.title || 'chart'} earlier`}
+              title="Move earlier"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-muted)] hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {onMoveDown && (
+            <button
+              type="button"
+              disabled={!canMoveDown}
+              onClick={onMoveDown}
+              aria-label={`Move ${config.title || 'chart'} later`}
+              title="Move later"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-muted)] hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {onSaveExhibit && (
+            <button
+              type="button"
+              onClick={() => onSaveExhibit(config)}
+              aria-label={`Save exhibit ${config.title || 'chart'}`}
+              title="Save exhibit"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] text-[var(--dd-text-muted)] hover:border-[var(--dd-accent-manila,#d4b996)] hover:text-[var(--dd-accent-manila,#d4b996)]"
+            >
+              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setIsConfiguring((prev) => !prev)}
@@ -419,6 +570,140 @@ export function ChartCard({
                 </select>
               </label>
             )}
+
+            {/* Line Area Mode */}
+            {config.type === 'line' && (
+              <label className="space-y-1">
+                <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                  Series Style
+                </span>
+                <select
+                  aria-label="Series Style"
+                  value={config.variant ?? 'default'}
+                  onChange={(e) =>
+                    onUpdate({
+                      ...config,
+                      variant: e.target.value as ChartStudioVariant,
+                    })
+                  }
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+                >
+                  <option value="default">Standard Line</option>
+                  <option value="area">Filled Area</option>
+                </select>
+              </label>
+            )}
+
+            {/* Bar Aggregation & Metric */}
+            {config.type === 'bar' && numericColumns.length > 0 && (
+              <>
+                <label className="space-y-1">
+                  <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                    Bar Aggregation
+                  </span>
+                  <select
+                    aria-label="Bar Aggregation"
+                    value={config.aggregation ?? 'count'}
+                    onChange={(e) => {
+                      const nextAgg = e.target.value as ChartAggregationMode;
+                      const defaultY =
+                        nextAgg !== 'count'
+                          ? (config.yColumnId ?? numericColumns[0]?.columnId)
+                          : undefined;
+                      const yName = numericColumns.find(
+                        (c) => c.columnId === defaultY,
+                      )?.name;
+                      onUpdate({
+                        ...config,
+                        aggregation: nextAgg,
+                        yColumnId: defaultY,
+                        yAxisLabel:
+                          nextAgg === 'count'
+                            ? 'Count'
+                            : `${nextAgg.toUpperCase()}(${yName ?? 'value'})`,
+                      });
+                    }}
+                    className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+                  >
+                    <option value="count">Row Count</option>
+                    <option value="sum">Sum of Metric</option>
+                    <option value="mean">Mean of Metric</option>
+                  </select>
+                </label>
+
+                {config.aggregation && config.aggregation !== 'count' && (
+                  <label className="space-y-1">
+                    <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                      Metric Column
+                    </span>
+                    <select
+                      aria-label="Aggregation Metric Column"
+                      value={config.yColumnId ?? numericColumns[0]!.columnId}
+                      onChange={(e) => {
+                        const yName = numericColumns.find(
+                          (c) => c.columnId === e.target.value,
+                        )?.name;
+                        onUpdate({
+                          ...config,
+                          yColumnId: e.target.value,
+                          yAxisLabel: `${(config.aggregation ?? 'sum').toUpperCase()}(${yName ?? ''})`,
+                        });
+                      }}
+                      className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+                    >
+                      {numericColumns.map((nc) => (
+                        <option key={nc.columnId} value={nc.columnId}>
+                          {nc.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </>
+            )}
+
+            {/* Per-Chart Filter */}
+            <label className="space-y-1">
+              <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                Filter Column
+              </span>
+              <select
+                aria-label="Per-Chart Filter Column"
+                value={config.filterColumnId ?? ''}
+                onChange={(e) =>
+                  onUpdate({
+                    ...config,
+                    filterColumnId: e.target.value || undefined,
+                  })
+                }
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+              >
+                <option value="">No column filter</option>
+                {profile.columns.map((c) => (
+                  <option key={c.columnId} value={c.columnId}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {config.filterColumnId && (
+              <label className="space-y-1">
+                <span className="block font-mono text-[0.67rem] uppercase tracking-[0.07em] text-[var(--dd-text-muted)]">
+                  Filter Contains Value
+                </span>
+                <input
+                  type="text"
+                  aria-label="Per-Chart Filter Value"
+                  value={config.filterValue ?? ''}
+                  onChange={(e) =>
+                    onUpdate({ ...config, filterValue: e.target.value })
+                  }
+                  placeholder="Match substring…"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none"
+                />
+              </label>
+            )}
           </div>
 
           {/* Show Legend toggle */}
@@ -439,8 +724,53 @@ export function ChartCard({
       )}
 
       {/* Chart Plot Surface */}
-      <div className="flex-1 p-5">
-        {prepared.status !== 'ready' ? (
+      <div className="flex-1 p-5" onClick={(e) => e.stopPropagation()}>
+        {config.variant === 'correlation_matrix' ? (
+          <CorrelationMatrixChart
+            dataset={filteredSlice.dataset}
+            profile={filteredSlice.profile}
+            missingValuePolicy={missingValuePolicy}
+          />
+        ) : config.variant === 'heatmap' && heatmapData ? (
+          <HeatmapSvg
+            data={heatmapData}
+            selectedCell={
+              activeCrossFilter?.sourceChartId === config.id &&
+              activeCrossFilter.kind === 'cell' &&
+              activeCrossFilter.categoryValue &&
+              activeCrossFilter.secondaryCategoryValue
+                ? {
+                    x: activeCrossFilter.categoryValue,
+                    y: activeCrossFilter.secondaryCategoryValue,
+                  }
+                : null
+            }
+            onSelectCell={
+              onCrossFilter && config.yColumnId
+                ? (xVal, yVal) => {
+                    const already =
+                      activeCrossFilter?.sourceChartId === config.id &&
+                      activeCrossFilter.kind === 'cell' &&
+                      activeCrossFilter.categoryValue === xVal &&
+                      activeCrossFilter.secondaryCategoryValue === yVal;
+                    if (already) {
+                      onCrossFilter(null);
+                      return;
+                    }
+                    onCrossFilter({
+                      sourceChartId: config.id,
+                      kind: 'cell',
+                      columnId: config.xColumnId,
+                      secondaryColumnId: config.yColumnId,
+                      categoryValue: xVal,
+                      secondaryCategoryValue: yVal,
+                      label: `${heatmapData.xColumnName}="${xVal}" AND ${heatmapData.yColumnName}="${yVal}"`,
+                    });
+                  }
+                : undefined
+            }
+          />
+        ) : prepared.status !== 'ready' ? (
           <div
             data-testid={`chart-empty-${config.id}`}
             className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-[var(--dd-radius-sm)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/60 p-6 text-center"
@@ -461,6 +791,32 @@ export function ChartCard({
             yAxisLabel={config.yAxisLabel}
             showLegend={config.showLegend}
             chartTitle={config.title}
+            selectedLabel={
+              activeCrossFilter?.sourceChartId === config.id &&
+              activeCrossFilter.kind === 'category'
+                ? activeCrossFilter.categoryValue ?? null
+                : null
+            }
+            onSelectBar={
+              onCrossFilter
+                ? (label) => {
+                    const already =
+                      activeCrossFilter?.sourceChartId === config.id &&
+                      activeCrossFilter.categoryValue === label;
+                    if (already) {
+                      onCrossFilter(null);
+                      return;
+                    }
+                    onCrossFilter({
+                      sourceChartId: config.id,
+                      kind: 'category',
+                      columnId: config.xColumnId,
+                      categoryValue: label,
+                      label: `${prepared.xColumnName} = "${label}"`,
+                    });
+                  }
+                : undefined
+            }
           />
         ) : prepared.type === 'histogram' ? (
           <HistogramSvg
@@ -469,6 +825,36 @@ export function ChartCard({
             yAxisLabel={config.yAxisLabel}
             showLegend={config.showLegend}
             chartTitle={config.title}
+            selectedBinLabel={
+              activeCrossFilter?.sourceChartId === config.id &&
+              activeCrossFilter.kind === 'numeric_range'
+                ? activeCrossFilter.label
+                : null
+            }
+            onSelectBin={
+              onCrossFilter
+                ? (bin) => {
+                    const label = `${prepared.xColumnName} in ${bin.label}`;
+                    const already =
+                      activeCrossFilter?.sourceChartId === config.id &&
+                      activeCrossFilter.min === bin.start &&
+                      activeCrossFilter.max === bin.end;
+                    if (already) {
+                      onCrossFilter(null);
+                      return;
+                    }
+                    onCrossFilter({
+                      sourceChartId: config.id,
+                      kind: 'numeric_range',
+                      columnId: config.xColumnId,
+                      min: bin.start,
+                      max: bin.end,
+                      maxInclusive: bin.isLastInclusive,
+                      label,
+                    });
+                  }
+                : undefined
+            }
           />
         ) : prepared.type === 'line' ? (
           <LineChartSvg
@@ -477,6 +863,7 @@ export function ChartCard({
             yAxisLabel={config.yAxisLabel}
             showLegend={config.showLegend}
             chartTitle={config.title}
+            fillArea={config.variant === 'area'}
           />
         ) : prepared.type === 'scatter' ? (
           <ScatterPlotSvg
@@ -485,6 +872,33 @@ export function ChartCard({
             yAxisLabel={config.yAxisLabel}
             showLegend={config.showLegend}
             chartTitle={config.title}
+            selectedRowNumber={
+              activeCrossFilter?.sourceChartId === config.id &&
+              activeCrossFilter.kind === 'row'
+                ? activeCrossFilter.rowNumber ?? null
+                : null
+            }
+            onSelectPoint={
+              onCrossFilter
+                ? (pt) => {
+                    const already =
+                      activeCrossFilter?.sourceChartId === config.id &&
+                      activeCrossFilter.kind === 'row' &&
+                      activeCrossFilter.rowNumber === pt.rowNumber;
+                    if (already) {
+                      onCrossFilter(null);
+                      return;
+                    }
+                    onCrossFilter({
+                      sourceChartId: config.id,
+                      kind: 'row',
+                      columnId: config.xColumnId,
+                      rowNumber: pt.rowNumber,
+                      label: `Scatter Row #${pt.rowNumber} (${prepared.xColumnName}=${pt.x}, ${prepared.yColumnName ?? 'Y'}=${pt.y})`,
+                    });
+                  }
+                : undefined
+            }
           />
         ) : (
           <BoxPlotSvg

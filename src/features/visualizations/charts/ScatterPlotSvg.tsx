@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PreparedScatterChartData } from '@/types';
+import type { PreparedScatterChartData, PreparedScatterPoint } from '@/types';
 import { formatCount, formatStatNumber } from '@/utils/format';
 import {
   computeLinearTicks,
@@ -13,6 +13,8 @@ interface ScatterPlotSvgProps {
   readonly yAxisLabel: string;
   readonly showLegend: boolean;
   readonly chartTitle: string;
+  readonly selectedRowNumber?: number | null;
+  readonly onSelectPoint?: (pt: PreparedScatterPoint) => void;
 }
 
 export function ScatterPlotSvg({
@@ -21,6 +23,8 @@ export function ScatterPlotSvg({
   yAxisLabel,
   showLegend,
   chartTitle,
+  selectedRowNumber = null,
+  onSelectPoint,
 }: ScatterPlotSvgProps) {
   const { containerRef, width } = useChartWidth(560, 280);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -187,30 +191,34 @@ export function ScatterPlotSvg({
             plotHeight -
             ((pt.y - yScale.domainMin) / ySpan) * plotHeight;
           const isActive = activeIndex === idx;
+          const isSelected = selectedRowNumber === pt.rowNumber;
 
           return (
             <circle
               key={`sc-${idx}-${pt.rowNumber}`}
               cx={cx}
               cy={cy}
-              r={isActive ? pointRadius + 2 : pointRadius}
+              r={isSelected || isActive ? pointRadius + 2.2 : pointRadius}
               fill={
-                isActive
-                  ? 'var(--dd-text-primary)'
-                  : 'rgba(50, 197, 207, 0.72)'
+                isSelected
+                  ? 'var(--dd-accent-manila, #d4b996)'
+                  : isActive
+                    ? 'var(--dd-text-primary)'
+                    : 'rgba(50, 197, 207, 0.72)'
               }
               stroke={
-                isActive
+                isSelected || isActive
                   ? 'var(--dd-accent-cyan)'
                   : 'rgba(50, 197, 207, 0.94)'
               }
-              strokeWidth={isActive ? '1.5' : '0.6'}
+              strokeWidth={isSelected || isActive ? '1.75' : '0.6'}
               tabIndex={points.length <= 60 ? 0 : -1}
               aria-label={`Row ${pt.rowNumber}: ${formatStatNumber(pt.x, 2)}, ${formatStatNumber(pt.y, 2)}`}
               className="cursor-pointer outline-none"
               onMouseEnter={() => setActiveIndex(idx)}
               onFocus={() => setActiveIndex(idx)}
               onBlur={() => setActiveIndex(null)}
+              onClick={onSelectPoint ? () => onSelectPoint(pt) : undefined}
             />
           );
         })}

@@ -7,6 +7,7 @@ import {
   Crosshair,
   Info,
   RefreshCw,
+  StickyNote,
   Table2,
   TerminalSquare,
 } from 'lucide-react';
@@ -16,10 +17,11 @@ import type {
   DatasetInsight,
   DatasetInvestigationSummary,
   InsightSeverity,
+  InvestigationCase,
   ProfilingStatus,
   StatisticalAnalysisStatus,
 } from '@/types';
-import { cn, formatCount } from '@/utils';
+import { cn, formatCount, formatTimestamp } from '@/utils';
 
 interface OverviewEvidenceInspectorProps {
   readonly investigation: DatasetInvestigationSummary | null;
@@ -27,6 +29,7 @@ interface OverviewEvidenceInspectorProps {
   readonly statisticsStatus: StatisticalAnalysisStatus;
   readonly statisticsError: string | null;
   readonly hasVerifiedAiBrief: boolean;
+  readonly activeCases?: readonly InvestigationCase[];
   readonly onRetryAnalysis: () => void;
 }
 
@@ -68,6 +71,7 @@ export function OverviewEvidenceInspector({
   statisticsStatus,
   statisticsError,
   hasVerifiedAiBrief,
+  activeCases = [],
   onRetryAnalysis,
 }: OverviewEvidenceInspectorProps) {
   const rankedFindings = useMemo(() => {
@@ -78,24 +82,39 @@ export function OverviewEvidenceInspector({
   }, [investigation]);
 
   const [selectedId, setSelectedId] = useState<string>('');
+  const [filterMode, setFilterMode] = useState<'all' | 'anomalies'>('all');
+
+  const hasBothSignals = useMemo(
+    () =>
+      rankedFindings.some(isAnomalyFinding) &&
+      rankedFindings.some((item) => !isAnomalyFinding(item)),
+    [rankedFindings],
+  );
+
+  const visibleFindings = useMemo(() => {
+    if (filterMode === 'anomalies' && hasBothSignals) {
+      return rankedFindings.filter(isAnomalyFinding);
+    }
+    return rankedFindings;
+  }, [filterMode, hasBothSignals, rankedFindings]);
 
   useEffect(() => {
-    const first = rankedFindings[0];
+    const first = visibleFindings[0];
     if (!first) {
       setSelectedId('');
       return;
     }
-    if (!rankedFindings.some((item) => item.id === selectedId)) {
+    if (!visibleFindings.some((item) => item.id === selectedId)) {
       setSelectedId(first.id);
     }
-  }, [rankedFindings, selectedId]);
+  }, [visibleFindings, selectedId]);
 
   const selectedFinding = useMemo(
     () =>
-      rankedFindings.find((item) => item.id === selectedId) ??
-      rankedFindings[0] ??
+      visibleFindings.find((item) => item.id === selectedId) ??
+      visibleFindings[0] ??
       null,
-    [rankedFindings, selectedId],
+    [visibleFindings, selectedId],
   );
 
   const isLoading =
@@ -107,12 +126,25 @@ export function OverviewEvidenceInspector({
 
   const totalFindings = investigation?.overview.totalFindings ?? 0;
   const hasAnomalies = rankedFindings.some(isAnomalyFinding);
+  const hypothesisNotes = useMemo(
+    () =>
+      activeCases.flatMap((c) =>
+        c.notes
+          .filter((n) => n.type === 'hypothesis' || n.type === 'question')
+          .map((n) => ({
+            caseId: c.id,
+            caseTitle: c.title,
+            note: n,
+          })),
+      ),
+    [activeCases],
+  );
 
   return (
     <aside
       aria-labelledby="overview-evidence-inspector-heading"
       data-testid="overview-evidence-inspector"
-      className="dd-surface-primary relative flex h-full flex-col justify-between overflow-hidden"
+      className="dd-surface-primary relative flex flex-col justify-between overflow-hidden"
     >
       <div
         className={cn(
@@ -125,9 +157,9 @@ export function OverviewEvidenceInspector({
       />
 
       {/* Recessed Inspector Header */}
-      <div className="space-y-0.5 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/75 px-5 py-3.5">
+      <div className="space-y-1.5 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/75 px-5 py-3.5">
         <div className="flex items-center justify-between gap-2">
-          <DossierLabel code="EVIDENCE INSPECTOR" label="Automated Findings" />
+          <DossierLabel code="EVIDENCE INSPECTOR" label="Intelligence Alerts" />
           <span
             className={cn(
               'font-mono text-[0.7rem] font-medium dd-tabular',
@@ -141,12 +173,42 @@ export function OverviewEvidenceInspector({
               : `${formatCount(totalFindings)} finding${totalFindings === 1 ? '' : 's'}`}
           </span>
         </div>
-        <h3
-          id="overview-evidence-inspector-heading"
-          className="text-[1rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
-        >
-          Priority Evidence Signals
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3
+            id="overview-evidence-inspector-heading"
+            className="text-[1rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
+          >
+            Intelligence Alerts
+          </h3>
+          {hasBothSignals && (
+            <div className="flex items-center gap-1 font-mono text-[0.65rem]">
+              <button
+                type="button"
+                onClick={() => setFilterMode('all')}
+                className={cn(
+                  'cursor-pointer rounded-[var(--dd-radius-xs)] border px-2 py-0.5 transition-colors',
+                  filterMode === 'all'
+                    ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
+                    : 'border-[var(--dd-border-subtle)] text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                )}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterMode('anomalies')}
+                className={cn(
+                  'cursor-pointer rounded-[var(--dd-radius-xs)] border px-2 py-0.5 transition-colors',
+                  filterMode === 'anomalies'
+                    ? 'border-[var(--dd-accent-amber-border)] bg-[var(--dd-accent-amber-dim)] text-[var(--dd-accent-amber)]'
+                    : 'border-[var(--dd-border-subtle)] text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                )}
+              >
+                Anomalies
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Inspector Body */}
@@ -215,7 +277,7 @@ export function OverviewEvidenceInspector({
               aria-label="Detected dataset findings"
               className="max-h-[178px] space-y-1.5 overflow-y-auto pr-1"
             >
-              {rankedFindings.map((finding) => {
+              {visibleFindings.map((finding) => {
                 const isSelected = selectedFinding?.id === finding.id;
                 const anomaly = isAnomalyFinding(finding);
                 return (
@@ -226,7 +288,10 @@ export function OverviewEvidenceInspector({
                     aria-selected={isSelected}
                     onClick={() => setSelectedId(finding.id)}
                     className={cn(
-                      'flex w-full cursor-pointer items-start justify-between gap-2.5 rounded-[var(--dd-radius-sm)] border px-3 py-2 text-left transition-colors',
+                      'flex w-full cursor-pointer items-start justify-between gap-2.5 rounded-[var(--dd-radius-sm)] border border-l-2 px-3 py-2 text-left transition-colors',
+                      anomaly
+                        ? 'border-l-[var(--dd-accent-amber)]'
+                        : 'border-l-[var(--dd-accent-cyan)]',
                       isSelected
                         ? anomaly
                           ? 'border-[var(--dd-accent-amber-border)] bg-[var(--dd-accent-amber-dim)]'
@@ -257,16 +322,23 @@ export function OverviewEvidenceInspector({
                         )}
                       </div>
                     </div>
-                    <span
-                      className={cn(
-                        'shrink-0 font-mono text-[0.64rem] font-medium uppercase',
-                        anomaly
-                          ? 'text-[var(--dd-accent-amber)]'
-                          : 'text-[var(--dd-text-muted)]',
-                      )}
-                    >
-                      {SEVERITY_LABEL[finding.severity]}
-                    </span>
+                    <div className="flex flex-col items-end gap-0.5 shrink-0">
+                      <span
+                        className={cn(
+                          'font-mono text-[0.64rem] font-medium uppercase',
+                          finding.severity === 'critical'
+                            ? 'text-[var(--dd-status-critical)]'
+                            : anomaly
+                              ? 'text-[var(--dd-accent-amber)]'
+                              : 'text-[var(--dd-text-muted)]',
+                        )}
+                      >
+                        {SEVERITY_LABEL[finding.severity]}
+                      </span>
+                      <span className="font-mono text-[0.55rem] uppercase tracking-[0.04em] text-[var(--dd-status-verified)]">
+                        Measured
+                      </span>
+                    </div>
                   </button>
                 );
               })}
@@ -279,24 +351,24 @@ export function OverviewEvidenceInspector({
                 className="space-y-2.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/80 p-3.5"
               >
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[0.66rem]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.66rem]">
                     <span
                       className={cn(
                         'uppercase',
-                        isAnomalyFinding(selectedFinding)
-                          ? 'text-[var(--dd-accent-amber)]'
-                          : 'text-[var(--dd-accent-cyan)]',
+                        selectedFinding.severity === 'critical'
+                          ? 'text-[var(--dd-status-critical)]'
+                          : isAnomalyFinding(selectedFinding)
+                            ? 'text-[var(--dd-accent-amber)]'
+                            : 'text-[var(--dd-accent-cyan)]',
                       )}
                     >
-                      {SEVERITY_LABEL[selectedFinding.severity]} ·{' '}
-                      {selectedFinding.confidence} evidence
+                      {SEVERITY_LABEL[selectedFinding.severity]} · Measured finding
                     </span>
-                    {selectedFinding.totalAnomalyCount !== undefined &&
-                      selectedFinding.totalAnomalyCount > 0 && (
-                        <span className="text-[var(--dd-text-muted)] dd-tabular">
-                          {formatCount(selectedFinding.totalAnomalyCount)} rows
-                        </span>
-                      )}
+                    {investigation && (
+                      <span className="text-[var(--dd-text-muted)] dd-tabular">
+                        {formatTimestamp(investigation.computedAt)}
+                      </span>
+                    )}
                   </div>
                   <h4 className="text-[0.84rem] font-semibold leading-snug text-[var(--dd-text-primary)]">
                     {selectedFinding.title}
@@ -324,12 +396,65 @@ export function OverviewEvidenceInspector({
                   </dl>
                 )}
 
-                <p className="border-t border-[var(--dd-border-subtle)] pt-2 text-[0.74rem] leading-relaxed text-[var(--dd-text-secondary)]">
-                  <span className="font-mono text-[0.66rem] uppercase text-[var(--dd-accent-cyan)]">
-                    Next step:{' '}
+                {selectedFinding.recordAnomalies &&
+                  selectedFinding.recordAnomalies.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--dd-border-subtle)] pt-2">
+                      <span className="font-mono text-[0.64rem] uppercase text-[var(--dd-text-muted)]">
+                        Flagged rows:
+                      </span>
+                      {selectedFinding.recordAnomalies.slice(0, 2).map((sample) => (
+                        <Link
+                          key={`${selectedFinding.id}-row-${sample.rowNumber}`}
+                          to={`/explorer?row=${sample.rowNumber}`}
+                          className="inline-flex items-center gap-1 rounded-[var(--dd-radius-xs)] border border-[var(--dd-accent-amber-border)] bg-[var(--dd-accent-amber-dim)] px-1.5 py-0.5 font-mono text-[0.66rem] text-[var(--dd-accent-amber)] transition-colors hover:text-[var(--dd-text-primary)] dd-tabular"
+                        >
+                          Row #{formatCount(sample.rowNumber)}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--dd-border-subtle)] pt-2">
+                  <p className="text-[0.74rem] leading-relaxed text-[var(--dd-text-secondary)]">
+                    <span className="font-mono text-[0.66rem] uppercase text-[var(--dd-accent-cyan)]">
+                      Next step:{' '}
+                    </span>
+                    {selectedFinding.suggestedAction}
+                  </p>
+                  <Link
+                    to={`/investigation?finding=${encodeURIComponent(selectedFinding.id)}`}
+                    className="inline-flex items-center gap-1 font-mono text-[0.66rem] text-[var(--dd-accent-cyan)] hover:underline whitespace-nowrap"
+                  >
+                    <span>Inspect Finding</span>
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Investigator Hypotheses (distinct from measured findings) */}
+            {hypothesisNotes.length > 0 && (
+              <div className="space-y-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-manila-border)] bg-[var(--dd-accent-manila-dim)] p-3">
+                <div className="flex items-center justify-between gap-2 font-mono text-[0.625rem] uppercase tracking-[0.06em] text-[var(--dd-accent-manila)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <StickyNote className="h-3 w-3" aria-hidden="true" />
+                    Investigator Hypothesis (Unverified)
                   </span>
-                  {selectedFinding.suggestedAction}
-                </p>
+                  <span>{formatCount(hypothesisNotes.length)}</span>
+                </div>
+                {hypothesisNotes.slice(0, 2).map((item) => (
+                  <Link
+                    key={item.note.id}
+                    to={`/investigation?case=${encodeURIComponent(item.caseId)}`}
+                    className="block rounded-[var(--dd-radius-xs)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 px-2.5 py-1.5 text-[0.74rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-manila-border)] hover:text-[var(--dd-text-primary)]"
+                  >
+                    <div className="flex items-center justify-between gap-2 font-mono text-[0.6rem] text-[var(--dd-text-muted)]">
+                      <span>{item.caseTitle}</span>
+                      <span>{formatTimestamp(item.note.updatedAt)}</span>
+                    </div>
+                    <p className="mt-0.5 line-clamp-2">{item.note.text}</p>
+                  </Link>
+                ))}
               </div>
             )}
           </>

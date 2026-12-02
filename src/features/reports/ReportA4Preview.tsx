@@ -1,5 +1,5 @@
 import { AlertTriangle, FileText } from 'lucide-react';
-import { REPORT_TYPE_META } from '@/engine/reports';
+import { REPORT_TYPE_META } from '@/engine/reports/reportTemplates';
 import type { CompiledReportDocument, ReportSectionConfig } from '@/types';
 import { ReportChartPreviewSvg } from './ReportChartPreviewSvg';
 import {
@@ -59,6 +59,16 @@ function renderSectionBody(
             <p className="mb-3 text-[13px] leading-relaxed text-slate-700">
               {compiled.report.introDescription}
             </p>
+          )}
+          {compiled.report.objectivesAndScope && (
+            <div className="mb-3 rounded-sm border border-slate-200 bg-slate-50 p-3">
+              <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-teal-800">
+                Objectives &amp; Investigative Scope
+              </div>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-slate-800">
+                {compiled.report.objectivesAndScope}
+              </p>
+            </div>
           )}
           <p className="text-[13px] leading-relaxed text-slate-800">
             {compiled.executiveSummary.deterministicSummary}
@@ -176,7 +186,7 @@ function renderSectionBody(
               <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-900">
                 Column Profile Summary
               </h4>
-              <table className="w-full border-collapse text-left text-[11.5px]">
+              <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
                 <thead>
                   <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
                     <th className="px-2.5 py-1.5 font-semibold">Column</th>
@@ -237,36 +247,38 @@ function renderSectionBody(
               No analytical methods were recorded for the selected scope.
             </p>
           ) : (
-            <table className="w-full border-collapse text-left text-[11.5px]">
-              <thead>
-                <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
-                  <th className="w-[28%] px-2.5 py-1.5 font-semibold">
-                    Method
-                  </th>
-                  <th className="w-[22%] px-2.5 py-1.5 font-semibold">
-                    Applied Scope
-                  </th>
-                  <th className="px-2.5 py-1.5 font-semibold">
-                    Procedure Description
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {compiled.methodology.map((m) => (
-                  <tr key={m.id} className="even:bg-slate-50/60">
-                    <td className="px-2.5 py-2 align-top font-semibold text-slate-900">
-                      {m.name}
-                    </td>
-                    <td className="px-2.5 py-2 align-top text-slate-600">
-                      {m.scope}
-                    </td>
-                    <td className="px-2.5 py-2 align-top leading-relaxed text-slate-700">
-                      {m.description}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
+                <thead>
+                  <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                    <th className="w-[28%] px-2.5 py-1.5 font-semibold">
+                      Method
+                    </th>
+                    <th className="w-[22%] px-2.5 py-1.5 font-semibold">
+                      Applied Scope
+                    </th>
+                    <th className="px-2.5 py-1.5 font-semibold">
+                      Procedure Description
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {compiled.methodology.map((m) => (
+                    <tr key={m.id} className="even:bg-slate-50/60">
+                      <td className="px-2.5 py-2 align-top font-semibold text-slate-900">
+                        {m.name}
+                      </td>
+                      <td className="px-2.5 py-2 align-top text-slate-600">
+                        {m.scope}
+                      </td>
+                      <td className="px-2.5 py-2 align-top leading-relaxed text-slate-700">
+                        {m.description}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       );
@@ -291,7 +303,7 @@ function renderSectionBody(
                   <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-900">
                     Numeric Column Descriptive Statistics
                   </h4>
-                  <table className="w-full border-collapse text-left text-[11px]">
+                  <table className="w-full min-w-[520px] border-collapse text-left text-[11px]">
                     <thead>
                       <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
                         <th className="px-2 py-1.5 font-semibold">Column</th>
@@ -351,7 +363,7 @@ function renderSectionBody(
                   <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-900">
                     Categorical Column Frequency Distributions
                   </h4>
-                  <table className="w-full border-collapse text-left text-[11px]">
+                  <table className="w-full min-w-[520px] border-collapse text-left text-[11px]">
                     <thead>
                       <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
                         <th className="px-2 py-1.5 font-semibold">Column</th>
@@ -426,60 +438,62 @@ function renderSectionBody(
                 data-quality issues, statistical outliers (which may represent
                 valid extreme values), and notable distributional observations.
               </p>
-              <table className="w-full border-collapse text-left text-[11.5px]">
-                <thead>
-                  <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
-                    <th className="w-[27%] px-2.5 py-1.5 font-semibold">
-                      Finding &amp; Classification
-                    </th>
-                    <th className="w-[15%] px-2.5 py-1.5 font-semibold">
-                      Severity / Category
-                    </th>
-                    <th className="w-[16%] px-2.5 py-1.5 font-semibold">
-                      Columns
-                    </th>
-                    <th className="px-2.5 py-1.5 font-semibold">
-                      Evidence &amp; Rationale
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {compiled.findings.map((f) => (
-                    <tr key={f.id} className="even:bg-slate-50/60">
-                      <td className="px-2.5 py-2 align-top">
-                        <div className="font-semibold text-slate-900">
-                          {f.title}
-                        </div>
-                        <div className="mt-0.5 text-[10.5px] font-medium text-teal-800">
-                          {FINDING_CLASSIFICATION_LABELS[f.classification]}
-                        </div>
-                      </td>
-                      <td className="px-2.5 py-2 align-top">
-                        <div className="font-mono text-[10.5px] font-bold uppercase text-slate-900">
-                          {f.severity}
-                        </div>
-                        <div className="text-[10.5px] capitalize text-slate-600">
-                          {f.category.replace(/_/g, ' ')}
-                        </div>
-                      </td>
-                      <td className="px-2.5 py-2 align-top text-slate-700">
-                        {f.affectedColumnNames.join(', ') || 'Dataset'}
-                      </td>
-                      <td className="px-2.5 py-2 align-top leading-relaxed text-slate-700">
-                        {f.evidenceMetrics.length > 0 && (
-                          <div className="mb-1 font-mono text-[10.5px] text-slate-600">
-                            {f.evidenceMetrics
-                              .slice(0, 4)
-                              .map((m) => `${m.label}: ${m.value}`)
-                              .join(' · ')}
-                          </div>
-                        )}
-                        <div>{f.explanation}</div>
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
+                  <thead>
+                    <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                      <th className="w-[27%] px-2.5 py-1.5 font-semibold">
+                        Finding &amp; Classification
+                      </th>
+                      <th className="w-[15%] px-2.5 py-1.5 font-semibold">
+                        Severity / Category
+                      </th>
+                      <th className="w-[16%] px-2.5 py-1.5 font-semibold">
+                        Columns
+                      </th>
+                      <th className="px-2.5 py-1.5 font-semibold">
+                        Evidence &amp; Rationale
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {compiled.findings.map((f) => (
+                      <tr key={f.id} className="even:bg-slate-50/60">
+                        <td className="px-2.5 py-2 align-top">
+                          <div className="font-semibold text-slate-900">
+                            {f.title}
+                          </div>
+                          <div className="mt-0.5 text-[10.5px] font-medium text-teal-800">
+                            {FINDING_CLASSIFICATION_LABELS[f.classification]}
+                          </div>
+                        </td>
+                        <td className="px-2.5 py-2 align-top">
+                          <div className="font-mono text-[10.5px] font-bold uppercase text-slate-900">
+                            {f.severity}
+                          </div>
+                          <div className="text-[10.5px] capitalize text-slate-600">
+                            {f.category.replace(/_/g, ' ')}
+                          </div>
+                        </td>
+                        <td className="px-2.5 py-2 align-top text-slate-700">
+                          {f.affectedColumnNames.join(', ') || 'Dataset'}
+                        </td>
+                        <td className="px-2.5 py-2 align-top leading-relaxed text-slate-700">
+                          {f.evidenceMetrics.length > 0 && (
+                            <div className="mb-1 font-mono text-[10.5px] text-slate-600">
+                              {f.evidenceMetrics
+                                .slice(0, 4)
+                                .map((m) => `${m.label}: ${m.value}`)
+                                .join(' · ')}
+                            </div>
+                          )}
+                          <div>{f.explanation}</div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </section>
@@ -597,36 +611,38 @@ function renderSectionBody(
                   <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-900">
                     Verified Evidence Board (References Only)
                   </h4>
-                  <table className="w-full border-collapse text-left text-[11.5px]">
-                    <thead>
-                      <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
-                        <th className="px-2.5 py-1.5 font-semibold">Type</th>
-                        <th className="px-2.5 py-1.5 font-semibold">Title</th>
-                        <th className="px-2.5 py-1.5 font-semibold">
-                          Reference
-                        </th>
-                        <th className="px-2.5 py-1.5 font-semibold">Summary</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      {c.evidence.map((ev) => (
-                        <tr key={ev.id} className="even:bg-slate-50/60">
-                          <td className="px-2.5 py-1.5 font-mono text-[10.5px] uppercase text-teal-800">
-                            Verified · {ev.type.replace(/_/g, ' ')}
-                          </td>
-                          <td className="px-2.5 py-1.5 font-semibold text-slate-900">
-                            {ev.title}
-                          </td>
-                          <td className="px-2.5 py-1.5 font-mono text-[10.5px] text-slate-600">
-                            {ev.sourceRef}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-slate-700">
-                            {ev.description}
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
+                      <thead>
+                        <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                          <th className="px-2.5 py-1.5 font-semibold">Type</th>
+                          <th className="px-2.5 py-1.5 font-semibold">Title</th>
+                          <th className="px-2.5 py-1.5 font-semibold">
+                            Reference
+                          </th>
+                          <th className="px-2.5 py-1.5 font-semibold">Summary</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {c.evidence.map((ev) => (
+                          <tr key={ev.id} className="even:bg-slate-50/60">
+                            <td className="px-2.5 py-1.5 font-mono text-[10.5px] uppercase text-teal-800">
+                              Verified · {ev.type.replace(/_/g, ' ')}
+                            </td>
+                            <td className="px-2.5 py-1.5 font-semibold text-slate-900">
+                              {ev.title}
+                            </td>
+                            <td className="px-2.5 py-1.5 font-mono text-[10.5px] text-slate-600">
+                              {ev.sourceRef}
+                            </td>
+                            <td className="px-2.5 py-1.5 text-slate-700">
+                              {ev.description}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
 
@@ -636,34 +652,36 @@ function renderSectionBody(
                     Investigation Journal (Observations, Hypotheses &amp;
                     Conclusions)
                   </h4>
-                  <table className="w-full border-collapse text-left text-[11.5px]">
-                    <thead>
-                      <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
-                        <th className="w-[24%] px-2.5 py-1.5 font-semibold">
-                          Classification
-                        </th>
-                        <th className="w-[20%] px-2.5 py-1.5 font-semibold">
-                          Timestamp
-                        </th>
-                        <th className="px-2.5 py-1.5 font-semibold">Entry</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      {c.notes.map((n) => (
-                        <tr key={n.id} className="even:bg-slate-50/60">
-                          <td className="px-2.5 py-1.5 font-mono text-[10.5px] font-semibold uppercase text-slate-800">
-                            {CASE_NOTE_TYPE_LABELS[n.type]}
-                          </td>
-                          <td className="px-2.5 py-1.5 text-slate-600">
-                            {formatReportDateTime(n.updatedAt)}
-                          </td>
-                          <td className="px-2.5 py-1.5 leading-relaxed text-slate-800">
-                            {n.text}
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
+                      <thead>
+                        <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                          <th className="w-[24%] px-2.5 py-1.5 font-semibold">
+                            Classification
+                          </th>
+                          <th className="w-[20%] px-2.5 py-1.5 font-semibold">
+                            Timestamp
+                          </th>
+                          <th className="px-2.5 py-1.5 font-semibold">Entry</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {c.notes.map((n) => (
+                          <tr key={n.id} className="even:bg-slate-50/60">
+                            <td className="px-2.5 py-1.5 font-mono text-[10.5px] font-semibold uppercase text-slate-800">
+                              {CASE_NOTE_TYPE_LABELS[n.type]}
+                            </td>
+                            <td className="px-2.5 py-1.5 text-slate-600">
+                              {formatReportDateTime(n.updatedAt)}
+                            </td>
+                            <td className="px-2.5 py-1.5 leading-relaxed text-slate-800">
+                              {n.text}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
 
@@ -683,34 +701,36 @@ function renderSectionBody(
                   <h4 className="mb-2 text-[12px] font-bold uppercase tracking-wider text-slate-900">
                     Chronological Activity Timeline
                   </h4>
-                  <table className="w-full border-collapse text-left text-[11px]">
-                    <thead>
-                      <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
-                        <th className="w-[24%] px-2 py-1.5 font-semibold">
-                          Timestamp
-                        </th>
-                        <th className="w-[34%] px-2 py-1.5 font-semibold">
-                          Event
-                        </th>
-                        <th className="px-2 py-1.5 font-semibold">Details</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200">
-                      {c.timeline.slice(-20).map((evt) => (
-                        <tr key={evt.id} className="even:bg-slate-50/60">
-                          <td className="px-2 py-1.5 text-slate-600">
-                            {formatReportDateTime(evt.timestamp)}
-                          </td>
-                          <td className="px-2 py-1.5 font-medium text-slate-900">
-                            {evt.label}
-                          </td>
-                          <td className="px-2 py-1.5 text-slate-700">
-                            {evt.detail ?? '—'}
-                          </td>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[520px] border-collapse text-left text-[11px]">
+                      <thead>
+                        <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                          <th className="w-[24%] px-2 py-1.5 font-semibold">
+                            Timestamp
+                          </th>
+                          <th className="w-[34%] px-2 py-1.5 font-semibold">
+                            Event
+                          </th>
+                          <th className="px-2 py-1.5 font-semibold">Details</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {c.timeline.slice(-20).map((evt) => (
+                          <tr key={evt.id} className="even:bg-slate-50/60">
+                            <td className="px-2 py-1.5 text-slate-600">
+                              {formatReportDateTime(evt.timestamp)}
+                            </td>
+                            <td className="px-2 py-1.5 font-medium text-slate-900">
+                              {evt.label}
+                            </td>
+                            <td className="px-2 py-1.5 text-slate-700">
+                              {evt.detail ?? '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>
@@ -764,42 +784,44 @@ function renderSectionBody(
                     </p>
                   )}
                   {module08Brief.data.connections.length > 0 && (
-                    <table className="w-full border-collapse text-left text-[11.5px]">
-                      <thead>
-                        <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
-                          <th className="px-2.5 py-1.5 font-semibold">
-                            Proposed Connection
-                          </th>
-                          <th className="px-2.5 py-1.5 font-semibold">
-                            Evidence Strength
-                          </th>
-                          <th className="px-2.5 py-1.5 font-semibold">
-                            Referenced Findings
-                          </th>
-                          <th className="px-2.5 py-1.5 font-semibold">
-                            Interpretation
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200">
-                        {module08Brief.data.connections.map((conn, idx) => (
-                          <tr key={idx} className="even:bg-slate-50/60">
-                            <td className="px-2.5 py-1.5 font-semibold text-slate-900">
-                              {conn.title}
-                            </td>
-                            <td className="px-2.5 py-1.5 font-mono text-[10.5px] uppercase text-amber-800">
-                              {conn.confidence}
-                            </td>
-                            <td className="px-2.5 py-1.5 font-mono text-[10.5px] text-slate-600">
-                              {conn.findingIds.join(', ') || '—'}
-                            </td>
-                            <td className="px-2.5 py-1.5 text-slate-700">
-                              {conn.possibleInterpretation}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[520px] border-collapse text-left text-[11.5px]">
+                        <thead>
+                          <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              Proposed Connection
+                            </th>
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              Evidence Strength
+                            </th>
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              Referenced Findings
+                            </th>
+                            <th className="px-2.5 py-1.5 font-semibold">
+                              Interpretation
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {module08Brief.data.connections.map((conn, idx) => (
+                            <tr key={idx} className="even:bg-slate-50/60">
+                              <td className="px-2.5 py-1.5 font-semibold text-slate-900">
+                                {conn.title}
+                              </td>
+                              <td className="px-2.5 py-1.5 font-mono text-[10.5px] uppercase text-amber-800">
+                                {conn.confidence}
+                              </td>
+                              <td className="px-2.5 py-1.5 font-mono text-[10.5px] text-slate-600">
+                                {conn.findingIds.join(', ') || '—'}
+                              </td>
+                              <td className="px-2.5 py-1.5 text-slate-700">
+                                {conn.possibleInterpretation}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
               )}
@@ -858,6 +880,67 @@ function renderSectionBody(
       );
     }
 
+    case 'source_traceability':
+      return (
+        <section key={section.key} className="mb-8">
+          <SectionHeading
+            numberLabel={numStr}
+            kicker="Provenance & Evidence Chain of Custody"
+            title={section.title}
+          />
+          {compiled.traceability.length === 0 ? (
+            <p className="text-[12.5px] italic text-slate-500">
+              No source references recorded in this report snapshot.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] border-collapse text-left text-[11px]">
+                <thead>
+                  <tr className="border-y border-slate-300 bg-slate-100 text-slate-900">
+                    <th className="px-2 py-1.5 font-semibold">Category</th>
+                    <th className="px-2 py-1.5 font-semibold">Reference ID</th>
+                    <th className="px-2 py-1.5 font-semibold">Epistemic Tier</th>
+                    <th className="px-2 py-1.5 font-semibold">Source Detail</th>
+                    <th className="px-2 py-1.5 font-semibold">Scope / Columns</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {compiled.traceability.map((entry) => (
+                    <tr key={entry.id} className="even:bg-slate-50/60">
+                      <td className="px-2 py-1.5 font-mono uppercase text-slate-700">
+                        {entry.category.replace(/_/g, ' ')}
+                      </td>
+                      <td className="px-2 py-1.5 font-mono font-semibold text-slate-900">
+                        {entry.referenceId}
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span
+                          className={
+                            entry.epistemicTier === 'ai_hypothesis'
+                              ? 'inline-block rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-amber-800'
+                              : entry.epistemicTier === 'computed_stat'
+                                ? 'inline-block rounded border border-teal-300 bg-teal-50 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-teal-800'
+                                : 'inline-block rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-slate-700'
+                          }
+                        >
+                          {entry.epistemicTier.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="px-2 py-1.5 text-slate-800">
+                        {entry.sourceDetail}
+                      </td>
+                      <td className="px-2 py-1.5 font-mono text-slate-600">
+                        {entry.columnsOrScope}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      );
+
     case 'limitations_conclusion':
       return (
         <section key={section.key} className="mb-4">
@@ -915,6 +998,16 @@ function renderSectionBody(
                 ))}
               </ul>
             </div>
+            {compiled.report.recommendationsNote && (
+              <div className="rounded-sm border border-teal-200 bg-teal-50/60 p-3">
+                <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-teal-900">
+                  Investigator Recommendations
+                </h4>
+                <p className="text-[12.5px] leading-relaxed text-slate-800">
+                  {compiled.report.recommendationsNote}
+                </p>
+              </div>
+            )}
           </div>
         </section>
       );
@@ -939,7 +1032,7 @@ export function ReportA4Preview({ compiled }: ReportA4PreviewProps) {
 
   return (
     <div
-      className="space-y-6"
+      className="min-w-0 space-y-6"
       data-testid="report-a4-preview"
       aria-label="A4 Report Document Preview"
     >
@@ -970,7 +1063,7 @@ export function ReportA4Preview({ compiled }: ReportA4PreviewProps) {
       {hasCover && (
         <article
           data-testid="report-cover-sheet"
-          className="mx-auto flex min-h-[760px] w-full max-w-[794px] flex-col justify-between rounded-sm border border-slate-300 bg-white px-10 py-12 text-slate-900 shadow-lg sm:px-14 sm:py-14"
+          className="mx-auto flex min-h-[760px] w-full max-w-[794px] min-w-0 flex-col justify-between overflow-hidden rounded-sm border border-slate-300 bg-white px-5 py-8 text-slate-900 shadow-lg sm:px-14 sm:py-14"
         >
           <div>
             <div className="h-[3px] w-14 bg-teal-700" />
@@ -985,7 +1078,7 @@ export function ReportA4Preview({ compiled }: ReportA4PreviewProps) {
               <div className="text-[11px] font-bold uppercase tracking-[0.15em] text-teal-800">
                 {typeMeta.label}
               </div>
-              <h3 className="mt-3 text-[28px] font-bold leading-tight tracking-tight text-slate-950 sm:text-[32px]">
+              <h3 className="mt-3 break-words text-[24px] font-bold leading-tight tracking-tight text-slate-950 sm:text-[32px]">
                 {report.title}
               </h3>
               {report.subtitle && (
@@ -1004,50 +1097,78 @@ export function ReportA4Preview({ compiled }: ReportA4PreviewProps) {
 
           <div className="mt-12">
             <dl className="divide-y divide-slate-200 border-y border-slate-200 text-[12.5px]">
-              <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+              <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                 <dt className="font-semibold text-slate-500">Document ID</dt>
                 <dd className="font-mono font-semibold text-slate-900">
                   {report.id}
                 </dd>
               </div>
-              <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+              <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                 <dt className="font-semibold text-slate-500">
                   Report Classification
                 </dt>
                 <dd className="text-slate-900">{typeMeta.label}</dd>
               </div>
-              <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+              <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                 <dt className="font-semibold text-slate-500">Source Dataset</dt>
-                <dd className="font-mono text-slate-900 tabular-nums">
+                <dd className="break-all font-mono text-slate-900 tabular-nums">
                   {datasetOverview.fileName} (
                   {datasetOverview.rowCount.toLocaleString()} rows ×{' '}
                   {datasetOverview.columnCount.toLocaleString()} cols)
                 </dd>
               </div>
               {investigationCase && (
-                <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                   <dt className="font-semibold text-slate-500">
                     Investigation Case
                   </dt>
-                  <dd className="text-slate-900">
+                  <dd className="break-words text-slate-900">
                     {investigationCase.id} — {investigationCase.title} (
                     {investigationCase.status.replace(/_/g, ' ')})
                   </dd>
                 </div>
               )}
-              <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+              <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                 <dt className="font-semibold text-slate-500">Generated Date</dt>
                 <dd className="text-slate-900">
                   {formatReportDate(compiled.generatedAt)}
                 </dd>
               </div>
+              {report.reportingDate && (
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
+                  <dt className="font-semibold text-slate-500">
+                    Reporting Date
+                  </dt>
+                  <dd className="font-mono text-slate-900">
+                    {report.reportingDate}
+                  </dd>
+                </div>
+              )}
+              {report.caseReference && (
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
+                  <dt className="font-semibold text-slate-500">
+                    Case Reference
+                  </dt>
+                  <dd className="break-all font-mono text-slate-900">
+                    {report.caseReference}
+                  </dd>
+                </div>
+              )}
               {report.author && (
-                <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                   <dt className="font-semibold text-slate-500">Prepared By</dt>
                   <dd className="text-slate-900">{report.author}</dd>
                 </div>
               )}
-              <div className="grid grid-cols-[150px_1fr] gap-3 py-2">
+              {report.investigatorRole && (
+                <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
+                  <dt className="font-semibold text-slate-500">
+                    Investigator Role
+                  </dt>
+                  <dd className="text-slate-900">{report.investigatorRole}</dd>
+                </div>
+              )}
+              <div className="grid grid-cols-1 gap-1 py-2 sm:grid-cols-[150px_1fr] sm:gap-3">
                 <dt className="font-semibold text-slate-500">
                   Included Scope
                 </dt>
@@ -1070,7 +1191,7 @@ export function ReportA4Preview({ compiled }: ReportA4PreviewProps) {
       {contentSections.length > 0 ? (
         <article
           data-testid="report-content-sheet"
-          className="mx-auto w-full max-w-[794px] rounded-sm border border-slate-300 bg-white px-10 py-10 text-slate-900 shadow-lg sm:px-14"
+          className="mx-auto w-full max-w-[794px] min-w-0 overflow-hidden rounded-sm border border-slate-300 bg-white px-5 py-8 text-slate-900 shadow-lg sm:px-14 sm:py-10"
         >
           {/* Running Header */}
           <header className="mb-8 flex items-center justify-between gap-4 border-b border-slate-300 pb-2.5 text-[10.5px] text-slate-500">

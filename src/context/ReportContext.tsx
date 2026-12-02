@@ -18,7 +18,7 @@ import {
   partitionReportsByDataset,
   type ActiveReportSources,
   type CreateReportInput,
-} from '@/engine/reports';
+} from '@/engine/reports/reportBuilder';
 import {
   generateChartRecommendations,
   recommendationToChartConfig,

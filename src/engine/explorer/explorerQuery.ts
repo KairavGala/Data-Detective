@@ -6,16 +6,21 @@ import {
   type CompiledMissingPolicy,
 } from '@/engine/profiling';
 import type {
+  DatasetInsight,
   DatasetProfileSummary,
   DatasetStatisticalSummary,
   ExplorerCategoryOption,
+  ExplorerClauseCombinator,
   ExplorerColumnFilter,
+  ExplorerFilterClause,
   ExplorerPageSize,
   ExplorerPageSlice,
   ExplorerQueryConfig,
   ExplorerSortConfig,
+  ExplorerTriageMode,
   ImportedColumn,
   ImportedDataset,
+  InsightSeverity,
   MissingValuePolicy,
   ProfileColumnType,
 } from '@/types';
@@ -85,17 +90,52 @@ export function isColumnFilterActive(
 }
 
 /**
- * Counts active query constraints (1 for global search if non-empty + 1 per active column filter).
+ * Returns true if a multi-clause rule is active and ready to evaluate.
+ */
+export function isClauseActive(clause: ExplorerFilterClause): boolean {
+  if (!clause.columnId) return false;
+  if (clause.operator === 'is_missing' || clause.operator === 'not_missing') {
+    return true;
+  }
+  const val = clause.value.trim();
+  if (val.length === 0) return false;
+  if (
+    clause.operator === 'gt' ||
+    clause.operator === 'gte' ||
+    clause.operator === 'lt' ||
+    clause.operator === 'lte'
+  ) {
+    return Number.isFinite(Number(val));
+  }
+  if (clause.operator === 'between') {
+    const valTo = (clause.valueTo ?? '').trim();
+    return Number.isFinite(Number(val)) && Number.isFinite(Number(valTo));
+  }
+  return true;
+}
+
+/**
+ * Counts active query constraints (global search, per-column filters, active clauses, and triage mode).
  */
 export function countActiveFilters(
   globalSearch: string,
   columnFilters: Readonly<Record<string, ExplorerColumnFilter>>,
+  clauses: readonly ExplorerFilterClause[] = [],
+  triageMode: ExplorerTriageMode = 'all',
 ): number {
   let count = globalSearch.trim().length > 0 ? 1 : 0;
   for (const key of Object.keys(columnFilters)) {
     if (isColumnFilterActive(columnFilters[key])) {
       count += 1;
     }
+  }
+  for (let i = 0; i < clauses.length; i += 1) {
+    if (isClauseActive(clauses[i]!)) {
+      count += 1;
+    }
+  }
+  if (triageMode !== 'all') {
+    count += 1;
   }
   return count;
 }
@@ -228,14 +268,98 @@ function matchesGlobalSearch(
   return false;
 }
 
+interface CompiledClause {
+  readonly colIndex: number;
+  readonly operator: ExplorerFilterClause['operator'];
+  readonly textNeedle: string;
+  readonly numA: number | null;
+  readonly numB: number | null;
+}
+
+function compileActiveClauses(
+  dataset: ImportedDataset,
+  clauses: readonly ExplorerFilterClause[] | undefined,
+): readonly CompiledClause[] {
+  if (!clauses || clauses.length === 0) return [];
+  const indexById = new Map<string, number>();
+  for (let i = 0; i < dataset.columns.length; i += 1) {
+    const col = dataset.columns[i]!;
+    indexById.set(col.id, col.index);
+  }
+  const compiled: CompiledClause[] = [];
+  for (let i = 0; i < clauses.length; i += 1) {
+    const c = clauses[i]!;
+    if (!isClauseActive(c)) continue;
+    const colIndex = indexById.get(c.columnId);
+    if (colIndex === undefined) continue;
+    const trimmed = c.value.trim();
+    const numA = Number(trimmed);
+    const numB = c.valueTo ? Number(c.valueTo.trim()) : Number.NaN;
+    compiled.push({
+      colIndex,
+      operator: c.operator,
+      textNeedle: trimmed.toLowerCase(),
+      numA: Number.isFinite(numA) ? numA : null,
+      numB: Number.isFinite(numB) ? numB : null,
+    });
+  }
+  return compiled;
+}
+
+function matchesCompiledClause(
+  raw: unknown,
+  clause: CompiledClause,
+  compiledMissing: CompiledMissingPolicy,
+): boolean {
+  const isMissing = classifyMissingValue(raw, compiledMissing).kind !== 'present';
+  if (clause.operator === 'is_missing') return isMissing;
+  if (clause.operator === 'not_missing') return !isMissing;
+  if (clause.operator === 'contains') {
+    return !isMissing && formatCellValue(raw).toLowerCase().includes(clause.textNeedle);
+  }
+  if (clause.operator === 'not_contains') {
+    if (isMissing) return true;
+    return !formatCellValue(raw).toLowerCase().includes(clause.textNeedle);
+  }
+  if (clause.operator === 'equals') {
+    return !isMissing && formatCellValue(raw).trim().toLowerCase() === clause.textNeedle;
+  }
+
+  if (isMissing) return false;
+  const num = classifyNumericValue(raw);
+  if (!num.isValid || num.numericValue === undefined || !Number.isFinite(num.numericValue)) {
+    return false;
+  }
+  const val = num.numericValue;
+  if (clause.operator === 'gt' && clause.numA !== null) return val > clause.numA;
+  if (clause.operator === 'gte' && clause.numA !== null) return val >= clause.numA;
+  if (clause.operator === 'lt' && clause.numA !== null) return val < clause.numA;
+  if (clause.operator === 'lte' && clause.numA !== null) return val <= clause.numA;
+  if (clause.operator === 'between' && clause.numA !== null && clause.numB !== null) {
+    const lo = Math.min(clause.numA, clause.numB);
+    const hi = Math.max(clause.numA, clause.numB);
+    return val >= lo && val <= hi;
+  }
+  return true;
+}
+
+export interface ExplorerTriageSets {
+  readonly flaggedRowIndices?: ReadonlySet<number>;
+  readonly missingRowIndices?: ReadonlySet<number>;
+}
+
 /**
  * Single-pass immutable row filtering returning matching original 0-based row indices.
  * Never clones or mutates `dataset.rows`.
  */
 export function filterDatasetRowIndices(
   dataset: ImportedDataset,
-  query: Pick<ExplorerQueryConfig, 'globalSearch' | 'columnFilters'>,
+  query: Pick<
+    ExplorerQueryConfig,
+    'globalSearch' | 'columnFilters' | 'clauses' | 'clauseCombinator' | 'triageMode'
+  >,
   missingValuePolicy: MissingValuePolicy = DEFAULT_MISSING_VALUE_POLICY,
+  triageSets?: ExplorerTriageSets,
 ): number[] {
   const rowCount = dataset.rows.length;
   const colCount = dataset.columns.length;
@@ -246,9 +370,14 @@ export function filterDatasetRowIndices(
     query.columnFilters,
   );
   const hasColFilters = activeColFilters.length > 0;
+  const activeClauses = compileActiveClauses(dataset, query.clauses);
+  const hasClauses = activeClauses.length > 0;
+  const combinator: ExplorerClauseCombinator = query.clauseCombinator ?? 'AND';
+  const triageMode: ExplorerTriageMode = query.triageMode ?? 'all';
+  const hasTriage = triageMode !== 'all';
 
   // Fast path: no search or filters active -> return identity index sequence
-  if (!hasGlobal && !hasColFilters) {
+  if (!hasGlobal && !hasColFilters && !hasClauses && !hasTriage) {
     const allIndices = new Array<number>(rowCount);
     for (let r = 0; r < rowCount; r += 1) {
       allIndices[r] = r;
@@ -272,6 +401,13 @@ export function filterDatasetRowIndices(
   const matched: number[] = [];
 
   for (let r = 0; r < rowCount; r += 1) {
+    if (triageMode === 'flagged' && !triageSets?.flaggedRowIndices?.has(r)) {
+      continue;
+    }
+    if (triageMode === 'missing' && !triageSets?.missingRowIndices?.has(r)) {
+      continue;
+    }
+
     const row = dataset.rows[r];
 
     let passes = true;
@@ -290,6 +426,27 @@ export function filterDatasetRowIndices(
     }
 
     if (!passes) continue;
+
+    if (hasClauses) {
+      let clauseMatch = combinator === 'AND';
+      for (let c = 0; c < activeClauses.length; c += 1) {
+        const cl = activeClauses[c]!;
+        const raw =
+          row !== undefined && cl.colIndex < row.length
+            ? row[cl.colIndex]
+            : undefined;
+        const ok = matchesCompiledClause(raw, cl, compiledMissing);
+        if (combinator === 'AND' && !ok) {
+          clauseMatch = false;
+          break;
+        }
+        if (combinator === 'OR' && ok) {
+          clauseMatch = true;
+          break;
+        }
+      }
+      if (!clauseMatch) continue;
+    }
 
     if (hasGlobal && !matchesGlobalSearch(row, colCount, globalNeedle)) {
       continue;
@@ -603,5 +760,234 @@ export function extractColumnCategoryOptions(
     options: visible,
     totalDistinctCount: sorted.length,
     isTruncated: sorted.length > visible.length,
+  };
+}
+
+export interface ExplorerCellFlag {
+  readonly columnId: string;
+  readonly columnName: string;
+  readonly kind: 'outlier' | 'invalid_numeric';
+  readonly severity: InsightSeverity;
+  readonly reason: string;
+  readonly findingId?: string;
+}
+
+export interface ExplorerRowAnomalySummary {
+  readonly rowIndex: number;
+  readonly highestSeverity: InsightSeverity;
+  readonly flags: readonly ExplorerCellFlag[];
+  readonly findingIds: readonly string[];
+}
+
+export interface ExplorerRowFlagsResult {
+  readonly rowFlags: ReadonlyMap<number, ExplorerRowAnomalySummary>;
+  readonly flaggedRowIndices: ReadonlySet<number>;
+  readonly missingRowIndices: ReadonlySet<number>;
+}
+
+const SEVERITY_PRIORITY: Readonly<Record<InsightSeverity, number>> = {
+  critical: 4,
+  high: 3,
+  medium: 2,
+  low: 1,
+  info: 0,
+};
+
+function higherSeverity(a: InsightSeverity, b: InsightSeverity): InsightSeverity {
+  return SEVERITY_PRIORITY[a] >= SEVERITY_PRIORITY[b] ? a : b;
+}
+
+/**
+ * Single-pass deterministic scanner building per-row anomaly flags (from M07 findings,
+ * numeric Tukey IQR fences, and confirmed invalid numeric entries) plus missing-cell row index sets.
+ */
+export function buildExplorerRowFlags(
+  dataset: ImportedDataset,
+  profile: DatasetProfileSummary | null,
+  stats: DatasetStatisticalSummary | null,
+  insights: readonly DatasetInsight[],
+  missingValuePolicy: MissingValuePolicy = DEFAULT_MISSING_VALUE_POLICY,
+): ExplorerRowFlagsResult {
+  const rowFlagsMutable = new Map<
+    number,
+    {
+      highestSeverity: InsightSeverity;
+      flags: ExplorerCellFlag[];
+      findingIds: Set<string>;
+      seenKey: Set<string>;
+    }
+  >();
+  const missingRowIndices = new Set<number>();
+
+  const colById = new Map(dataset.columns.map((c) => [c.id, c]));
+
+  const pushFlag = (rowIndex: number, flag: ExplorerCellFlag) => {
+    let entry = rowFlagsMutable.get(rowIndex);
+    if (!entry) {
+      entry = {
+        highestSeverity: flag.severity,
+        flags: [],
+        findingIds: new Set<string>(),
+        seenKey: new Set<string>(),
+      };
+      rowFlagsMutable.set(rowIndex, entry);
+    }
+    entry.highestSeverity = higherSeverity(entry.highestSeverity, flag.severity);
+    if (flag.findingId) {
+      entry.findingIds.add(flag.findingId);
+    }
+    const dedupKey = `${flag.columnId}:${flag.kind}`;
+    if (!entry.seenKey.has(dedupKey)) {
+      entry.seenKey.add(dedupKey);
+      entry.flags.push(flag);
+    }
+  };
+
+  // 1. Index explicit record anomalies attached on Module 07 insights
+  for (let i = 0; i < insights.length; i += 1) {
+    const insight = insights[i]!;
+    if (!insight.recordAnomalies || insight.recordAnomalies.length === 0) continue;
+    const primaryColId = insight.affectedColumnIds[0] ?? '';
+    const primaryColName =
+      insight.affectedColumnNames[0] ??
+      colById.get(primaryColId)?.name ??
+      primaryColId;
+    const kind: 'outlier' | 'invalid_numeric' =
+      insight.id.startsWith('dq-invalid-numeric-') ? 'invalid_numeric' : 'outlier';
+
+    for (let j = 0; j < insight.recordAnomalies.length; j += 1) {
+      const sample = insight.recordAnomalies[j]!;
+      if (sample.rowIndex < 0 || sample.rowIndex >= dataset.rows.length) continue;
+      pushFlag(sample.rowIndex, {
+        columnId: primaryColId,
+        columnName: primaryColName,
+        kind,
+        severity: insight.severity,
+        reason: sample.reason,
+        findingId: insight.id,
+      });
+    }
+  }
+
+  // 2. Single O(N) pass to evaluate full-dataset IQR bounds and track missing rows
+  const compiledMissing = compileMissingPolicy(missingValuePolicy);
+
+  interface NumericCheck {
+    readonly colIndex: number;
+    readonly columnId: string;
+    readonly columnName: string;
+    readonly checkIqr: boolean;
+    readonly lower: number;
+    readonly upper: number;
+    readonly severity: InsightSeverity;
+    readonly findingId?: string;
+  }
+
+  const numericChecks: NumericCheck[] = [];
+  if (stats && stats.datasetId === dataset.id) {
+    for (let i = 0; i < stats.numericColumns.length; i += 1) {
+      const ns = stats.numericColumns[i]!;
+      const matchingIqr = insights.find((ins) => ins.id === `num-iqr-${ns.columnId}`);
+      const matchingInvalid = insights.find(
+        (ins) => ins.id === `dq-invalid-numeric-${ns.columnId}`,
+      );
+      const checkIqr =
+        ns.hasValidData &&
+        ns.validCount >= 4 &&
+        ns.q1 !== null &&
+        ns.q3 !== null &&
+        ns.iqr !== null &&
+        ns.iqr > 0;
+      const lower = checkIqr ? ns.q1! - 1.5 * ns.iqr! : 0;
+      const upper = checkIqr ? ns.q3! + 1.5 * ns.iqr! : 0;
+      numericChecks.push({
+        colIndex: ns.index,
+        columnId: ns.columnId,
+        columnName: ns.name,
+        checkIqr,
+        lower,
+        upper,
+        severity: matchingIqr?.severity ?? matchingInvalid?.severity ?? 'medium',
+        findingId: matchingIqr?.id ?? matchingInvalid?.id,
+      });
+    }
+  }
+
+  const numericCheckByColIdx = new Map<number, NumericCheck>();
+  for (let i = 0; i < numericChecks.length; i += 1) {
+    numericCheckByColIdx.set(numericChecks[i]!.colIndex, numericChecks[i]!);
+  }
+
+  const colCount = dataset.columns.length;
+  const shouldScanMissing = dataset.rows.length <= 200000;
+  if (shouldScanMissing) {
+    const profColIsNumeric = new Map<number, boolean>();
+    if (profile && profile.datasetId === dataset.id) {
+      for (const pc of profile.columns) {
+        profColIsNumeric.set(pc.index, pc.detectedType === 'numeric');
+      }
+    }
+
+    for (let r = 0; r < dataset.rows.length; r += 1) {
+      const row = dataset.rows[r];
+      if (!row) continue;
+      let rowHasMissing = false;
+      for (let c = 0; c < colCount; c += 1) {
+        const raw = c < row.length ? row[c] : undefined;
+        const missing = classifyMissingValue(raw, compiledMissing);
+        if (missing.kind !== 'present') {
+          rowHasMissing = true;
+          continue;
+        }
+        const check = numericCheckByColIdx.get(c);
+        if (check || profColIsNumeric.get(c)) {
+          const num = classifyNumericValue(raw);
+          if (!num.isValid || num.numericValue === undefined || !Number.isFinite(num.numericValue)) {
+            const col = dataset.columns[c]!;
+            pushFlag(r, {
+              columnId: col.id,
+              columnName: col.name,
+              kind: 'invalid_numeric',
+              severity: check?.severity ?? 'medium',
+              reason: `Non-numeric value "${formatCellValue(raw)}" in numeric column "${col.name}".`,
+              findingId: check?.findingId,
+            });
+          } else if (check && check.checkIqr) {
+            const v = num.numericValue;
+            if (v < check.lower || v > check.upper) {
+              pushFlag(r, {
+                columnId: check.columnId,
+                columnName: check.columnName,
+                kind: 'outlier',
+                severity: check.severity,
+                reason: `${v} lies outside Tukey 1.5× IQR fence [${check.lower.toFixed(2)}, ${check.upper.toFixed(2)}].`,
+                findingId: check.findingId,
+              });
+            }
+          }
+        }
+      }
+      if (rowHasMissing) {
+        missingRowIndices.add(r);
+      }
+    }
+  }
+
+  const rowFlags = new Map<number, ExplorerRowAnomalySummary>();
+  const flaggedRowIndices = new Set<number>();
+  for (const [rowIndex, entry] of rowFlagsMutable.entries()) {
+    flaggedRowIndices.add(rowIndex);
+    rowFlags.set(rowIndex, {
+      rowIndex,
+      highestSeverity: entry.highestSeverity,
+      flags: entry.flags,
+      findingIds: Array.from(entry.findingIds),
+    });
+  }
+
+  return {
+    rowFlags,
+    flaggedRowIndices,
+    missingRowIndices,
   };
 }

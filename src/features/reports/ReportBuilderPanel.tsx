@@ -9,14 +9,17 @@ import {
   Square,
   Table2,
 } from 'lucide-react';
+import { readAgencyPreferences } from '@/config/agencySettings';
 import {
-  buildDefaultSections,
   getChartConfigSignature,
-  REPORT_TYPE_META,
-  REPORT_TYPE_ORDER,
   type ActiveReportSources,
   type CreateReportInput,
-} from '@/engine/reports';
+} from '@/engine/reports/reportBuilder';
+import {
+  buildDefaultSections,
+  REPORT_TYPE_META,
+  REPORT_TYPE_ORDER,
+} from '@/engine/reports/reportTemplates';
 import type {
   ChartConfig,
   ReportSectionConfig,
@@ -101,11 +104,13 @@ export function ReportBuilderPanel({
         ? 'findings'
         : 'dataset';
 
+  const agencyPrefs = useMemo(() => readAgencyPreferences(), []);
+
   const initialReportType: ReportType =
     prefill?.reportType ??
     (initialSourceKind === 'case'
       ? 'investigation_dossier'
-      : 'dataset_analysis');
+      : agencyPrefs.defaultReportType);
 
   const [sourceKind, setSourceKind] =
     useState<ReportSourceKind>(initialSourceKind);
@@ -113,7 +118,18 @@ export function ReportBuilderPanel({
   const [reportType, setReportType] = useState<ReportType>(initialReportType);
   const [title, setTitle] = useState<string>('');
   const [subtitle, setSubtitle] = useState<string>('');
-  const [author, setAuthor] = useState<string>('');
+  const [author, setAuthor] = useState<string>(
+    agencyPrefs.defaultInvestigatorName,
+  );
+  const [investigatorRole, setInvestigatorRole] = useState<string>(
+    agencyPrefs.defaultInvestigatorRole,
+  );
+  const [caseReference, setCaseReference] = useState<string>(initialCaseId);
+  const [reportingDate, setReportingDate] = useState<string>(() =>
+    new Date().toISOString().slice(0, 10),
+  );
+  const [objectivesAndScope, setObjectivesAndScope] = useState<string>('');
+  const [recommendationsNote, setRecommendationsNote] = useState<string>('');
   const [introDescription, setIntroDescription] = useState<string>('');
 
   const [selectedFindingIds, setSelectedFindingIds] = useState<string[]>(() => {
@@ -200,6 +216,7 @@ export function ReportBuilderPanel({
       hasCharts: selectedChartKeys.length > 0,
       hasStats: allStatColumnIds.length > 0,
       hasFindings: sources.investigation.insights.length > 0,
+      includeTraceability: agencyPrefs.defaultIncludeTraceability,
     }),
   );
 
@@ -214,9 +231,11 @@ export function ReportBuilderPanel({
         hasCharts: selectedChartKeys.length > 0,
         hasStats: selectedStatColumnIds.length > 0,
         hasFindings: selectedFindingIds.length > 0,
+        includeTraceability: agencyPrefs.defaultIncludeTraceability,
       }),
     );
   }, [
+    agencyPrefs.defaultIncludeTraceability,
     reportType,
     activeCase,
     includeModule08Brief,
@@ -286,6 +305,11 @@ export function ReportBuilderPanel({
       title: title.trim() || undefined,
       subtitle: subtitle.trim() || undefined,
       author: author.trim() || undefined,
+      investigatorRole: investigatorRole.trim() || undefined,
+      caseReference: caseReference.trim() || undefined,
+      reportingDate: reportingDate.trim() || undefined,
+      objectivesAndScope: objectivesAndScope.trim() || undefined,
+      recommendationsNote: recommendationsNote.trim() || undefined,
       introDescription: introDescription.trim() || undefined,
       reportType,
       sourceKind,
@@ -550,6 +574,94 @@ export function ReportBuilderPanel({
                 onChange={(e) => setIntroDescription(e.target.value)}
                 placeholder="Purpose, audience, or investigation mandate…"
                 className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+          </div>
+          <div className="grid gap-3.5 md:grid-cols-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="builder-report-role"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Investigator Role
+              </label>
+              <input
+                id="builder-report-role"
+                type="text"
+                maxLength={100}
+                value={investigatorRole}
+                onChange={(e) => setInvestigatorRole(e.target.value)}
+                placeholder="Lead Forensic Analyst"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="builder-report-case-ref"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Case Reference
+              </label>
+              <input
+                id="builder-report-case-ref"
+                type="text"
+                maxLength={80}
+                value={caseReference}
+                onChange={(e) => setCaseReference(e.target.value)}
+                placeholder="CASE-001 or Docket ID"
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-2 font-mono text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="builder-report-date"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Reporting Date
+              </label>
+              <input
+                id="builder-report-date"
+                type="date"
+                maxLength={40}
+                value={reportingDate}
+                onChange={(e) => setReportingDate(e.target.value)}
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-2 font-mono text-[0.8125rem] text-[var(--dd-text-primary)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+          </div>
+          <div className="grid gap-3.5 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="builder-report-objectives"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Objectives &amp; Scope (Optional)
+              </label>
+              <textarea
+                id="builder-report-objectives"
+                rows={2}
+                maxLength={1200}
+                value={objectivesAndScope}
+                onChange={(e) => setObjectivesAndScope(e.target.value)}
+                placeholder="Define inquiry objectives, audited population boundaries, and hypotheses tested…"
+                className="w-full resize-y rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="builder-report-recommendations"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Recommendations (Optional)
+              </label>
+              <textarea
+                id="builder-report-recommendations"
+                rows={2}
+                maxLength={1200}
+                value={recommendationsNote}
+                onChange={(e) => setRecommendationsNote(e.target.value)}
+                placeholder="Remediation steps, follow-up verification owners, or control recommendations…"
+                className="w-full resize-y rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-3 py-2 text-[0.8125rem] text-[var(--dd-text-primary)] placeholder:text-[var(--dd-text-muted)] outline-none transition-colors focus:border-[var(--dd-accent-cyan-border)]"
               />
             </div>
           </div>

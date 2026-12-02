@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Edit3, FileText, Plus, Trash2, X } from 'lucide-react';
+import { Check, Crosshair, Edit3, FileText, Plus, Trash2, X } from 'lucide-react';
 import type { CaseNote, CaseNoteType, InvestigationCase } from '@/types';
 import { cn, formatCount } from '@/utils';
 import {
@@ -10,6 +10,8 @@ import {
 
 interface CaseJournalPanelProps {
   readonly caseItem: InvestigationCase;
+  readonly preselectedEvidenceId?: string | null;
+  readonly onFocusNoteOnWall?: (noteWallId: string) => void;
   readonly onAddNote: (input: {
     readonly type: CaseNoteType;
     readonly text: string;
@@ -34,6 +36,8 @@ interface CaseJournalPanelProps {
  */
 export function CaseJournalPanel({
   caseItem,
+  preselectedEvidenceId = null,
+  onFocusNoteOnWall,
   onAddNote,
   onEditNote,
   onDeleteNote,
@@ -42,6 +46,7 @@ export function CaseJournalPanel({
   const [noteType, setNoteType] = useState<CaseNoteType>('observation');
   const [noteText, setNoteText] = useState('');
   const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
+  const [filterType, setFilterType] = useState<'all' | CaseNoteType>('all');
 
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingType, setEditingType] = useState<CaseNoteType>('observation');
@@ -52,6 +57,20 @@ export function CaseJournalPanel({
   useEffect(() => {
     setConclusionDraft(caseItem.conclusion);
   }, [caseItem.id, caseItem.conclusion]);
+
+  useEffect(() => {
+    if (!preselectedEvidenceId) return;
+    setSelectedEvidenceIds((prev) =>
+      prev.includes(preselectedEvidenceId)
+        ? prev
+        : [...prev, preselectedEvidenceId],
+    );
+  }, [preselectedEvidenceId]);
+
+  const visibleNotes =
+    filterType === 'all'
+      ? caseItem.notes
+      : caseItem.notes.filter((n) => n.type === filterType);
 
   const evidenceById = new Map(caseItem.evidence.map((e) => [e.id, e]));
 
@@ -204,15 +223,54 @@ export function CaseJournalPanel({
           </div>
         </form>
 
-        {/* Recorded Journal Entries */}
+        {/* Filter Tabs & Recorded Journal Entries */}
+        {caseItem.notes.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[0.65rem]">
+            <button
+              type="button"
+              onClick={() => setFilterType('all')}
+              className={cn(
+                'cursor-pointer rounded-[var(--dd-radius-xs)] border px-2 py-0.5 transition-colors',
+                filterType === 'all'
+                  ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)]'
+                  : 'border-transparent text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+              )}
+            >
+              All ({caseItem.notes.length})
+            </button>
+            {NOTE_TYPE_ORDER.map((t) => {
+              const count = caseItem.notes.filter((n) => n.type === t).length;
+              return (
+                <button
+                  key={`filter-${t}`}
+                  type="button"
+                  onClick={() => setFilterType(t)}
+                  className={cn(
+                    'cursor-pointer rounded-[var(--dd-radius-xs)] border px-2 py-0.5 transition-colors',
+                    filterType === t
+                      ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-elevated)] text-[var(--dd-text-primary)]'
+                      : 'border-transparent text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                  )}
+                >
+                  {NOTE_TYPE_META[t].label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {caseItem.notes.length === 0 ? (
           <p className="rounded-[var(--dd-radius-sm)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/60 p-4 text-center text-[0.8125rem] text-[var(--dd-text-muted)]">
             No journal entries recorded yet. Add an observation, hypothesis,
             question, or conclusion above.
           </p>
+        ) : visibleNotes.length === 0 ? (
+          <p className="rounded-[var(--dd-radius-sm)] border border-dashed border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/60 p-4 text-center text-[0.8125rem] text-[var(--dd-text-muted)]">
+            No {NOTE_TYPE_META[filterType === 'all' ? 'observation' : filterType].label.toLowerCase()} entries recorded.
+          </p>
         ) : (
           <div className="divide-y divide-[var(--dd-border-subtle)] rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)]/70">
-            {caseItem.notes.map((note) => {
+            {visibleNotes.map((note) => {
               const meta = NOTE_TYPE_META[note.type];
               const isEditing = editingNoteId === note.id;
 
@@ -239,6 +297,16 @@ export function CaseJournalPanel({
 
                     {!isEditing && (
                       <div className="flex items-center gap-2.5">
+                        {onFocusNoteOnWall && (
+                          <button
+                            type="button"
+                            onClick={() => onFocusNoteOnWall(`note:${note.id}`)}
+                            className="inline-flex cursor-pointer items-center gap-1 font-mono text-[0.72rem] text-[var(--dd-accent-manila)] hover:underline"
+                          >
+                            <Crosshair className="h-3 w-3" aria-hidden="true" />
+                            <span>On Wall</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => startEditing(note)}

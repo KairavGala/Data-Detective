@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { REPORT_TYPE_META } from '@/engine/reports';
+import { REPORT_TYPE_META } from '@/engine/reports/reportTemplates';
 import type { InvestigationReport } from '@/types';
 import { formatReportDateTime } from './reportLabels';
 

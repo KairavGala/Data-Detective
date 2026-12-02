@@ -627,4 +627,46 @@ describe('Module 10 — Report Engine, Data Integrity & Real Multi-Page A4 PDF E
     expect(pdfRawText).toContain('offline_only.csv');
     expect(pdfRawText).not.toContain('EPISTEMIC NOTICE');
   });
+
+  it('compiles source traceability matrix and institutional metadata into preview and A4 PDF output', () => {
+    const sources = buildRichDataset('ds-inst', 'institutional_audit.csv');
+    const report = createReportFromSources(
+      [],
+      {
+        reportType: 'investigation_dossier',
+        sourceKind: 'dataset',
+        author: 'R. Vance',
+        investigatorRole: 'Principal Forensic Auditor',
+        caseReference: 'DOCKET-2026-88',
+        reportingDate: '2026-12-02',
+        objectivesAndScope:
+          'Verify variance concentration across regional operating accounts.',
+        recommendationsNote:
+          'Mandate dual-signature audit for invoices exceeding 3 sigma.',
+      },
+      sources,
+    );
+
+    const compiled = compileReportDocument(report, sources);
+    expect(compiled.report.investigatorRole).toBe('Principal Forensic Auditor');
+    expect(compiled.report.caseReference).toBe('DOCKET-2026-88');
+    expect(compiled.traceability.length).toBeGreaterThanOrEqual(2);
+    expect(
+      compiled.traceability.some(
+        (t) =>
+          t.category === 'dataset' && t.epistemicTier === 'observed_fact',
+      ),
+    ).toBe(true);
+    expect(
+      compiled.activeSections.some((s) => s.key === 'source_traceability'),
+    ).toBe(true);
+
+    const pdfResult = generateReportPdf(compiled);
+    const pdfRawText = new TextDecoder('latin1').decode(pdfResult.bytes);
+    expect(pdfRawText).toContain('Principal Forensic Auditor');
+    expect(pdfRawText).toContain('DOCKET-2026-88');
+    expect(pdfRawText).toContain('Objectives & Scope');
+    expect(pdfRawText).toContain('Source References & Evidence Traceability');
+    expect(pdfRawText).toContain('INVESTIGATOR RECOMMENDATIONS');
+  });
 });

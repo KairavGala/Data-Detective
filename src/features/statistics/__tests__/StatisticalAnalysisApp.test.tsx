@@ -203,4 +203,68 @@ describe('Module 04 — Statistical Analysis UI Integration', () => {
       within(analysisPage).getByTestId('unsupported-columns-section'),
     ).toHaveTextContent('Customer ID');
   });
+
+  it('supports forensic Benford, Outliers, Correlation, Temporal, Missingness lab modules and pins statistical findings to Investigation cases', async () => {
+    const user = userEvent.setup();
+    renderWorkspace('/');
+
+    const lines = ['Timestamp,Quantity,Amount,Region'];
+    for (let i = 1; i <= 36; i += 1) {
+      const hour = String((i * 2) % 24).padStart(2, '0');
+      const qty = i;
+      const amt = i === 15 ? 49800 : Number((14 * Math.pow(1.13, i)).toFixed(2));
+      const reg = i === 20 ? '' : i % 2 === 0 ? 'North' : 'South';
+      lines.push(`2025-10-${String(((i - 1) % 9) + 10).padStart(2, '0')} ${hour}:15:00,${qty},${amt},${reg}`);
+    }
+
+    await user.upload(
+      screen.getByTestId('evidence-file-input'),
+      createCsvFile('forensic_lab.csv', lines.join('\n')),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Import Dataset' }),
+    );
+    await screen.findByTestId('dataset-profiling-section');
+
+    await user.keyboard('ga');
+    const analysisPage = await screen.findByTestId('statistical-analysis-page');
+    const lab = within(analysisPage).getByTestId('statistics-lab-workbench');
+
+    // 1. Benford's Law module + methodological non-fraud disclaimer
+    expect(within(lab).getByTestId('stats-lab-benford')).toHaveTextContent(
+      /never constitutes proof of fraud/i,
+    );
+    expect(within(lab).getByTestId('benford-applicability-banner')).toBeInTheDocument();
+
+    // Pin Benford finding to Investigation Case
+    await user.click(within(lab).getByTestId('stats-pin-finding-btn'));
+    await waitFor(() => {
+      expect(within(lab).getByTestId('stats-pin-confirmation')).toHaveTextContent(
+        'Pinned to CASE-001',
+      );
+    });
+
+    // 2. Distribution & Outliers module
+    await user.click(within(lab).getByTestId('stats-lab-tab-outliers'));
+    expect(within(lab).getByTestId('stats-lab-outliers')).toHaveTextContent(
+      /Lower Fence/i,
+    );
+
+    // 3. Correlation module
+    await user.click(within(lab).getByTestId('stats-lab-tab-correlation'));
+    const corrPanel = within(lab).getByTestId('stats-lab-correlation');
+    expect(corrPanel).toHaveTextContent(/Quantity × Amount/i);
+    expect(corrPanel).toHaveTextContent(/Pairwise complete-case exclusion/i);
+
+    // 4. Temporal module
+    await user.click(within(lab).getByTestId('stats-lab-tab-temporal'));
+    const tempPanel = within(lab).getByTestId('stats-lab-temporal');
+    expect(tempPanel).toHaveTextContent(/24-Hour Timestamp Concentration/i);
+
+    // 5. Missingness module + MCAR/MAR/MNAR boundary
+    await user.click(within(lab).getByTestId('stats-lab-tab-missingness'));
+    const missPanel = within(lab).getByTestId('stats-lab-missingness');
+    expect(missPanel).toHaveTextContent(/cannot be concluded from observed cell counts/i);
+    expect(missPanel).toHaveTextContent('#20');
+  }, 15_000);
 });

@@ -15,7 +15,9 @@
   --color-dd-recessed: var(--dd-surface-recessed);
   --color-dd-surface: var(--dd-surface-primary);
   --color-dd-elevated: var(--dd-surface-elevated);
+  --color-dd-surface-high: var(--dd-surface-high);
   --color-dd-hover: var(--dd-surface-hover);
+  --color-dd-evidence: var(--dd-evidence-surface);
 
   --color-dd-ink: var(--dd-text-primary);
   --color-dd-ink-secondary: var(--dd-text-secondary);
@@ -23,11 +25,15 @@
 
   --color-dd-cyan: var(--dd-accent-cyan);
   --color-dd-cyan-hover: var(--dd-accent-cyan-hover);
+  --color-dd-manila: var(--dd-accent-manila);
+  --color-dd-manila-hover: var(--dd-accent-manila-hover);
   --color-dd-amber: var(--dd-accent-amber);
+  --color-dd-crimson: var(--dd-accent-crimson);
   --color-dd-teal: var(--dd-accent-teal);
   --color-dd-teal-hover: var(--dd-accent-teal-hover);
   --color-dd-verified: var(--dd-status-verified);
   --color-dd-warning: var(--dd-status-warning);
+  --color-dd-critical: var(--dd-status-critical);
   --color-dd-anomaly: var(--dd-status-anomaly);
   --color-dd-neutral: var(--dd-status-neutral);
 

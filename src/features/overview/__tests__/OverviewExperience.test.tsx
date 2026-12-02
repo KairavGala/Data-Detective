@@ -288,6 +288,7 @@ describe('Consolidation Batch 2 — State-Aware Overview & Intake Experience', (
       await user.click(chartTabs[1]!);
       expect(chartTabs[1]).toHaveAttribute('aria-selected', 'true');
     }
+    expect(chartPanel).toHaveTextContent(/Inspect Column/i);
 
     // 3. Live Evidence Inspector surfaces deterministic findings & allows selection
     const inspector = screen.getByTestId('overview-evidence-inspector');

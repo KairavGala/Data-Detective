@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BarChart3,
   RefreshCw,
+  Table2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DossierLabel } from '@/components/ui/DossierLabel';
@@ -22,7 +23,7 @@ import type {
   ProfilingStatus,
   StatisticalAnalysisStatus,
 } from '@/types';
-import { cn, formatCount } from '@/utils';
+import { cn, formatCount, formatPercentage, formatStatNumber } from '@/utils';
 
 interface OverviewChartPanelProps {
   readonly dataset: ImportedDataset;
@@ -120,6 +121,26 @@ export function OverviewChartPanel({
     }
   }
 
+  const activeNumericBaseline = useMemo(() => {
+    if (!activeChart || !stats) return null;
+    const targetColId =
+      activeChart.type === 'scatter' && activeChart.yColumnId
+        ? activeChart.yColumnId
+        : activeChart.xColumnId;
+    return (
+      stats.numericColumns.find((col) => col.columnId === targetColId) ?? null
+    );
+  }, [activeChart, stats]);
+
+  const activeCategoricalBaseline = useMemo(() => {
+    if (!activeChart || !stats || activeChart.type !== 'bar') return null;
+    return (
+      stats.categoricalColumns.find(
+        (col) => col.columnId === activeChart.xColumnId,
+      ) ?? null
+    );
+  }, [activeChart, stats]);
+
   return (
     <section
       aria-labelledby="overview-primary-chart-heading"
@@ -134,15 +155,30 @@ export function OverviewChartPanel({
       {/* Recessed Panel Header + Interactive Chart Switcher */}
       <div className="space-y-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/75 px-5 py-3.5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-0.5">
-            <DossierLabel
-              code="VISUAL EVIDENCE"
-              label={
-                activeChart
-                  ? getChartTypeMeta(activeChart.type).shortTag
-                  : 'Schema-Validated Charts'
-              }
-            />
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <DossierLabel
+                code="VISUAL EVIDENCE"
+                label={
+                  activeChart
+                    ? getChartTypeMeta(activeChart.type).shortTag
+                    : 'Schema-Validated Charts'
+                }
+              />
+              {activeChart && (
+                <span className="font-mono text-[0.65rem] text-[var(--dd-text-muted)] dd-tabular">
+                  X: <span className="text-[var(--dd-text-secondary)]">{activeChart.xAxisLabel}</span>
+                  {activeChart.yAxisLabel ? (
+                    <>
+                      {' · '}Y:{' '}
+                      <span className="text-[var(--dd-text-secondary)]">
+                        {activeChart.yAxisLabel}
+                      </span>
+                    </>
+                  ) : null}
+                </span>
+              )}
+            </div>
             <h3
               id="overview-primary-chart-heading"
               className="truncate text-[1rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
@@ -151,14 +187,25 @@ export function OverviewChartPanel({
             </h3>
           </div>
 
-          <Link
-            to="/visualizations"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.75rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-accent-cyan)] whitespace-nowrap"
-          >
-            <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Visualization Studio</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {activeChart && (
+              <Link
+                to={`/explorer?column=${encodeURIComponent(activeChart.xColumnId)}`}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 px-2.5 py-1.5 text-[0.75rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-text-primary)] whitespace-nowrap"
+              >
+                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Inspect Column</span>
+              </Link>
+            )}
+            <Link
+              to="/visualizations"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-primary)] px-2.5 py-1.5 text-[0.75rem] font-medium text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-accent-cyan-border)] hover:text-[var(--dd-accent-cyan)] whitespace-nowrap"
+            >
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Visualization Studio</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {/* Interactive Chart Selector Tabs */}
@@ -168,7 +215,7 @@ export function OverviewChartPanel({
             aria-label="Recommended dataset charts"
             className="flex flex-wrap items-center gap-1.5"
           >
-            {selectableCharts.map((chart) => {
+            {selectableCharts.map((chart, index) => {
               const isSelected = activeChart?.id === chart.id;
               const meta = getChartTypeMeta(chart.type);
               return (
@@ -179,12 +226,15 @@ export function OverviewChartPanel({
                   aria-selected={isSelected}
                   onClick={() => setSelectedChartId(chart.id)}
                   className={cn(
-                    'inline-flex max-w-[220px] cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-2.5 py-1 text-[0.725rem] font-medium transition-colors whitespace-nowrap',
+                    'inline-flex max-w-[240px] cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-2.5 py-1 text-[0.725rem] font-medium transition-colors whitespace-nowrap',
                     isSelected
                       ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
                       : 'border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-default)] hover:text-[var(--dd-text-primary)]',
                   )}
                 >
+                  <span className="shrink-0 font-mono text-[0.6rem] text-[var(--dd-text-muted)] dd-tabular">
+                    0{index + 1}
+                  </span>
                   <span className="shrink-0 font-mono text-[0.625rem] uppercase text-[var(--dd-accent-cyan)]">
                     {meta.shortTag}
                   </span>
@@ -311,17 +361,86 @@ export function OverviewChartPanel({
         )}
       </div>
 
-      {/* Recessed Telemetry & Provenance Footer */}
+      {/* Recessed Telemetry, Column Baseline & Provenance Footer */}
       {activeChart && prepared && prepared.status === 'ready' && (
-        <div className="flex flex-col gap-1 border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/65 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
-            {coverageParts.join(' · ')}
-          </div>
-          {activeChart.recommendationReason && (
-            <p className="truncate text-[0.725rem] text-[var(--dd-text-secondary)] sm:max-w-[58%] sm:text-right">
-              {activeChart.recommendationReason}
-            </p>
+        <div className="border-t border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/65">
+          {(activeNumericBaseline || activeCategoricalBaseline) && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--dd-border-subtle)] px-5 py-2 font-mono text-[0.6875rem] dd-tabular">
+              {activeNumericBaseline && activeNumericBaseline.hasValidData ? (
+                <>
+                  <span className="text-[var(--dd-accent-cyan)] uppercase">
+                    {activeNumericBaseline.name}:
+                  </span>
+                  <span className="text-[var(--dd-text-muted)]">
+                    Min{' '}
+                    <span className="text-[var(--dd-text-primary)]">
+                      {formatStatNumber(activeNumericBaseline.min)}
+                    </span>
+                  </span>
+                  <span className="text-[var(--dd-text-muted)]">
+                    Median{' '}
+                    <span className="text-[var(--dd-text-primary)]">
+                      {formatStatNumber(activeNumericBaseline.median)}
+                    </span>
+                  </span>
+                  <span className="text-[var(--dd-text-muted)]">
+                    Mean{' '}
+                    <span className="text-[var(--dd-text-primary)]">
+                      {formatStatNumber(activeNumericBaseline.mean)}
+                    </span>
+                  </span>
+                  <span className="text-[var(--dd-text-muted)]">
+                    Max{' '}
+                    <span className="text-[var(--dd-text-primary)]">
+                      {formatStatNumber(activeNumericBaseline.max)}
+                    </span>
+                  </span>
+                  <span className="text-[var(--dd-text-muted)]">
+                    IQR{' '}
+                    <span className="text-[var(--dd-text-primary)]">
+                      {formatStatNumber(activeNumericBaseline.iqr)}
+                    </span>
+                  </span>
+                </>
+              ) : activeCategoricalBaseline ? (
+                <>
+                  <span className="text-[var(--dd-accent-cyan)] uppercase">
+                    {activeCategoricalBaseline.name}:
+                  </span>
+                  <span className="text-[var(--dd-text-muted)]">
+                    Distinct{' '}
+                    <span className="text-[var(--dd-text-primary)]">
+                      {formatCount(activeCategoricalBaseline.distinctCount)}
+                    </span>
+                  </span>
+                  {activeCategoricalBaseline.mostFrequent && (
+                    <span className="text-[var(--dd-text-muted)]">
+                      Top{' '}
+                      <span className="text-[var(--dd-text-primary)]">
+                        {activeCategoricalBaseline.mostFrequent.values[0]} (
+                        {formatPercentage(
+                          activeCategoricalBaseline.mostFrequent.percentage,
+                          1,
+                        )}
+                        )
+                      </span>
+                    </span>
+                  )}
+                </>
+              ) : null}
+            </div>
           )}
+
+          <div className="flex flex-col gap-1 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
+              {coverageParts.join(' · ')}
+            </div>
+            {activeChart.recommendationReason && (
+              <p className="truncate text-[0.725rem] text-[var(--dd-text-secondary)] sm:max-w-[58%] sm:text-right">
+                {activeChart.recommendationReason}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </section>

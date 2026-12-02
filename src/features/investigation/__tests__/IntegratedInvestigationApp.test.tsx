@@ -258,10 +258,16 @@ describe('Module 09 — Integrated Investigation Center End-to-End Workflows', (
     });
     await user.click(attachStatBtns[0]!);
 
-    // Verify Evidence Board contains Verified items and deep link to Analysis/Explorer
+    // Verify Evidence Board contains Verified items, topology hub, inspector, and deep links
     expect(evidenceBoard).toHaveTextContent(/VERIFIED · Automated Finding/i);
     expect(evidenceBoard).toHaveTextContent(/VERIFIED · Dataset Column/i);
     expect(evidenceBoard).toHaveTextContent(/VERIFIED · Statistical Summary/i);
+    expect(
+      within(evidenceBoard).getByTestId('case-evidence-topology'),
+    ).toBeInTheDocument();
+    expect(
+      within(caseDetail).getByTestId('case-evidence-inspector'),
+    ).toHaveTextContent(/Shared-column links/i);
     expect(
       within(evidenceBoard).getByRole('link', { name: /Open in Explorer/i }),
     ).toHaveAttribute('href', expect.stringContaining('/explorer?column='));

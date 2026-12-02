@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PreparedHistogramData } from '@/types';
+import type { PreparedHistogramBin, PreparedHistogramData } from '@/types';
 import {
   formatCount,
   formatPercentage,
@@ -17,6 +17,8 @@ interface HistogramSvgProps {
   readonly yAxisLabel: string;
   readonly showLegend: boolean;
   readonly chartTitle: string;
+  readonly selectedBinLabel?: string | null;
+  readonly onSelectBin?: (bin: PreparedHistogramBin) => void;
 }
 
 export function HistogramSvg({
@@ -25,6 +27,8 @@ export function HistogramSvg({
   yAxisLabel,
   showLegend,
   chartTitle,
+  selectedBinLabel = null,
+  onSelectBin,
 }: HistogramSvgProps) {
   const { containerRef, width } = useChartWidth(560, 280);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -198,6 +202,7 @@ export function HistogramSvg({
               : 0;
           const y = marginTop + plotHeight - barH;
           const isActive = activeIndex === idx;
+          const isSelected = selectedBinLabel === bin.label;
 
           return (
             <g key={`bin-${idx}`}>
@@ -208,6 +213,7 @@ export function HistogramSvg({
                 height={plotHeight}
                 fill="transparent"
                 onMouseEnter={() => setActiveIndex(idx)}
+                onClick={onSelectBin ? () => onSelectBin(bin) : undefined}
               />
               {barH > 0 && (
                 <rect
@@ -217,22 +223,27 @@ export function HistogramSvg({
                   height={barH}
                   rx="1"
                   fill={
-                    isActive
-                      ? 'var(--dd-accent-cyan)'
-                      : 'rgba(50, 197, 207, 0.68)'
+                    isSelected
+                      ? 'var(--dd-accent-manila, #d4b996)'
+                      : isActive
+                        ? 'var(--dd-accent-cyan)'
+                        : 'rgba(50, 197, 207, 0.68)'
                   }
                   stroke={
-                    isActive
-                      ? 'var(--dd-text-primary)'
-                      : 'rgba(50, 197, 207, 0.92)'
+                    isSelected
+                      ? 'var(--dd-accent-cyan)'
+                      : isActive
+                        ? 'var(--dd-text-primary)'
+                        : 'rgba(50, 197, 207, 0.92)'
                   }
-                  strokeWidth={isActive ? '1.25' : '0.75'}
+                  strokeWidth={isSelected || isActive ? '1.5' : '0.75'}
                   tabIndex={0}
                   aria-label={`Bin ${bin.label}: ${formatCount(bin.count)}`}
                   className="cursor-pointer outline-none"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
                   onBlur={() => setActiveIndex(null)}
+                  onClick={onSelectBin ? () => onSelectBin(bin) : undefined}
                 />
               )}
               {xTickIndices.has(idx) && (

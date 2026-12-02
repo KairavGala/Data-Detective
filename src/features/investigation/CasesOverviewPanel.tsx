@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { readAgencyPreferences } from '@/config/agencySettings';
 import type { DatasetScopedAiBrief } from '@/context/InvestigationContext';
 import {
   DEFAULT_CASE_FILTER_OPTIONS,
@@ -73,7 +74,9 @@ export function CasesOverviewPanel({
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newPriority, setNewPriority] =
-    useState<InvestigationCasePriority>('medium');
+    useState<InvestigationCasePriority>(
+      () => readAgencyPreferences().defaultCasePriority,
+    );
   const [selectedFindingId, setSelectedFindingId] = useState<string>('');
   const [duplicateNotice, setDuplicateNotice] = useState<string | null>(null);
 

@@ -1,12 +1,20 @@
 import {
+  Code2,
   Columns3,
   Filter,
   RotateCcw,
+  Rows3,
   Search,
+  ShieldAlert,
   X,
 } from 'lucide-react';
-import type { ExplorerColumnDescriptor } from '@/engine/explorer';
-import type { ExplorerColumnFilter, ExplorerSortConfig } from '@/types';
+import { isClauseActive, type ExplorerColumnDescriptor } from '@/engine/explorer';
+import type {
+  ExplorerColumnFilter,
+  ExplorerFilterClause,
+  ExplorerSortConfig,
+  ExplorerTriageMode,
+} from '@/types';
 import { cn, formatCount } from '@/utils';
 
 interface ActiveFilterTag {
@@ -20,12 +28,21 @@ interface ExplorerToolbarProps {
   readonly onGlobalSearchChange: (value: string) => void;
   readonly columns: readonly ExplorerColumnDescriptor[];
   readonly columnFilters: Readonly<Record<string, ExplorerColumnFilter>>;
+  readonly clauses?: readonly ExplorerFilterClause[];
   readonly sort: ExplorerSortConfig | null;
   readonly activeFilterCount: number;
   readonly isFilterPanelOpen: boolean;
   readonly onToggleFilterPanel: () => void;
+  readonly isClauseBuilderOpen?: boolean;
+  readonly onToggleClauseBuilder?: () => void;
   readonly isColumnsPanelOpen: boolean;
   readonly onToggleColumnsPanel: () => void;
+  readonly triageMode?: ExplorerTriageMode;
+  readonly onChangeTriageMode?: (mode: ExplorerTriageMode) => void;
+  readonly flaggedRowCount?: number;
+  readonly missingRowCount?: number;
+  readonly compactDensity?: boolean;
+  readonly onToggleCompactDensity?: () => void;
   readonly visibleColumnCount: number;
   readonly totalColumnCount: number;
   readonly filteredRowCount: number;
@@ -81,12 +98,21 @@ export function ExplorerToolbar({
   onGlobalSearchChange,
   columns,
   columnFilters,
+  clauses = [],
   sort,
   activeFilterCount,
   isFilterPanelOpen,
   onToggleFilterPanel,
+  isClauseBuilderOpen = false,
+  onToggleClauseBuilder,
   isColumnsPanelOpen,
   onToggleColumnsPanel,
+  triageMode = 'all',
+  onChangeTriageMode,
+  flaggedRowCount = 0,
+  missingRowCount = 0,
+  compactDensity = false,
+  onToggleCompactDensity,
   visibleColumnCount,
   totalColumnCount,
   filteredRowCount,
@@ -101,6 +127,8 @@ export function ExplorerToolbar({
   for (const desc of columns) {
     colNameById.set(desc.column.id, desc.column.name);
   }
+
+  const activeClauseCount = clauses.filter(isClauseActive).length;
 
   const activeTags: ActiveFilterTag[] = [];
   if (globalSearch.trim().length > 0) {
@@ -130,9 +158,9 @@ export function ExplorerToolbar({
       className="dd-surface-primary overflow-hidden"
       data-testid="explorer-toolbar"
     >
-      <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4">
         {/* Global search input */}
-        <div className="relative flex-1 lg:max-w-md">
+        <div className="relative min-w-[240px] flex-1 max-w-md">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--dd-text-muted)]"
             aria-hidden="true"
@@ -159,6 +187,57 @@ export function ExplorerToolbar({
 
         {/* Action controls */}
         <div className="flex flex-wrap items-center gap-2">
+          {onChangeTriageMode && (
+            <div
+              role="group"
+              aria-label="Record triage view"
+              className="inline-flex rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] p-0.5 font-mono text-[0.72rem] dd-tabular"
+            >
+              <button
+                type="button"
+                aria-pressed={triageMode === 'all'}
+                onClick={() => onChangeTriageMode('all')}
+                className={cn(
+                  'min-h-[36px] sm:min-h-0 cursor-pointer rounded-[2px] px-2.5 py-1.5 transition-colors whitespace-nowrap',
+                  triageMode === 'all'
+                    ? 'bg-[var(--dd-surface-elevated)] font-medium text-[var(--dd-text-primary)]'
+                    : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                )}
+              >
+                All ({formatCount(totalRowCount)})
+              </button>
+              <button
+                type="button"
+                aria-pressed={triageMode === 'flagged'}
+                onClick={() => onChangeTriageMode('flagged')}
+                data-testid="explorer-triage-flagged"
+                className={cn(
+                  'inline-flex min-h-[36px] sm:min-h-0 cursor-pointer items-center gap-1 rounded-[2px] px-2.5 py-1.5 transition-colors whitespace-nowrap',
+                  triageMode === 'flagged'
+                    ? 'bg-[var(--dd-status-anomaly-dim)] font-medium text-[var(--dd-status-anomaly)]'
+                    : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                )}
+              >
+                <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                <span>Flagged ({formatCount(flaggedRowCount)})</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={triageMode === 'missing'}
+                onClick={() => onChangeTriageMode('missing')}
+                data-testid="explorer-triage-missing"
+                className={cn(
+                  'min-h-[36px] sm:min-h-0 cursor-pointer rounded-[2px] px-2.5 py-1.5 transition-colors whitespace-nowrap',
+                  triageMode === 'missing'
+                    ? 'bg-[var(--dd-status-warning-dim)] font-medium text-[var(--dd-status-warning)]'
+                    : 'text-[var(--dd-text-muted)] hover:text-[var(--dd-text-primary)]',
+                )}
+              >
+                Missing ({formatCount(missingRowCount)})
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={onToggleFilterPanel}
@@ -177,6 +256,26 @@ export function ExplorerToolbar({
             </span>
           </button>
 
+          {onToggleClauseBuilder && (
+            <button
+              type="button"
+              onClick={onToggleClauseBuilder}
+              aria-expanded={isClauseBuilderOpen}
+              data-testid="explorer-toggle-clauses"
+              className={cn(
+                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-3 py-2 font-mono text-[0.74rem] transition-colors whitespace-nowrap dd-tabular',
+                isClauseBuilderOpen || activeClauseCount > 0
+                  ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
+                  : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]',
+              )}
+            >
+              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                Query{activeClauseCount > 0 ? ` (${formatCount(activeClauseCount)})` : ''}
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onToggleColumnsPanel}
@@ -193,6 +292,24 @@ export function ExplorerToolbar({
               Columns ({formatCount(visibleColumnCount)}/{formatCount(totalColumnCount)})
             </span>
           </button>
+
+          {onToggleCompactDensity && (
+            <button
+              type="button"
+              aria-pressed={compactDensity}
+              onClick={onToggleCompactDensity}
+              title="Toggle row density"
+              className={cn(
+                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--dd-radius-sm)] border px-2.5 py-2 font-mono text-[0.72rem] transition-colors whitespace-nowrap',
+                compactDensity
+                  ? 'border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-text-primary)]'
+                  : 'border-[var(--dd-border-default)] bg-[var(--dd-surface-recessed)] text-[var(--dd-text-secondary)] hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]',
+              )}
+            >
+              <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{compactDensity ? 'Compact' : 'Standard'}</span>
+            </button>
+          )}
 
           {activeFilterCount > 0 && (
             <button

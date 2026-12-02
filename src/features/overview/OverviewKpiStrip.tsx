@@ -64,6 +64,29 @@ export function OverviewKpiStrip({
   const missingCount = profile ? profile.totalMissingCount : null;
   const missingPct = profile ? profile.overallMissingPercentage : null;
   const missingIsElevated = missingPct !== null && missingPct >= 5;
+  const populatedPct =
+    missingPct !== null ? Math.max(0, Math.min(100, 100 - missingPct)) : null;
+
+  const criticalOrHighCount = investigation
+    ? investigation.overview.bySeverity.critical +
+      investigation.overview.bySeverity.high
+    : 0;
+  const totalCells = profile ? profile.totalCells : dataset.rowCount * dataset.columnCount;
+
+  const totalFindings = investigation ? investigation.overview.totalFindings : 0;
+  const sev = investigation?.overview.bySeverity ?? {
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    info: 0,
+  };
+  const severitySummaryParts = [
+    sev.critical > 0 ? `${formatCount(sev.critical)} crit` : null,
+    sev.high > 0 ? `${formatCount(sev.high)} high` : null,
+    sev.medium > 0 ? `${formatCount(sev.medium)} med` : null,
+    sev.low + sev.info > 0 ? `${formatCount(sev.low + sev.info)} note` : null,
+  ].filter((p): p is string => p !== null);
 
   return (
     <section
@@ -71,9 +94,27 @@ export function OverviewKpiStrip({
       data-testid="overview-kpi-strip"
       className="dd-surface-primary overflow-hidden"
     >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/75 px-4 py-2 font-mono text-[0.625rem] uppercase tracking-[0.09em] text-[var(--dd-text-muted)] dd-tabular">
+        <span>INTELLIGENCE SNAPSHOT // REAL SESSION TELEMETRY</span>
+        <div className="flex flex-wrap items-center gap-3">
+          {investigation && severitySummaryParts.length > 0 && (
+            <span className="text-[var(--dd-text-secondary)]">
+              Severity: {severitySummaryParts.join(' · ')}
+            </span>
+          )}
+          <span>
+            {investigation
+              ? `${formatCount(investigation.overview.affectedColumnCount)}/${formatCount(dataset.columnCount)} columns flagged · ${formatCount(totalFindings)} findings`
+              : profile
+                ? `${formatCount(totalCells)} cells indexed`
+                : 'Initializing local metrics'}
+          </span>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 divide-y divide-[var(--dd-border-subtle)] sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
         {/* 1. Total Records */}
-        <div className="relative flex flex-col justify-between gap-2 px-4 py-3.5">
+        <div className="relative flex flex-col justify-between gap-2.5 px-4 py-3.5">
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--dd-accent-cyan),transparent_75%)] opacity-75"
             aria-hidden="true"
@@ -87,13 +128,13 @@ export function OverviewKpiStrip({
               aria-hidden="true"
             />
           </div>
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <div className="font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] text-[var(--dd-text-primary)] dd-tabular">
               {formatCount(dataset.rowCount)}
             </div>
             <div className="truncate font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
-              {formatCount(dataset.columnCount)} columns ·{' '}
-              {dataset.fileType.toUpperCase()}
+              {formatCount(dataset.columnCount)} cols ·{' '}
+              {formatCount(totalCells)} cells
             </div>
           </div>
         </div>
@@ -162,15 +203,22 @@ export function OverviewKpiStrip({
               </div>
             ) : (
               <>
-                <div
-                  className={cn(
-                    'font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] dd-tabular',
-                    hasGenuineAnomalies
-                      ? 'text-[var(--dd-accent-amber)]'
-                      : 'text-[var(--dd-text-primary)]',
+                <div className="flex items-baseline justify-between gap-2">
+                  <div
+                    className={cn(
+                      'font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] dd-tabular',
+                      hasGenuineAnomalies
+                        ? 'text-[var(--dd-accent-amber)]'
+                        : 'text-[var(--dd-text-primary)]',
+                    )}
+                  >
+                    {anomalyCount !== null ? formatCount(anomalyCount) : '—'}
+                  </div>
+                  {hasGenuineAnomalies && criticalOrHighCount > 0 && (
+                    <span className="font-mono text-[0.625rem] uppercase text-[var(--dd-status-anomaly)] dd-tabular">
+                      {formatCount(criticalOrHighCount)} high/crit
+                    </span>
                   )}
-                >
-                  {anomalyCount !== null ? formatCount(anomalyCount) : '—'}
                 </div>
                 <div className="truncate font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
                   {investigation
@@ -222,19 +270,42 @@ export function OverviewKpiStrip({
               </div>
             ) : (
               <>
-                <div
-                  className={cn(
-                    'font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] dd-tabular',
-                    qualityIsWarning
-                      ? 'text-[var(--dd-accent-amber)]'
-                      : 'text-[var(--dd-text-primary)]',
+                <div className="flex items-baseline justify-between gap-2">
+                  <div
+                    className={cn(
+                      'font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] dd-tabular',
+                      qualityIsWarning
+                        ? 'text-[var(--dd-accent-amber)]'
+                        : 'text-[var(--dd-text-primary)]',
+                    )}
+                  >
+                    {qualityScore !== null ? `${qualityScore}/100` : '—'}
+                  </div>
+                  {profile && (
+                    <span className="font-mono text-[0.625rem] uppercase text-[var(--dd-text-secondary)]">
+                      {profile.quality.grade}
+                    </span>
                   )}
-                >
-                  {qualityScore !== null ? `${qualityScore}/100` : '—'}
                 </div>
+                {qualityScore !== null && (
+                  <div
+                    className="mt-1.5 h-[2px] w-full overflow-hidden bg-[var(--dd-border-subtle)]"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className={cn(
+                        'h-full',
+                        qualityIsWarning
+                          ? 'bg-[var(--dd-accent-amber)]'
+                          : 'bg-[var(--dd-accent-cyan)]',
+                      )}
+                      style={{ width: `${Math.max(4, Math.min(100, qualityScore))}%` }}
+                    />
+                  </div>
+                )}
                 <div className="truncate font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
                   {profile
-                    ? `${profile.quality.grade} · ${formatCount(profile.warnings.length)} warning${profile.warnings.length === 1 ? '' : 's'}`
+                    ? `${formatCount(profile.warnings.length)} schema warning${profile.warnings.length === 1 ? '' : 's'}`
                     : profilingStatus === 'error'
                       ? 'Profiling error'
                       : 'Pending profile'}
@@ -279,19 +350,42 @@ export function OverviewKpiStrip({
               </div>
             ) : (
               <>
-                <div
-                  className={cn(
-                    'font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] dd-tabular',
-                    missingIsElevated
-                      ? 'text-[var(--dd-accent-amber)]'
-                      : 'text-[var(--dd-text-primary)]',
+                <div className="flex items-baseline justify-between gap-2">
+                  <div
+                    className={cn(
+                      'font-mono text-[1.45rem] font-semibold leading-none tracking-[-0.02em] dd-tabular',
+                      missingIsElevated
+                        ? 'text-[var(--dd-accent-amber)]'
+                        : 'text-[var(--dd-text-primary)]',
+                    )}
+                  >
+                    {missingCount !== null ? formatCount(missingCount) : '—'}
+                  </div>
+                  {missingPct !== null && (
+                    <span className="font-mono text-[0.625rem] text-[var(--dd-text-muted)] dd-tabular">
+                      {missingPct.toFixed(1)}%
+                    </span>
                   )}
-                >
-                  {missingCount !== null ? formatCount(missingCount) : '—'}
                 </div>
+                {populatedPct !== null && (
+                  <div
+                    className="mt-1.5 h-[2px] w-full overflow-hidden bg-[var(--dd-border-subtle)]"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className={cn(
+                        'h-full',
+                        missingIsElevated
+                          ? 'bg-[var(--dd-accent-amber)]'
+                          : 'bg-[var(--dd-status-verified)]',
+                      )}
+                      style={{ width: `${populatedPct}%` }}
+                    />
+                  </div>
+                )}
                 <div className="truncate font-mono text-[0.6875rem] text-[var(--dd-text-muted)] dd-tabular">
-                  {missingPct !== null
-                    ? `${missingPct.toFixed(1)}% of dataset cells`
+                  {populatedPct !== null
+                    ? `${populatedPct.toFixed(1)}% cells populated`
                     : 'Awaiting profile'}
                 </div>
               </>

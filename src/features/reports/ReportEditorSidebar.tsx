@@ -19,7 +19,7 @@ import {
   updateReportSectionTitle,
   updateReportSelections,
   type ActiveReportSources,
-} from '@/engine/reports';
+} from '@/engine/reports/reportBuilder';
 import type {
   ChartConfig,
   CompiledReportDocument,
@@ -186,7 +186,7 @@ export function ReportEditorSidebar({
   return (
     <aside
       data-testid="report-editor-sidebar"
-      className="dd-surface-primary overflow-hidden"
+      className="dd-surface-primary min-w-0 overflow-hidden"
     >
       <div className="h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan-border),transparent_65%)]" />
       <div className="flex flex-col gap-4 p-4">
@@ -212,11 +212,11 @@ export function ReportEditorSidebar({
             )}
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onDuplicate}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
+              className="inline-flex min-h-[36px] sm:min-h-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-surface-elevated)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-secondary)] transition-colors hover:border-[var(--dd-border-strong)] hover:text-[var(--dd-text-primary)]"
             >
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               Duplicate
@@ -224,7 +224,7 @@ export function ReportEditorSidebar({
             <button
               type="button"
               onClick={onDelete}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly-dim)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-status-anomaly)]/20"
+              className="inline-flex min-h-[36px] sm:min-h-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--dd-radius-sm)] border border-[var(--dd-status-anomaly-border)] bg-[var(--dd-status-anomaly-dim)] px-2.5 py-1.5 font-mono text-[0.71875rem] text-[var(--dd-text-primary)] transition-colors hover:bg-[var(--dd-status-anomaly)]/20"
             >
               <Trash2
                 className="h-3.5 w-3.5 text-[var(--dd-status-anomaly)]"
@@ -290,7 +290,7 @@ export function ReportEditorSidebar({
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'cursor-pointer whitespace-nowrap rounded-[var(--dd-radius-sm)] px-2 py-1.5 font-mono text-[0.71875rem] font-medium transition-colors',
+                'min-h-[36px] sm:min-h-0 cursor-pointer whitespace-nowrap rounded-[var(--dd-radius-sm)] px-2 py-1.5 font-mono text-[0.71875rem] font-medium transition-colors',
                 activeTab === tab.id
                   ? 'border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-accent-cyan-dim)] text-[var(--dd-accent-cyan)]'
                   : 'border border-transparent text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]',
@@ -326,7 +326,7 @@ export function ReportEditorSidebar({
                           toggleReportSection(curr, sec.key),
                         )
                       }
-                      className="cursor-pointer rounded p-1 text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
+                      className="min-h-[32px] min-w-[32px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center cursor-pointer rounded p-1 text-[var(--dd-text-secondary)] hover:text-[var(--dd-text-primary)]"
                     >
                       {sec.enabled ? (
                         <Eye className="h-3.5 w-3.5 text-[var(--dd-accent-cyan)]" />
@@ -445,6 +445,102 @@ export function ReportEditorSidebar({
               />
             </div>
 
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <label
+                  htmlFor="editor-role"
+                  className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+                >
+                  Role
+                </label>
+                <input
+                  id="editor-role"
+                  type="text"
+                  maxLength={100}
+                  value={report.investigatorRole ?? ''}
+                  onChange={(e) =>
+                    onUpdateReport((curr) =>
+                      updateReportMetadata(curr, {
+                        investigatorRole: e.target.value,
+                      }),
+                    )
+                  }
+                  placeholder="Lead Analyst"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 text-[0.78125rem] text-[var(--dd-text-primary)] outline-none placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="editor-case-ref"
+                  className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+                >
+                  Case Ref
+                </label>
+                <input
+                  id="editor-case-ref"
+                  type="text"
+                  maxLength={80}
+                  value={report.caseReference ?? ''}
+                  onChange={(e) =>
+                    onUpdateReport((curr) =>
+                      updateReportMetadata(curr, {
+                        caseReference: e.target.value,
+                      }),
+                    )
+                  }
+                  placeholder="CASE-001"
+                  className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 font-mono text-[0.78125rem] text-[var(--dd-text-primary)] outline-none placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)]"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="editor-reporting-date"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Reporting Date
+              </label>
+              <input
+                id="editor-reporting-date"
+                type="date"
+                maxLength={40}
+                value={report.reportingDate ?? ''}
+                onChange={(e) =>
+                  onUpdateReport((curr) =>
+                    updateReportMetadata(curr, {
+                      reportingDate: e.target.value,
+                    }),
+                  )
+                }
+                className="w-full rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 font-mono text-[0.78125rem] text-[var(--dd-text-primary)] outline-none focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="editor-objectives"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Objectives &amp; Scope
+              </label>
+              <textarea
+                id="editor-objectives"
+                rows={2}
+                maxLength={1200}
+                value={report.objectivesAndScope ?? ''}
+                onChange={(e) =>
+                  onUpdateReport((curr) =>
+                    updateReportMetadata(curr, {
+                      objectivesAndScope: e.target.value,
+                    }),
+                  )
+                }
+                placeholder="Investigation scope & objectives tested…"
+                className="w-full resize-y rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+
             <div className="space-y-1">
               <label
                 htmlFor="editor-intro"
@@ -513,6 +609,30 @@ export function ReportEditorSidebar({
                   )
                 }
                 placeholder="Optional concluding statement grounded in evidence…"
+                className="w-full resize-y rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label
+                htmlFor="editor-recommendations"
+                className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]"
+              >
+                Recommendations Note
+              </label>
+              <textarea
+                id="editor-recommendations"
+                rows={2}
+                maxLength={1200}
+                value={report.recommendationsNote ?? ''}
+                onChange={(e) =>
+                  onUpdateReport((curr) =>
+                    updateReportMetadata(curr, {
+                      recommendationsNote: e.target.value,
+                    }),
+                  )
+                }
+                placeholder="Next audit checks, controls, or escalation steps…"
                 className="w-full resize-y rounded-[var(--dd-radius-sm)] border border-[var(--dd-border-default)] bg-[var(--dd-bg-canvas)] px-2.5 py-1.5 text-[0.8125rem] text-[var(--dd-text-primary)] outline-none placeholder:text-[var(--dd-text-muted)] focus:border-[var(--dd-accent-cyan-border)]"
               />
             </div>

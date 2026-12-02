@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatasetProvider, useDataset } from '@/context/DatasetContext';
+import { InvestigationProvider } from '@/context/InvestigationContext';
 import {
   AiAssistantPage,
   resetAssistantSessionCache,
@@ -499,5 +500,75 @@ describe('Module 08 Frontend — AI Investigation & Intelligence Workspace', () 
     expect(
       await screen.findByTestId('assistant-no-dataset-state'),
     ).toBeInTheDocument();
+  });
+
+  it('supports epistemological classification, hypothesis triage (accept/review/reject), statistical limitation probes, and case journal promotion', async () => {
+    const user = userEvent.setup();
+    const datasetA = makeSyntheticDataset('ds-hyp', 'orders_hyp.csv');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url === '/api/ai/health') return createHealthResponse();
+      return createBriefResponse('dq-missing-col-1');
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/assistant']}>
+        <DatasetProvider>
+          <InvestigationProvider>
+            <DatasetTestControls datasetA={datasetA} />
+            <Routes>
+              <Route path="/assistant" element={<AiAssistantPage />} />
+              <Route path="/investigation" element={<InvestigationCenterPage />} />
+            </Routes>
+          </InvestigationProvider>
+        </DatasetProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByTestId('load-dataset-a'));
+    await screen.findByTestId('ai-assistant-workspace');
+
+    // Epistemic classification legend and statistical limitation probe buttons are visible
+    expect(screen.getByTestId('ai-epistemic-legend')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: /Explain Statistical Limitations/i }),
+    );
+    const promptBox = screen.getByLabelText(
+      /Interrogate Aggregate Findings/i,
+    ) as HTMLTextAreaElement;
+    expect(promptBox.value).toContain('methodological limitations');
+
+    // Generate brief to populate Hypothesis Workbench
+    const generateBtn = screen.getByTestId('generate-brief-button');
+    await waitFor(() => expect(generateBtn).not.toBeDisabled());
+    await user.click(generateBtn);
+    await screen.findByTestId('ai-investigation-brief');
+
+    const workbench = screen.getByTestId('ai-hypothesis-workbench');
+    expect(workbench).toHaveTextContent(/Supporting \/ Corroborating Evidence/i);
+    expect(workbench).toHaveTextContent(
+      /Contradicting \/ Competing Explanations & Gaps/i,
+    );
+
+    // Triage hypothesis as Accepted -> promotes badge tier & counts
+    await user.click(screen.getByTestId('triage-accept-conn:conn-1'));
+    expect(screen.getByTestId('hypothesis-card-conn:conn-1')).toHaveAttribute(
+      'data-triage-status',
+      'accepted',
+    );
+    expect(workbench).toHaveTextContent('1 accepted');
+
+    // Promote accepted hypothesis into a new Investigation Case cleanly in memory
+    await user.click(screen.getByTestId('promote-hypothesis-case-conn:conn-1'));
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('save-hypothesis-journal-conn:conn-1'),
+      ).toHaveTextContent('Logged to Case Journal');
+    });
+
+    // Privacy check: zero raw row or case persistence in web storage
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
   });
 });

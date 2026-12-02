@@ -9,7 +9,7 @@ import {
   Table2,
   TerminalSquare,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { DossierLabel } from '@/components/ui/DossierLabel';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
@@ -24,8 +24,11 @@ import {
 import { DatasetProfilingSection } from '@/features/profiling';
 import { useReducedMotion } from '@/hooks';
 import { formatCount } from '@/utils';
+import { OverviewActivityTimeline } from './OverviewActivityTimeline';
 import { OverviewChartPanel } from './OverviewChartPanel';
+import { OverviewCommandHeader } from './OverviewCommandHeader';
 import { OverviewEvidenceInspector } from './OverviewEvidenceInspector';
+import { OverviewFeaturedInvestigation } from './OverviewFeaturedInvestigation';
 import { OverviewKpiStrip } from './OverviewKpiStrip';
 
 const MAX_MB = Math.round(APP_CONFIG.intake.maxFileSizeBytes / (1024 * 1024));
@@ -81,6 +84,7 @@ export function OverviewPage() {
   } = useDataset();
   const investigationCtx = useOptionalInvestigation();
   const reportsCtx = useOptionalReports();
+  const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const [showIntakeWhileLoaded, setShowIntakeWhileLoaded] = useState(false);
 
@@ -240,12 +244,22 @@ export function OverviewPage() {
   // Real live signals from existing contexts (never fabricated)
   const investigationSummary = reportsCtx?.activeSources?.investigation ?? null;
   const recommendedCharts = reportsCtx?.recommendedCharts ?? [];
-  const activeCasesCount = investigationCtx
-    ? investigationCtx.currentDatasetCases.filter((c) => !c.archived).length
-    : 0;
+  const activeCases = investigationCtx
+    ? [...investigationCtx.currentDatasetCases]
+        .filter((c) => !c.archived)
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+    : [];
+  const archivedCases = investigationCtx
+    ? investigationCtx.currentDatasetCases.filter((c) => c.archived)
+    : [];
+  const activeCasesCount = activeCases.length;
   const hasVerifiedAiBrief = Boolean(investigationCtx?.verifiedAiBrief);
+  const aiBriefGeneratedAt =
+    investigationCtx?.verifiedAiBrief?.meta?.generatedAt ?? null;
+  const currentDatasetReports = reportsCtx?.currentDatasetReports ?? [];
+  const sessionReportsCount = reportsCtx ? reportsCtx.allReports.length : 0;
 
-  // Strictly factual metadata for workspace launch cards
+  // Strictly factual metadata for recent workspace launch cards
   const explorerMeta = `${formatCount(activeDataset.rowCount)} rows · ${formatCount(activeDataset.columnCount)} columns`;
 
   const statisticsMeta = statisticalSummary
@@ -279,10 +293,22 @@ export function OverviewPage() {
         ? 'Profiling failed — retry below'
         : 'Ready for anomaly inspection';
 
+  const assistantMeta = hasVerifiedAiBrief
+    ? 'Verified AI brief ready for session'
+    : investigationSummary
+      ? `${formatCount(investigationSummary.overview.totalFindings)} findings available for aggregate brief`
+      : 'Aggregate-only Q&A & brief engine';
+
+  const reportsMeta =
+    sessionReportsCount > 0
+      ? `${formatCount(sessionReportsCount)} session dossier${sessionReportsCount === 1 ? '' : 's'} compiled`
+      : `${formatCount(recommendedCharts.length)} chart${recommendedCharts.length === 1 ? '' : 's'} ready for A4 dossier`;
+
   const workspaceCards = [
     {
       id: 'explorer',
-      title: 'Explorer',
+      title: 'Data Explorer',
+      subtitle: 'Row & Column Inspection',
       path: '/explorer',
       icon: Table2,
       metadata: explorerMeta,
@@ -292,6 +318,7 @@ export function OverviewPage() {
     {
       id: 'analysis',
       title: 'Statistics',
+      subtitle: 'Statistical Analysis',
       path: '/analysis',
       icon: Activity,
       metadata: statisticsMeta,
@@ -301,6 +328,7 @@ export function OverviewPage() {
     {
       id: 'visualizations',
       title: 'Visualizations',
+      subtitle: 'Visualization Studio',
       path: '/visualizations',
       icon: BarChart3,
       metadata: visualizationsMeta,
@@ -310,13 +338,39 @@ export function OverviewPage() {
     {
       id: 'investigation',
       title: 'Investigation',
+      subtitle: 'Investigation Room',
       path: '/investigation',
       icon: Crosshair,
       metadata: investigationMeta,
       description:
         'Review deterministic findings, anomalies, evidence boards, and cases.',
     },
+    {
+      id: 'assistant',
+      title: 'AI Sentry',
+      subtitle: 'AI Assistant',
+      path: '/assistant',
+      icon: TerminalSquare,
+      metadata: assistantMeta,
+      description:
+        'Generate evidence-grounded briefs and ask bounded aggregate dataset questions.',
+    },
+    {
+      id: 'reports',
+      title: 'Report Studio',
+      subtitle: 'Reports & Export',
+      path: '/reports',
+      icon: FileText,
+      metadata: reportsMeta,
+      description:
+        'Compile structured case dossiers with real charts and export multi-page A4 PDFs.',
+    },
   ] as const;
+
+  const anomalyCount = investigationSummary
+    ? investigationSummary.overview.statisticalOutlierCount +
+      investigationSummary.overview.dataQualityIssueCount
+    : null;
 
   return (
     <PageContainer width="wide">
@@ -324,9 +378,25 @@ export function OverviewPage() {
         data-testid="overview-loaded-workspace"
         className="dd-anim-file-enter space-y-5"
       >
-        {/* 1. Active Dataset Command Header */}
+        {/* 1. Central Command Header */}
+        <OverviewCommandHeader
+          dataset={activeDataset}
+          profile={datasetProfile}
+          profilingStatus={profilingStatus}
+          statisticsStatus={statisticsStatus}
+          investigation={investigationSummary}
+          activeCases={activeCases}
+          onRequestIngest={() => setShowIntakeWhileLoaded(true)}
+          onCreateCase={investigationCtx?.createCase}
+          onRerunAnalysis={recomputeStatistics}
+        />
+
+        {/* Dataset Provenance & Lifecycle Controls */}
         <ActiveDatasetBanner
           dataset={activeDataset}
+          profile={datasetProfile}
+          profilingStatus={profilingStatus}
+          anomalyCount={anomalyCount}
           onClearDataset={handleClear}
           onRequestReplace={() => setShowIntakeWhileLoaded(true)}
           isReplaceOpen={showIntakeWhileLoaded}
@@ -340,7 +410,7 @@ export function OverviewPage() {
           />
         )}
 
-        {/* 2. Real 5-Metric Forensic Telemetry Rail */}
+        {/* 2. Intelligence Snapshot Telemetry Strip */}
         <OverviewKpiStrip
           dataset={activeDataset}
           profile={datasetProfile}
@@ -352,9 +422,19 @@ export function OverviewPage() {
           onRetryAnalysis={recomputeStatistics}
         />
 
-        {/* 3. Primary Two-Column Investigation Command Deck: Interactive Chart + Evidence Inspector */}
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-stretch">
-          <div className="xl:col-span-8">
+        {/* 3. Master Asymmetrical Command Grid: Featured Case + Viz Deck | Alerts + Activity */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+          <div className="space-y-5 xl:col-span-8">
+            <OverviewFeaturedInvestigation
+              dataset={activeDataset}
+              profile={datasetProfile}
+              stats={statisticalSummary}
+              investigation={investigationSummary}
+              activeCases={activeCases}
+              archivedCases={archivedCases}
+              onStartCaseClick={() => navigate('/investigation')}
+            />
+
             <OverviewChartPanel
               dataset={activeDataset}
               profile={datasetProfile}
@@ -366,19 +446,31 @@ export function OverviewPage() {
               onRetryStatistics={recomputeStatistics}
             />
           </div>
-          <div className="xl:col-span-4">
+
+          <div className="space-y-5 xl:col-span-4">
             <OverviewEvidenceInspector
               investigation={investigationSummary}
               profilingStatus={profilingStatus}
               statisticsStatus={statisticsStatus}
               statisticsError={statisticsError}
               hasVerifiedAiBrief={hasVerifiedAiBrief}
+              activeCases={activeCases}
               onRetryAnalysis={recomputeStatistics}
+            />
+
+            <OverviewActivityTimeline
+              dataset={activeDataset}
+              profile={datasetProfile}
+              stats={statisticalSummary}
+              investigation={investigationSummary}
+              activeCases={activeCases}
+              sessionReports={currentDatasetReports}
+              aiBriefGeneratedAt={aiBriefGeneratedAt}
             />
           </div>
         </div>
 
-        {/* 4. Analytical Workspace Module Rail */}
+        {/* 4. Recent Workspaces & Analytical Module Launcher (All 6 Workspaces) */}
         <section
           aria-labelledby="workspace-modules-heading"
           data-testid="overview-workspace-cards"
@@ -386,7 +478,7 @@ export function OverviewPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dd-border-subtle)] bg-[var(--dd-surface-recessed)]/75 px-5 py-3">
             <div className="flex flex-wrap items-center gap-3">
-              <DossierLabel code="COMMAND CENTRE" label="Analytical Modules" />
+              <DossierLabel code="RECENT WORKSPACES" label="Analytical Modules" />
               <h3
                 id="workspace-modules-heading"
                 className="text-[0.9375rem] font-semibold tracking-[-0.015em] text-[var(--dd-text-primary)]"
@@ -394,35 +486,19 @@ export function OverviewPage() {
                 Analytical Workspace
               </h3>
             </div>
-
-            <div className="flex flex-wrap items-center gap-4 text-[0.75rem]">
-              <Link
-                to="/assistant"
-                className="inline-flex items-center gap-1.5 text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-accent-cyan)] whitespace-nowrap"
-              >
-                <TerminalSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>AI Assistant</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/reports"
-                className="inline-flex items-center gap-1.5 text-[var(--dd-text-secondary)] transition-colors hover:text-[var(--dd-accent-cyan)] whitespace-nowrap"
-              >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reports &amp; Export</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
+            <span className="font-mono text-[0.65rem] text-[var(--dd-text-muted)] dd-tabular">
+              6 Workspaces Bound to {activeDataset.fileName}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-[var(--dd-border-subtle)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div className="grid grid-cols-1 gap-px bg-[var(--dd-border-subtle)] sm:grid-cols-2 lg:grid-cols-3">
             {workspaceCards.map((card) => {
               const Icon = card.icon;
               return (
                 <Link
                   key={card.id}
                   to={card.path}
-                  className="group flex flex-col justify-between gap-2.5 p-4 transition-colors duration-150 hover:bg-[var(--dd-surface-elevated)]"
+                  className="group flex flex-col justify-between gap-2.5 bg-[var(--dd-surface-primary)] p-4 transition-colors duration-150 hover:bg-[var(--dd-surface-elevated)]"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
@@ -431,9 +507,14 @@ export function OverviewPage() {
                           className="h-3.5 w-3.5 shrink-0 text-[var(--dd-accent-cyan)]"
                           aria-hidden="true"
                         />
-                        <h4 className="truncate text-[0.875rem] font-semibold text-[var(--dd-text-primary)]">
-                          {card.title}
-                        </h4>
+                        <div className="min-w-0">
+                          <h4 className="truncate text-[0.875rem] font-semibold text-[var(--dd-text-primary)]">
+                            {card.title}
+                          </h4>
+                          <span className="block font-mono text-[0.6rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)]">
+                            {card.subtitle}
+                          </span>
+                        </div>
                       </div>
                       <ArrowUpRight
                         className="h-3.5 w-3.5 shrink-0 text-[var(--dd-text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--dd-accent-cyan)]"

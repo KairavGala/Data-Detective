@@ -23,11 +23,9 @@ import {
   type StagedReportChartsHandoff,
 } from '@/context/ReportContext';
 import {
-  generateReportPdf,
-  triggerBrowserPdfDownload,
   validateChartConfigsForDataset,
   type CreateReportInput,
-} from '@/engine/reports';
+} from '@/engine/reports/reportBuilder';
 import type {
   InvestigationReport,
   ReportSourceKind,
@@ -335,6 +333,9 @@ function ReportsPageContent() {
           window.setTimeout(resolve, 10);
         });
         const compiled = compileReport(targetReport);
+        const { generateReportPdf, triggerBrowserPdfDownload } = await import(
+          '@/engine/reports/pdfExporter'
+        );
         const result = generateReportPdf(compiled);
         triggerBrowserPdfDownload(result);
         setExportStatus({
@@ -785,8 +786,8 @@ function ReportsPageContent() {
 
         {/* Mode 3: Split Editor + A4 Document Preview */}
         {mode === 'editor' && activeReport && compiledActiveReport && (
-          <div className="grid items-start gap-6 xl:grid-cols-[340px_1fr]">
-            <div className="xl:sticky xl:top-6">
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[340px_1fr]">
+            <div className="min-w-0 xl:sticky xl:top-6">
               <ReportEditorSidebar
                 report={activeReport}
                 compiled={compiledActiveReport}
@@ -804,7 +805,7 @@ function ReportsPageContent() {
               />
             </div>
 
-            <div className="min-w-0 rounded-[var(--dd-radius-md)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 p-4 sm:p-6">
+            <div className="min-w-0 overflow-hidden rounded-[var(--dd-radius-md)] border border-[var(--dd-border-subtle)] bg-[var(--dd-bg-canvas)]/70 p-2.5 sm:p-6">
               <ReportA4Preview compiled={compiledActiveReport} />
             </div>
           </div>

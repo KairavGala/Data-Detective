@@ -14,11 +14,18 @@ import {
 import { Link } from 'react-router-dom';
 import { DossierLabel } from '@/components/ui/DossierLabel';
 import { StatusIndicator } from '@/components/ui/StatusIndicator';
-import type { ImportedDataset } from '@/types';
+import type {
+  DatasetProfileSummary,
+  ImportedDataset,
+  ProfilingStatus,
+} from '@/types';
 import { cn, formatBytes, formatCount, formatTimestamp } from '@/utils';
 
 interface ActiveDatasetBannerProps {
   readonly dataset: ImportedDataset;
+  readonly profile?: DatasetProfileSummary | null;
+  readonly profilingStatus?: ProfilingStatus;
+  readonly anomalyCount?: number | null;
   readonly onClearDataset: () => void;
   readonly onRequestReplace: () => void;
   readonly isReplaceOpen?: boolean;
@@ -59,6 +66,9 @@ const QUICK_LAUNCH_ACTIONS = [
  */
 export function ActiveDatasetBanner({
   dataset,
+  profile = null,
+  profilingStatus = 'idle',
+  anomalyCount = null,
   onClearDataset,
   onRequestReplace,
   isReplaceOpen = false,
@@ -66,6 +76,32 @@ export function ActiveDatasetBanner({
   const [confirmingClear, setConfirmingClear] = useState(false);
 
   const fileTypeLabel = dataset.fileType.toUpperCase();
+  const hasAnomalies = anomalyCount !== null && anomalyCount > 0;
+
+  const schemaBreakdown = profile
+    ? [
+        profile.typeDistribution.numeric > 0
+          ? `${formatCount(profile.typeDistribution.numeric)} num`
+          : null,
+        profile.typeDistribution.categorical > 0
+          ? `${formatCount(profile.typeDistribution.categorical)} cat`
+          : null,
+        profile.typeDistribution.date > 0
+          ? `${formatCount(profile.typeDistribution.date)} date`
+          : null,
+        profile.typeDistribution.boolean > 0
+          ? `${formatCount(profile.typeDistribution.boolean)} bool`
+          : null,
+        profile.typeDistribution.identifier > 0
+          ? `${formatCount(profile.typeDistribution.identifier)} id`
+          : null,
+        profile.typeDistribution.unknown > 0
+          ? `${formatCount(profile.typeDistribution.unknown)} other`
+          : null,
+      ]
+        .filter((item): item is string => item !== null)
+        .join(' · ')
+    : null;
 
   return (
     <section
@@ -73,11 +109,16 @@ export function ActiveDatasetBanner({
       className="dd-surface-elevated relative overflow-hidden"
     >
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,var(--dd-accent-cyan),rgba(50,197,207,0.22)_45%,transparent_80%)]"
+        className={cn(
+          'pointer-events-none absolute inset-x-0 top-0 h-px',
+          hasAnomalies
+            ? 'bg-[linear-gradient(90deg,var(--dd-accent-amber),rgba(50,197,207,0.28)_48%,transparent_82%)]'
+            : 'bg-[linear-gradient(90deg,var(--dd-accent-cyan),rgba(50,197,207,0.22)_45%,transparent_80%)]',
+        )}
         aria-hidden="true"
       />
 
-      {/* Band 1: Evidence Identity, Provenance Telemetry & Lifecycle Controls */}
+      {/* Band 1: Case & Evidence Identity, Provenance Telemetry & Lifecycle Controls */}
       <div className="flex flex-col gap-3.5 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <div
@@ -88,14 +129,23 @@ export function ActiveDatasetBanner({
           </div>
 
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <DossierLabel code="ACTIVE EVIDENCE" label={fileTypeLabel} />
               <StatusIndicator tone="verified" label="Active Dataset" />
+              {hasAnomalies && (
+                <StatusIndicator
+                  tone="warning"
+                  label={`${formatCount(anomalyCount)} ${anomalyCount === 1 ? 'anomaly' : 'anomalies'} flagged`}
+                />
+              )}
               {dataset.warnings.length > 0 && (
                 <StatusIndicator
                   tone="warning"
                   label={`${dataset.warnings.length} intake notice${dataset.warnings.length === 1 ? '' : 's'}`}
                 />
+              )}
+              {profilingStatus === 'profiling' && !profile && (
+                <StatusIndicator tone="analytical" label="Profiling Schema" />
               )}
             </div>
 
@@ -115,6 +165,14 @@ export function ActiveDatasetBanner({
                 <span>
                   {fileTypeLabel} ({formatBytes(dataset.fileSizeBytes)})
                 </span>
+                {schemaBreakdown && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[var(--dd-accent-cyan)]">
+                      {schemaBreakdown}
+                    </span>
+                  </>
+                )}
                 {dataset.sheetName && (
                   <>
                     <span aria-hidden="true">·</span>

@@ -39,6 +39,7 @@ import { cn, formatCount } from '@/utils';
 import { CaseDetailView } from './CaseDetailView';
 import { CasesOverviewPanel } from './CasesOverviewPanel';
 import { InsightCard, type LinkedCaseRef } from './InsightCard';
+import { InvestigationEvidenceMap } from './InvestigationEvidenceMap';
 import {
   CATEGORY_META,
   CATEGORY_ORDER,
@@ -108,7 +109,13 @@ function InvestigationCenterContent() {
     reopenCaseById,
     attachFinding,
     addEvidence,
+    updateEvidence,
     removeEvidence,
+    addRelationship,
+    updateRelationship,
+    removeRelationship,
+    updateWallPositions,
+    updateWallViewport,
     addNote,
     editNote,
     deleteNote,
@@ -428,8 +435,24 @@ function InvestigationCenterContent() {
           onArchive={() => archiveCaseById(selectedCase.id)}
           onReopen={() => reopenCaseById(selectedCase.id)}
           onAddEvidence={(item) => addEvidence(selectedCase.id, item)}
+          onUpdateEvidence={(evidenceId, updates) =>
+            updateEvidence(selectedCase.id, evidenceId, updates)
+          }
           onRemoveEvidence={(evidenceId) =>
             removeEvidence(selectedCase.id, evidenceId)
+          }
+          onAddRelationship={(input) => addRelationship(selectedCase.id, input)}
+          onUpdateRelationship={(relationshipId, updates) =>
+            updateRelationship(selectedCase.id, relationshipId, updates)
+          }
+          onRemoveRelationship={(relationshipId) =>
+            removeRelationship(selectedCase.id, relationshipId)
+          }
+          onSaveWallPositions={(positions) =>
+            updateWallPositions(selectedCase.id, positions)
+          }
+          onSaveWallViewport={(viewport) =>
+            updateWallViewport(selectedCase.id, viewport)
           }
           onAddNote={(input) => addNote(selectedCase.id, input)}
           onEditNote={(noteId, updates) =>
@@ -823,6 +846,20 @@ function InvestigationCenterContent() {
             </div>
           </dl>
         </section>
+
+        {/* Band 1.5: Central Dataset Signal & Relationship Board (real column <-> finding <-> case links only) */}
+        <InvestigationEvidenceMap
+          profile={datasetProfile}
+          insights={investigationSummary.insights}
+          activeCases={currentDatasetCases}
+          onFocusFinding={(findingId) => {
+            const next = new URLSearchParams(searchParams);
+            next.set('finding', findingId);
+            setSearchParams(next, { replace: true });
+          }}
+          onOpenCase={openCaseById}
+          onCreateCaseFromFinding={handleCreateCaseFromFinding}
+        />
 
         {/* Band 2: Forensic Split Workbench — Automated Findings Stream (8 cols) + Docked Cases & AI Rail (4 cols) */}
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">

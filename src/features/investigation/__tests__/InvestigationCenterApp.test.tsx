@@ -83,6 +83,12 @@ describe('Module 07 — Investigation Center UI & Cross-Module Navigation', () =
     expect(overviewStrip).toHaveTextContent(/Statistical Outliers/i);
     expect(overviewStrip).toHaveTextContent(/Notable Observations/i);
 
+    // Central Signal Topology Evidence Board renders real column/signal links
+    const evidenceMap = within(workspace).getByTestId(
+      'investigation-evidence-map',
+    );
+    expect(evidenceMap).toHaveTextContent(/Dataset Signal Topology/i);
+
     // Grouped category sections render cleanly
     expect(
       within(workspace).getByTestId('investigation-category-group-data_quality'),
@@ -212,5 +218,5 @@ describe('Module 07 — Investigation Center UI & Cross-Module Navigation', () =
         screen.getByTestId('investigation-no-dataset-state'),
       ).toBeInTheDocument();
     });
-  }, 15_000);
+  }, 20_000);
 });

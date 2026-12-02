@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { WorkspaceHeader } from '@/components/layout/WorkspaceHeader';
 import { DossierLabel } from '@/components/ui/DossierLabel';
@@ -20,6 +20,7 @@ import {
   buildQuestionInvestigationContext,
   HARD_MAX_CONTEXT_CHARS,
 } from '@/engine/assistant';
+import { buildCaseAiRequest } from '@/engine/cases';
 import { analyzeDatasetInsights } from '@/engine/investigation';
 import type {
   AiBriefGenerationData,
@@ -27,17 +28,26 @@ import type {
   AiDatasetQuestionHistoryItem,
   AiHealthStatus,
   AiInvestigationResponseMeta,
+  CaseAiAnalysisRecord,
   DatasetInsight,
 } from '@/types';
 import { formatCount } from '@/utils';
 import {
   AiInvestigationClientError,
   fetchAiHealth,
+  requestCaseAnalysis,
   requestDatasetAnswer,
   requestInvestigationBrief,
 } from './aiInvestigationClient';
+import { AiCaseContextPanel } from './AiCaseContextPanel';
+import {
+  AiHypothesisWorkbench,
+  type HypothesisTriageStatus,
+  type StructuredHypothesisItem,
+} from './AiHypothesisWorkbench';
 import { AskDatasetPanel } from './AskDatasetPanel';
 import { ConnectedFindingsSection } from './ConnectedFindingsSection';
+import { EpistemicLegendBar } from './EpistemicClassification';
 import { InvestigationBriefSection } from './InvestigationBriefSection';
 import { RecommendedInvestigationsSection } from './RecommendedInvestigationsSection';
 
@@ -48,6 +58,8 @@ interface ActiveSessionCache {
   readonly briefData: AiBriefGenerationData | null;
   readonly briefMeta: AiInvestigationResponseMeta | null;
   readonly turns: readonly AiConversationTurn[];
+  readonly triageMap: Readonly<Record<string, HypothesisTriageStatus>>;
+  readonly savedJournalIds: readonly string[];
 }
 
 /**
@@ -104,8 +116,15 @@ export function AiAssistantPage() {
     recomputeStatistics,
   } = useDataset();
 
+  const [searchParams] = useSearchParams();
   const investigationCtx = useOptionalInvestigation();
   const publishAiBrief = investigationCtx?.publishAiBrief;
+  const currentDatasetCases = useMemo(
+    () =>
+      (investigationCtx?.currentDatasetCases ?? []).filter((c) => !c.archived),
+    [investigationCtx?.currentDatasetCases],
+  );
+  const requestedCaseId = searchParams.get('caseId') ?? searchParams.get('case');
 
   const datasetSessionKey =
     activeDataset && datasetProfile
@@ -210,12 +229,59 @@ export function AiAssistantPage() {
   const [questionInput, setQuestionInput] = useState<string>('');
   const [questionSubmitting, setQuestionSubmitting] = useState<boolean>(false);
 
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(() => {
+    if (requestedCaseId) return requestedCaseId;
+    return currentDatasetCases[0]?.id ?? null;
+  });
+  const [scopeQuestionsToCase, setScopeQuestionsToCase] =
+    useState<boolean>(true);
+  const [caseAnalysisLoading, setCaseAnalysisLoading] =
+    useState<boolean>(false);
+  const [caseAnalysisError, setCaseAnalysisError] = useState<string | null>(
+    null,
+  );
+  const [triageMap, setTriageMap] = useState<
+    Readonly<Record<string, HypothesisTriageStatus>>
+  >(() =>
+    datasetSessionKey && activeSessionCache?.sessionKey === datasetSessionKey
+      ? activeSessionCache.triageMap
+      : {},
+  );
+  const [savedJournalIds, setSavedJournalIds] = useState<readonly string[]>(() =>
+    datasetSessionKey && activeSessionCache?.sessionKey === datasetSessionKey
+      ? activeSessionCache.savedJournalIds
+      : [],
+  );
+
   const briefAbortRef = useRef<AbortController | null>(null);
   const questionAbortRef = useRef<AbortController | null>(null);
+  const caseAbortRef = useRef<AbortController | null>(null);
   const briefInFlightRef = useRef<boolean>(false);
   const questionInFlightRef = useRef<boolean>(false);
+  const caseInFlightRef = useRef<boolean>(false);
   const currentSessionKeyRef = useRef<string | null>(datasetSessionKey);
   const turnCounterRef = useRef<number>(0);
+
+  const selectedCase = useMemo(() => {
+    if (!currentDatasetCases.length) return null;
+    if (selectedCaseId) {
+      const exact = currentDatasetCases.find((c) => c.id === selectedCaseId);
+      if (exact) return exact;
+    }
+    return selectedCaseId === null ? null : (currentDatasetCases[0] ?? null);
+  }, [currentDatasetCases, selectedCaseId]);
+
+  // Keep selectedCaseId aligned if `?caseId=` is specified or cases arrive
+  useEffect(() => {
+    if (requestedCaseId && currentDatasetCases.some((c) => c.id === requestedCaseId)) {
+      setSelectedCaseId(requestedCaseId);
+      return;
+    }
+    if (selectedCaseId === null && currentDatasetCases.length > 0 && !requestedCaseId) {
+      // Auto-select first open case when cases are newly added on initial load
+      return;
+    }
+  }, [requestedCaseId, currentDatasetCases, selectedCaseId]);
 
   // Strict dataset lifecycle invalidation: replace, clear, or reprofile immediately
   // aborts in-flight requests and removes all stale dataset-specific AI state.
@@ -225,18 +291,25 @@ export function AiAssistantPage() {
     briefAbortRef.current = null;
     questionAbortRef.current?.abort();
     questionAbortRef.current = null;
+    caseAbortRef.current?.abort();
+    caseAbortRef.current = null;
     briefInFlightRef.current = false;
     questionInFlightRef.current = false;
+    caseInFlightRef.current = false;
 
     setBriefLoading(false);
     setBriefError(null);
     setQuestionSubmitting(false);
+    setCaseAnalysisLoading(false);
+    setCaseAnalysisError(null);
 
     if (!datasetSessionKey) {
       activeSessionCache = null;
       setBriefData(null);
       setBriefMeta(null);
       setTurns([]);
+      setTriageMap({});
+      setSavedJournalIds([]);
       setQuestionInput('');
       return;
     }
@@ -245,11 +318,15 @@ export function AiAssistantPage() {
       setBriefData(activeSessionCache.briefData);
       setBriefMeta(activeSessionCache.briefMeta);
       setTurns(activeSessionCache.turns);
+      setTriageMap(activeSessionCache.triageMap);
+      setSavedJournalIds(activeSessionCache.savedJournalIds);
     } else {
       activeSessionCache = null;
       setBriefData(null);
       setBriefMeta(null);
       setTurns([]);
+      setTriageMap({});
+      setSavedJournalIds([]);
       setQuestionInput('');
     }
   }, [datasetSessionKey]);
@@ -258,12 +335,19 @@ export function AiAssistantPage() {
   // and publish the verified brief to InvestigationContext for Module 09.
   useEffect(() => {
     if (!datasetSessionKey) return;
-    if (briefData || turns.length > 0) {
+    if (
+      briefData ||
+      turns.length > 0 ||
+      Object.keys(triageMap).length > 0 ||
+      savedJournalIds.length > 0
+    ) {
       activeSessionCache = {
         sessionKey: datasetSessionKey,
         briefData,
         briefMeta,
         turns,
+        triageMap,
+        savedJournalIds,
       };
     }
     if (briefData && activeDataset && datasetProfile && publishAiBrief) {
@@ -279,6 +363,8 @@ export function AiAssistantPage() {
     briefData,
     briefMeta,
     turns,
+    triageMap,
+    savedJournalIds,
     activeDataset,
     datasetProfile,
     publishAiBrief,
@@ -289,6 +375,7 @@ export function AiAssistantPage() {
     return () => {
       briefAbortRef.current?.abort();
       questionAbortRef.current?.abort();
+      caseAbortRef.current?.abort();
     };
   }, []);
 
@@ -352,6 +439,198 @@ export function AiAssistantPage() {
       });
   }, [briefContext, datasetSessionKey]);
 
+  // Focused Case Hypothesis Analysis (`mode: 'case'`) via existing privacy-safe pipeline
+  const handleAnalyzeCase = useCallback(() => {
+    if (
+      !selectedCase ||
+      !datasetProfile ||
+      !statisticalSummary ||
+      !investigationSummary ||
+      !investigationCtx ||
+      !datasetSessionKey
+    ) {
+      return;
+    }
+    if (caseInFlightRef.current) return;
+
+    caseAbortRef.current?.abort();
+    const controller = new AbortController();
+    caseAbortRef.current = controller;
+    caseInFlightRef.current = true;
+
+    const targetKey = datasetSessionKey;
+    const targetCaseId = selectedCase.id;
+    setCaseAnalysisLoading(true);
+    setCaseAnalysisError(null);
+
+    const caseQuestion =
+      questionInput.trim() ||
+      `Analyze the pinned evidence and findings for "${selectedCase.title}". Generate structured interpretations, competing explanations, and verification next steps.`;
+
+    let built;
+    try {
+      built = buildCaseAiRequest({
+        caseItem: selectedCase,
+        profile: datasetProfile,
+        stats: statisticalSummary,
+        investigation: investigationSummary,
+        userQuestion: caseQuestion,
+        existingBrief:
+          briefData && activeDataset
+            ? {
+                datasetId: activeDataset.id,
+                profiledAt: datasetProfile.profiledAt,
+                data: briefData,
+              }
+            : null,
+      });
+    } catch (err: unknown) {
+      caseInFlightRef.current = false;
+      setCaseAnalysisLoading(false);
+      setCaseAnalysisError(
+        err instanceof Error ? err.message : 'Unable to prepare case context.',
+      );
+      return;
+    }
+
+    void requestCaseAnalysis(
+      {
+        context: built.context,
+        caseInfo: built.caseInfo,
+      },
+      controller.signal,
+    )
+      .then((result) => {
+        if (
+          controller.signal.aborted ||
+          currentSessionKeyRef.current !== targetKey
+        ) {
+          return;
+        }
+        const record: CaseAiAnalysisRecord = {
+          id: `case-ai-${Date.now()}`,
+          generatedAt: result.meta.generatedAt,
+          question: caseQuestion,
+          model: result.meta.model,
+          durationMs: result.meta.durationMs,
+          contextCharCount: result.meta.contextCharCount,
+          data: result.data,
+        };
+        investigationCtx.saveCaseAiAnalysis(targetCaseId, record);
+        setCaseAnalysisError(null);
+      })
+      .catch((err: unknown) => {
+        if (
+          controller.signal.aborted ||
+          currentSessionKeyRef.current !== targetKey
+        ) {
+          return;
+        }
+        setCaseAnalysisError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to analyze active case hypotheses.',
+        );
+      })
+      .finally(() => {
+        if (caseAbortRef.current === controller) {
+          caseInFlightRef.current = false;
+          setCaseAnalysisLoading(false);
+        }
+      });
+  }, [
+    activeDataset,
+    briefData,
+    datasetProfile,
+    datasetSessionKey,
+    investigationCtx,
+    investigationSummary,
+    questionInput,
+    selectedCase,
+    statisticalSummary,
+  ]);
+
+  const handleSetTriage = useCallback(
+    (hypothesisId: string, decision: HypothesisTriageStatus) => {
+      setTriageMap((prev) => ({
+        ...prev,
+        [hypothesisId]: decision,
+      }));
+    },
+    [],
+  );
+
+  const handleSaveToCaseJournal = useCallback(
+    (hypothesis: StructuredHypothesisItem, decision: HypothesisTriageStatus) => {
+      if (!selectedCase || !investigationCtx) return;
+
+      const decisionPrefix =
+        decision === 'accepted'
+          ? '[Investigator-Verified Conclusion]'
+          : decision === 'needs_review'
+            ? '[Flagged for Review]'
+            : decision === 'rejected'
+              ? '[Rejected AI Hypothesis]'
+              : '[AI Hypothesis Draft]';
+
+      const supportLine = hypothesis.supportingEvidence[0]
+        ? ` Supporting: ${hypothesis.supportingEvidence[0]}`
+        : '';
+      const counterLine = hypothesis.contradictingOrGaps[0]
+        ? ` Caveat/Alternative: ${hypothesis.contradictingOrGaps[0]}`
+        : '';
+
+      const matchingEvidenceIds = selectedCase.evidence
+        .filter(
+          (ev) =>
+            (ev.findingId && hypothesis.findingIds.includes(ev.findingId)) ||
+            (ev.columnIds &&
+              ev.columnIds.some((cid) => hypothesis.columnIds.includes(cid))),
+        )
+        .map((ev) => ev.id);
+
+      investigationCtx.addNote(selectedCase.id, {
+        type: decision === 'accepted' ? 'conclusion' : 'hypothesis',
+        text: `${decisionPrefix} ${hypothesis.title}: ${hypothesis.statement}${supportLine}${counterLine}`,
+        supportingEvidenceIds: matchingEvidenceIds,
+      });
+
+      setSavedJournalIds((prev) =>
+        prev.includes(hypothesis.id) ? prev : [...prev, hypothesis.id],
+      );
+    },
+    [investigationCtx, selectedCase],
+  );
+
+  const handlePromoteToNewCase = useCallback(
+    (hypothesis: StructuredHypothesisItem, decision: HypothesisTriageStatus) => {
+      if (!investigationCtx) return;
+
+      const initialFindings = hypothesis.findingIds
+        .map((id) => findingsById.get(id))
+        .filter((f): f is DatasetInsight => f !== undefined);
+
+      const created = investigationCtx.createCase({
+        title: hypothesis.title.slice(0, 120),
+        description: hypothesis.statement,
+        priority: decision === 'accepted' ? 'high' : 'medium',
+        initialFindings,
+      });
+
+      if (created?.caseItem) {
+        setSelectedCaseId(created.caseItem.id);
+        investigationCtx.addNote(created.caseItem.id, {
+          type: decision === 'accepted' ? 'conclusion' : 'hypothesis',
+          text: `${decision === 'accepted' ? '[Investigator-Verified Conclusion]' : '[AI Hypothesis]'} ${hypothesis.statement} Next check: ${hypothesis.nextVerificationStep}`,
+        });
+        setSavedJournalIds((prev) =>
+          prev.includes(hypothesis.id) ? prev : [...prev, hypothesis.id],
+        );
+      }
+    },
+    [findingsById, investigationCtx],
+  );
+
   // Explicit user-triggered Question submission (duplicate submission locked)
   const submitQuestionInternal = useCallback(
     (questionText: string, existingTurnId?: string) => {
@@ -399,11 +678,22 @@ export function AiAssistantPage() {
 
       setQuestionSubmitting(true);
 
+      const caseScopeText =
+        selectedCase && scopeQuestionsToCase
+          ? `[Active Case: ${selectedCase.title} (${selectedCase.status}) · ${selectedCase.findingIds.length} findings · ${selectedCase.evidence.length} pinned evidence]`
+          : '';
+      const baseBrief = briefData?.brief.executiveSummary ?? '';
+      const combinedSummary = [caseScopeText, baseBrief]
+        .filter(Boolean)
+        .join(' ')
+        .trim()
+        .slice(0, 750);
+
       void requestDatasetAnswer(
         {
           question: trimmed,
           context: questionContext,
-          briefSummary: briefData?.brief.executiveSummary.slice(0, 750),
+          briefSummary: combinedSummary || undefined,
           history: priorHistory,
         },
         controller.signal,
@@ -477,7 +767,14 @@ export function AiAssistantPage() {
           }
         });
     },
-    [briefData, datasetSessionKey, questionContext, turns],
+    [
+      briefData,
+      datasetSessionKey,
+      questionContext,
+      scopeQuestionsToCase,
+      selectedCase,
+      turns,
+    ],
   );
 
   const handleRetryTurn = useCallback(
@@ -802,6 +1099,22 @@ export function AiAssistantPage() {
           </section>
         )}
 
+        {/* Epistemological Standards Legend & Case Context Rail */}
+        <EpistemicLegendBar />
+
+        <AiCaseContextPanel
+          datasetCases={currentDatasetCases}
+          selectedCase={selectedCase}
+          onSelectCaseId={setSelectedCaseId}
+          scopeQuestionsToCase={scopeQuestionsToCase}
+          onToggleScopeQuestionsToCase={setScopeQuestionsToCase}
+          onAnalyzeCase={handleAnalyzeCase}
+          caseAnalysisLoading={caseAnalysisLoading}
+          caseAnalysisError={caseAnalysisError}
+          isServiceAvailable={isServiceAvailable}
+          onInsertPrompt={(prompt) => setQuestionInput(prompt)}
+        />
+
         {/* Brief Prompt / Loading / Result */}
         {!briefData && !briefLoading && !briefError && (
           <section
@@ -824,7 +1137,7 @@ export function AiAssistantPage() {
                 above to synthesize schema profiling signals, statistical
                 summaries, and automated findings into an executive brief,
                 cross-finding hypotheses, and validated workspace navigation
-                recommendations. Or ask a direct question in the Q&A panel below.
+                recommendations. Or ask a direct question in the Q&amp;A panel below.
               </p>
             </div>
           </section>
@@ -871,6 +1184,22 @@ export function AiAssistantPage() {
             />
           </div>
         )}
+
+        {/* Hypothesis Triage & Supporting/Contradicting Evidence Workbench */}
+        <AiHypothesisWorkbench
+          briefData={briefData}
+          selectedCase={selectedCase}
+          profile={datasetProfile}
+          findingsById={findingsById}
+          allFindings={investigationSummary.insights}
+          triageMap={triageMap}
+          savedJournalIds={new Set(savedJournalIds)}
+          onSetTriage={handleSetTriage}
+          onSaveToCaseJournal={handleSaveToCaseJournal}
+          onPromoteToNewCase={
+            investigationCtx ? handlePromoteToNewCase : null
+          }
+        />
 
         {/* Feature C — Ask Your Dataset */}
         <AskDatasetPanel

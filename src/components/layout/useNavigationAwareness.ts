@@ -2,6 +2,7 @@ import type { RouteId } from '@/config/navigation';
 import { useDataset } from '@/context/DatasetContext';
 import { useOptionalInvestigation } from '@/context/InvestigationContext';
 import { useOptionalReports } from '@/context/ReportContext';
+import type { InvestigationCase } from '@/types';
 import { formatCount } from '@/utils';
 
 export interface NavigationAwareness {
@@ -13,6 +14,8 @@ export interface NavigationAwareness {
   readonly findingsCount: number | null;
   readonly anomalyFindingsCount: number | null;
   readonly activeCasesCount: number;
+  readonly activeCases: readonly InvestigationCase[];
+  readonly priorCasesCount: number;
   readonly sessionReportsCount: number;
 }
 
@@ -57,10 +60,18 @@ export function useNavigationAwareness(): NavigationAwareness {
       investigationOverview.dataQualityIssueCount
     : null;
 
-  const activeCasesCount =
+  const activeCases =
     hasDataset && investigationCtx
-      ? investigationCtx.currentDatasetCases.filter((c) => !c.archived).length
-      : 0;
+      ? [...investigationCtx.currentDatasetCases]
+          .filter((c) => !c.archived)
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+      : [];
+
+  const activeCasesCount = activeCases.length;
+
+  const priorCasesCount = investigationCtx
+    ? investigationCtx.previousDatasetCases.length
+    : 0;
 
   const sessionReportsCount = reportsCtx ? reportsCtx.allReports.length : 0;
 
@@ -73,6 +84,8 @@ export function useNavigationAwareness(): NavigationAwareness {
     findingsCount,
     anomalyFindingsCount,
     activeCasesCount,
+    activeCases,
+    priorCasesCount,
     sessionReportsCount,
   };
 }
@@ -128,6 +141,16 @@ export function getRouteNavIndicator(
         tone: 'verified',
       };
     }
+  }
+
+  if (routeId === 'cases' && awareness.activeCasesCount > 0) {
+    const count = awareness.activeCasesCount;
+    return {
+      display: formatCount(count),
+      srLabel: `${count} active ${count === 1 ? 'case' : 'cases'}`,
+      title: `${formatCount(count)} active ${count === 1 ? 'case' : 'cases'}`,
+      tone: 'analytical',
+    };
   }
 
   if (routeId === 'reports' && awareness.sessionReportsCount > 0) {

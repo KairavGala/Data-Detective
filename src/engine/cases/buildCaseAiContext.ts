@@ -152,11 +152,31 @@ export function buildCaseAiRequest(params: {
     includedFindingIds.has(id),
   );
 
-  const evidenceItems = caseItem.evidence.slice(0, 25).map((ev) => ({
-    type: ev.type,
-    title: sanitizeText(ev.title, 140),
-    sourceRef: sanitizeText(ev.sourceRef, 120),
-  }));
+  const SERVER_SAFE_EVIDENCE_TYPES = new Set([
+    'finding',
+    'related_finding',
+    'column',
+    'statistic',
+    'visualization',
+  ]);
+  const EXCLUDED_LOCAL_OR_ROW_KINDS = new Set([
+    'local_photo',
+    'local_document',
+    'record_excerpt',
+  ]);
+
+  const evidenceItems = caseItem.evidence
+    .filter(
+      (ev) =>
+        SERVER_SAFE_EVIDENCE_TYPES.has(ev.type) &&
+        (!ev.visualKind || !EXCLUDED_LOCAL_OR_ROW_KINDS.has(ev.visualKind)),
+    )
+    .slice(0, 25)
+    .map((ev) => ({
+      type: ev.type,
+      title: sanitizeText(ev.title, 140),
+      sourceRef: sanitizeText(ev.sourceRef, 120),
+    }));
 
   const priorBriefSummary =
     existingBrief &&

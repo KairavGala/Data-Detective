@@ -5,12 +5,20 @@ import {
   profileDataset,
 } from '@/engine/profiling';
 import {
+  analyzeBenfordFirstDigit,
+  analyzeDatasetMissingness,
   analyzeDatasetStatistics,
+  analyzeOutliersForColumn,
+  analyzeTemporalColumn,
+  BENFORD_EXPECTED_PROBS,
+  chiSquarePValueDf8,
   computeCategoricalColumnStatistics,
+  computeCorrelationMatrix,
   computeModeFromSorted,
   computeNumericColumnStatistics,
   computeQuantile,
   DatasetStatisticsClient,
+  studentTTwoTailedPValue,
 } from '@/engine/statistics';
 import { compileMissingPolicy } from '@/engine/profiling/missingValues';
 import type {
@@ -572,6 +580,145 @@ describe('Module 04 — Statistical Analysis Engine', () => {
       ]);
       expect(bucket.mostFrequent?.isTie).toBe(true);
       expect(bucket.distribution[0]!.percentage).toBeCloseTo(25, 10);
+    });
+  });
+
+  describe('Forensic Statistics Engine: Benford, Correlation, Outliers, Temporal & Missingness', () => {
+    it('computes exact Benford probabilities, chi-square p-values (df=8), conforming vs spiked datasets, and suitability guards', () => {
+      // Exact Benford probabilities sum to 1.0
+      const probSum = BENFORD_EXPECTED_PROBS.reduce((acc, p) => acc + p, 0);
+      expect(probSum).toBeCloseTo(1.0, 12);
+      expect(BENFORD_EXPECTED_PROBS[0]).toBeCloseTo(Math.log10(2), 12);
+      expect(BENFORD_EXPECTED_PROBS[8]).toBeCloseTo(Math.log10(10 / 9), 12);
+
+      // Exact Chi-square survival curve check at df=8: chi2=15.50731 -> p=0.05; chi2=20.0902 -> p=0.01
+      expect(chiSquarePValueDf8(0)).toBe(1);
+      expect(chiSquarePValueDf8(15.50731)).toBeCloseTo(0.05, 4);
+      expect(chiSquarePValueDf8(20.09024)).toBeCloseTo(0.01, 4);
+
+      // Geometric sequence 10 * 1.08^k over 120 samples naturally obeys Benford's Law across decades
+      const benfordRows = Array.from({ length: 120 }, (_, i) => [
+        Number((10 * Math.pow(1.08, i)).toFixed(4)),
+      ]);
+      const conformingDs = makeDataset('benford_ok', ['Amount'], benfordRows);
+      const conformingProf = profileDataset(conformingDs);
+      const conformingRes = analyzeBenfordFirstDigit(conformingDs, conformingProf, 'col_1');
+      expect(conformingRes.applicability).toBe('suitable');
+      expect(conformingRes.sampleSize).toBe(120);
+      expect(conformingRes.ordersOfMagnitude).toBeGreaterThan(2);
+      expect(conformingRes.pValue!).toBeGreaterThan(0.05);
+      expect(conformingRes.conformity).toBe('conformant');
+
+      // Spiked fixture: 120 values mostly 85,000 + multi-decade baseline -> significant digit-8 spike
+      const spikedRows: unknown[][] = [];
+      for (let i = 0; i < 60; i += 1) {
+        spikedRows.push([85450 + i]);
+      }
+      for (let i = 0; i < 60; i += 1) {
+        spikedRows.push([Number((12 * Math.pow(1.12, i % 40)).toFixed(2))]);
+      }
+      const spikedDs = makeDataset('benford_spike', ['Wire'], spikedRows);
+      const spikedProf = profileDataset(spikedDs);
+      const spikedRes = analyzeBenfordFirstDigit(spikedDs, spikedProf, 'col_1');
+      expect(spikedRes.applicability).toBe('suitable');
+      expect(spikedRes.conformity).toBe('significant_deviation');
+      expect(spikedRes.pValue!).toBeLessThan(0.001);
+      expect(spikedRes.flaggedDigits).toContain(8);
+      expect(spikedRes.methodologicalDisclaimer).toMatch(/never constitutes proof of fraud/i);
+
+      // Guardrail: narrow-range uniform counts (10..15) and non-numeric IDs must be marked unsuitable
+      const narrowDs = makeDataset(
+        'narrow_age',
+        ['ID', 'Score'],
+        Array.from({ length: 50 }, (_, i) => [`ID-${100 + i}`, 10 + (i % 5)]),
+      );
+      const narrowProf = profileDataset(narrowDs);
+      expect(analyzeBenfordFirstDigit(narrowDs, narrowProf, 'col_1').applicability).toBe('unsuitable');
+      expect(analyzeBenfordFirstDigit(narrowDs, narrowProf, 'col_2').applicability).toBe('unsuitable');
+    });
+
+    it('computes Pearson r, tie-corrected Spearman rho, exact t p-values, and pairwise missing exclusions', () => {
+      // Exact Student t critical value check: t=2.77645 at df=4 -> two-tailed p = 0.05
+      expect(studentTTwoTailedPValue(2.77645, 4)!).toBeCloseTo(0.05, 4);
+
+      // Nonlinear monotonic relationship y = x^3 + one missing row + flat zero-variance column
+      const dataset = makeDataset(
+        'corr_ds',
+        ['X', 'Y_cubic', 'Z_tied', 'Const'],
+        [
+          [1, 1, 10, 5],
+          [2, 8, 10, 5],
+          [3, 27, 20, 5],
+          [4, 64, 30, 5],
+          [5, 125, 40, 5],
+          [6, null, 50, 5],
+        ],
+      );
+      const profile = profileDataset(dataset);
+      const corr = computeCorrelationMatrix(dataset, profile);
+
+      const xy = corr.pairs.find((p) => p.colAName === 'X' && p.colBName === 'Y_cubic')!;
+      expect(xy.pairCount).toBe(5);
+      expect(xy.excludedPairCount).toBe(1);
+      expect(xy.spearmanRho!).toBeCloseTo(1.0, 10);
+      expect(xy.pearsonR!).toBeLessThan(0.99);
+      expect(xy.pearsonR!).toBeGreaterThan(0.9);
+      expect(xy.spearmanPValue!).toBeLessThan(0.01);
+
+      const xz = corr.pairs.find((p) => p.colAName === 'X' && p.colBName === 'Z_tied')!;
+      expect(xz.pairCount).toBe(6);
+      expect(xz.spearmanRho!).toBeGreaterThan(0.95);
+
+      const xConst = corr.pairs.find((p) => p.colAName === 'X' && p.colBName === 'Const')!;
+      expect(xConst.pearsonR).toBeNull();
+      expect(xConst.spearmanRho).toBeNull();
+    });
+
+    it('computes configurable outlier fences, temporal distributions, and missingness patterns without MCAR/MAR/MNAR claims', () => {
+      const dataset = makeDataset(
+        'forensic_lab',
+        ['EventTime', 'Amount', 'Account'],
+        [
+          ['2025-10-10 02:10:00', 100, 'Alpha'],
+          ['2025-10-10 02:20:00', 105, 'Alpha'],
+          ['2025-10-10 02:30:00', 110, 'Alpha'],
+          ['2025-10-10 14:15:00', 102, ''],
+          ['2025-10-11 09:00:00', 108, 'Beta'],
+          ['2025-10-11 09:30:00', 9800, null],
+          ['2025-10-12 16:45:00', null, null],
+        ],
+      );
+      const profile = profileDataset(dataset);
+      const stats = analyzeDatasetStatistics(dataset, profile);
+
+      // Outliers
+      const outliers = analyzeOutliersForColumn(dataset, stats, 'col_2', {
+        iqrMultiplier: 1.5,
+        zThreshold: 2.0,
+      })!;
+      expect(outliers.iqrOutlierCount).toBe(1);
+      expect(outliers.records[0]?.rowNumber).toBe(6);
+      expect(outliers.records[0]?.numericValue).toBe(9800);
+
+      // Temporal
+      const temporal = analyzeTemporalColumn(dataset, profile, 'col_1')!;
+      expect(temporal.parsedCount).toBe(7);
+      expect(temporal.hasTimeOfDay).toBe(true);
+      expect(temporal.peakHour).toBe(2);
+      expect(temporal.peakDateIso).toBe('2025-10-10');
+
+      const ranged = analyzeTemporalColumn(dataset, profile, 'col_1', {
+        startDateIso: '2025-10-11',
+        endDateIso: '2025-10-12',
+      })!;
+      expect(ranged.filteredCount).toBe(3);
+
+      // Missingness
+      const miss = analyzeDatasetMissingness(dataset, profile);
+      expect(miss.completeRowCount).toBe(4);
+      expect(miss.incompleteRowCount).toBe(3);
+      expect(miss.patterns[0]?.missingColumnNames).toContain('Account');
+      expect(miss.methodologicalBoundary).toMatch(/cannot be concluded from observed cell counts/i);
     });
   });
 });

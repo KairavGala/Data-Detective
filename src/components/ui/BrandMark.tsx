@@ -12,7 +12,7 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
   return (
     <div className={cn('flex items-center gap-3 min-w-0', className)}>
       <div
-        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-surface-recessed)] shadow-[inset_0_1px_0_rgba(50,197,207,0.16)]"
+        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--dd-radius-sm)] border border-[var(--dd-accent-cyan-border)] bg-[var(--dd-evidence-surface)] shadow-[inset_0_1px_0_rgba(56,189,248,0.18)]"
         aria-hidden="true"
       >
         <svg
@@ -53,7 +53,7 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
             cx="11.5"
             cy="11.5"
             r="3.75"
-            stroke="#e8eff6"
+            stroke="#f0f2f5"
             strokeWidth="1.5"
           />
           <path
@@ -68,12 +68,20 @@ export function BrandMark({ compact = false, className }: BrandMarkProps) {
 
       {!compact && (
         <div className="min-w-0 leading-none">
-          <span className="block truncate text-[0.95rem] font-semibold tracking-[-0.025em] text-[var(--dd-text-primary)] whitespace-nowrap">
-            Data Detective
-          </span>
-          <span className="mt-1 block truncate font-mono text-[0.625rem] tracking-[0.08em] text-[var(--dd-text-muted)] whitespace-nowrap">
-            Forensic Intelligence
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="block truncate text-[0.875rem] font-semibold uppercase tracking-[0.04em] text-[var(--dd-text-primary)] whitespace-nowrap">
+              Data Detective
+            </span>
+          </div>
+          <div className="mt-1 flex items-center gap-1.5">
+            <span
+              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--dd-status-verified)]"
+              aria-hidden="true"
+            />
+            <span className="block truncate font-mono text-[0.6rem] uppercase tracking-[0.06em] text-[var(--dd-text-muted)] whitespace-nowrap">
+              Local · In-Memory
+            </span>
+          </div>
         </div>
       )}
     </div>
